@@ -87,10 +87,10 @@ Please refer to the Showcase submodule in order to see the full usage of the com
 
 ```sh
 cd showcase
-mvn clean jetty:run
+mvn -Ddev
 ```
 
-Then open your web browser to http://localhost:8080/showcase-ext/
+Then open your web browser to http://localhost:8080/showcase/
 
 ## Issues
 
