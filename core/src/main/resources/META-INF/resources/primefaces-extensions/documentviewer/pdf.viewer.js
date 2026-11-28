@@ -4862,7 +4862,7 @@ const AutoPrintRegExp = /\bprint\s*\(/;
 function scrollIntoView(element, spot) {
   let parent = element.offsetParent;
   if (!parent) {
-    console.error("offsetParent is not set -- cannot scroll");
+    // PrimeFaces: viewer is hidden (tab/dialog), nothing to scroll; was console.error("offsetParent is not set -- cannot scroll")
     return;
   }
   let offsetY = element.offsetTop + element.clientTop;
