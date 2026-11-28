@@ -1,0 +1,13 @@
+{
+  "name": "primefaces-extensions-suneditor-resources",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Generates the vendored SunEditor assets consumed by the core module.",
+  "license": "MIT",
+  "scripts": {
+    "copy-dist": "node scripts/copy-dist.js"
+  },
+  "dependencies": {
+    "suneditor": "3.4.3"
+  }
+}

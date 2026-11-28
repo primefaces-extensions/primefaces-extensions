@@ -121,6 +121,11 @@
                     <include>**/codescanner/**</include>
                 </includes>
             </resource>
+            <resource>
+                <directory>${project.build.directory}/generated-sources/suneditor</directory>
+                <targetPath>META-INF/resources/primefaces-extensions/suneditor</targetPath>
+                <filtering>false</filtering>
+            </resource>
         </resources>
         <plugins>
             <plugin>
@@ -131,6 +136,9 @@
                     <filesets>
                         <fileset>
                             <directory>src/main/resources/META-INF/resources/primefaces-extensions/monacoeditor/node_modules</directory>
+                        </fileset>
+                        <fileset>
+                            <directory>suneditor/node_modules</directory>
                         </fileset>
                     </filesets>
                 </configuration>
@@ -590,6 +598,38 @@
                     <workingDirectory>${project.basedir}/src/main/resources/META-INF/resources/primefaces-extensions/monacoeditor</workingDirectory>
                 </configuration>
                 <executions>
+                    <execution>
+                        <id>suneditor-install-node-and-npm</id>
+                        <phase>generate-resources</phase>
+                        <goals>
+                            <goal>install-node-and-npm</goal>
+                        </goals>
+                        <configuration>
+                            <workingDirectory>${project.basedir}/suneditor</workingDirectory>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>suneditor-npm-ci</id>
+                        <phase>generate-resources</phase>
+                        <goals>
+                            <goal>npm</goal>
+                        </goals>
+                        <configuration>
+                            <workingDirectory>${project.basedir}/suneditor</workingDirectory>
+                            <arguments>ci</arguments>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>suneditor-copy-dist</id>
+                        <phase>generate-resources</phase>
+                        <goals>
+                            <goal>npm</goal>
+                        </goals>
+                        <configuration>
+                            <workingDirectory>${project.basedir}/suneditor</workingDirectory>
+                            <arguments>run copy-dist -- ${project.build.directory}/generated-sources/suneditor</arguments>
+                        </configuration>
+                    </execution>
                     <!-- Install node -->
                     <execution>
                         <id>pfe-install-node-and-npm</id>
