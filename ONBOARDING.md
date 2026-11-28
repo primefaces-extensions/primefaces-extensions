@@ -27,7 +27,7 @@ Top MCP Servers:
 _None required right now._
 
 ### Skills to Know About
-- /init — generates or improves `CLAUDE.md`; the repo already has one, so read it first for build, test and component architecture notes.
+- /init — generates or improves `CLAUDE.md`; the repo already has one (it imports `AGENTS.md`), so read `AGENTS.md` first for build, test and component architecture notes.
 - /chrome — connects Claude to your Chrome browser so it can drive and inspect the running showcase (http://localhost:8080/showcase/) when checking UI changes.
 
 ## Team Tips
