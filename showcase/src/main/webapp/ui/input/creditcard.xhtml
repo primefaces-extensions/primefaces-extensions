@@ -20,13 +20,14 @@
     <ui:param name="widgetLink" value="creditcard"/>
 
     <ui:define name="static-documentation">
-        <h2>Field names</h2>
+        <h2>Binding the fields</h2>
         <div class="card">
-            <p><strong>Important:</strong> Card finds the form fields by their HTML <code>name</code> attribute, which must be
-                <code>number</code>, <code>name</code>, <code>cvc</code> and <code>expiry</code>.
-                JSF prefixes the name of a <code>p:inputText</code> with the form id, so the example uses plain HTML inputs.
-                Alternatively disable the form id prefix and use these component ids, see
-                <a href="https://stackoverflow.com/a/15900273/502366" target="_blank" rel="noopener noreferrer">Stack Overflow</a>.</p>
+            <p>Point the card at your inputs with <code>forNumber</code>, <code>forName</code>, <code>forExpiry</code> and
+                <code>forCvc</code>. Each takes a search expression, so any input component works, for example
+                <code>p:inputText</code>, <code>p:inputMask</code> or <code>p:password</code>.
+                The inputs must be in the same form as the card.</p>
+            <p>If a <code>for*</code> attribute is not set, the card falls back to the input whose HTML <code>name</code> is
+                <code>number</code>, <code>name</code>, <code>expiry</code> or <code>cvc</code>.</p>
         </div>
     </ui:define>
 
@@ -35,22 +36,22 @@
         <div class="card">
             <!-- EXAMPLE: creditcard/basicUsage -->
             <h5>Basic Usage</h5>
-            <p>Map the input fields to the fields you probably already have. The card follows what you type; the expiry month picker feeds the hidden <code>expiry</code> field.</p>
+            <p>Bind the card to the <code>p:inputText</code> fields you already have. The card follows what you type, formats the number and expiry, and flips when the CVC has focus.
+                Submitting updates the panel with AJAX and the card keeps showing the values.</p>
             <h:form id="formBasicUsage">
+                <p:growl id="growl" showDetail="true"/>
                 <p:panelGrid id="pnlCreditCard" columns="4" layout="tabular">
                     <f:facet name="header">
-                        <pe:creditCard id="creditCard" labelMonthYear="MM/YY" placeholderExpiry="**/**" placeholderName="Optimus Prime"/>
+                        <pe:creditCard id="creditCard" labelMonthYear="MM/YY" placeholderExpiry="**/**" placeholderName="Optimus Prime"
+                                       forNumber="number" forName="name" forExpiry="expiry" forCvc="cvc"/>
                     </f:facet>
-                    <input type="text" id="number" name="number" class="p-inputfield p-inputtext p-component p-state-default" placeholder="Card number" inputmode="numeric"/>
-                    <input type="text" id="name" name="name" class="p-inputfield p-inputtext p-component p-state-default" placeholder="Full name"/>
-                    <p:outputPanel id="expiration">
-                        <p:datePicker id="month" ref="monthPicker" view="month" pattern="MM/yy" yearNavigator="true" yearRange="2000:2050"
-                                      placeholder="MM/YY"
-                                      onchange="$('#expiry').val(PF('monthPicker').input.val()); $('#expiry')[0].dispatchEvent(new Event('change'));"/>
-                        <!-- Hide Expiration field so we can use PF MonthPicker -->
-                        <input type="text" id="expiry" name="expiry" class="p-inputfield p-inputtext p-component p-state-default" placeholder="MM/YY" inputmode="numeric" style="display:none"/>
-                    </p:outputPanel>
-                    <input type="text" id="cvc" name="cvc" class="p-inputfield p-inputtext p-component p-state-default" placeholder="CVC" inputmode="numeric"/>
+                    <p:inputText id="number" value="#{creditCardController.number}" placeholder="Card number" inputmode="numeric"/>
+                    <p:inputText id="name" value="#{creditCardController.name}" placeholder="Full name"/>
+                    <p:inputText id="expiry" value="#{creditCardController.expiry}" placeholder="MM / YY" inputmode="numeric"/>
+                    <p:inputText id="cvc" value="#{creditCardController.cvc}" placeholder="CVC" inputmode="numeric"/>
+                    <f:facet name="footer">
+                        <p:commandButton value="Submit" icon="pi pi-check" action="#{creditCardController.submit}" update="growl pnlCreditCard"/>
+                    </f:facet>
                 </p:panelGrid>
             </h:form>
         </div>

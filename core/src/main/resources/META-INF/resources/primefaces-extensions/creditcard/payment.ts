@@ -115,16 +115,16 @@ cards = [
     luhn: true
   }, {
     type: 'dinersclub',
-    pattern: /^(36|38|30[0-5])/,
-    format: /(\d{1,4})(\d{1,6})?(\d{1,4})?/,
-    length: [14],
+    pattern: /^(30[0-5]|3095|36|38|39)/,
+    format: defaultFormat,
+    length: [14, 15, 16, 17, 18, 19],
     cvcLength: [3],
     luhn: true
   }, {
     type: 'discover',
-    pattern: /^(6011|65|64[4-9]|622)/,
+    pattern: /^(6011|64[4-9]|65)/,
     format: defaultFormat,
-    length: [16],
+    length: [16, 17, 18, 19],
     cvcLength: [3],
     luhn: true
   }, {
@@ -136,7 +136,7 @@ cards = [
     luhn: true
   }, {
     type: 'hipercard',
-    pattern: /^(384100|384140|384160|606282|637095|637568|60(?!11))/,
+    pattern: /^(384100|384140|384160|606282|637095|637568|637599|637609|637612)/,
     format: defaultFormat,
     length: [14, 15, 16, 17, 18, 19],
     cvcLength: [3],
@@ -144,13 +144,6 @@ cards = [
   }, {
     type: 'jcb',
     pattern: /^(308[8-9]|309[0-3]|3094[0]{4}|309[6-9]|310[0-2]|311[2-9]|3120|315[8-9]|333[7-9]|334[0-9]|35)/,
-    format: defaultFormat,
-    length: [16, 19],
-    cvcLength: [3],
-    luhn: true
-  }, {
-    type: 'laser',
-    pattern: /^(6706|6771|6709)/,
     format: defaultFormat,
     length: [16, 17, 18, 19],
     cvcLength: [3],
@@ -171,7 +164,14 @@ cards = [
     luhn: true
   }, {
     type: 'mir',
-    pattern: /^220[0-4][0-9][0-9]\d{10}$/,
+    pattern: /^220[0-4]/,
+    format: defaultFormat,
+    length: [16, 17, 18, 19],
+    cvcLength: [3],
+    luhn: true
+  }, {
+    type: 'rupay',
+    pattern: /^(508[5-9]|60|6521|6522|81|82)/,
     format: defaultFormat,
     length: [16],
     cvcLength: [3],
@@ -184,12 +184,26 @@ cards = [
     cvcLength: [3],
     luhn: true
   }, {
+    type: 'uatp',
+    pattern: /^1/,
+    format: defaultFormat,
+    length: [15],
+    cvcLength: [3],
+    luhn: true
+  }, {
     type: 'unionpay',
     pattern: /^62/,
     format: defaultFormat,
     length: [16, 17, 18, 19],
     cvcLength: [3],
-    luhn: false
+    luhn: true
+  }, {
+    type: 'verve',
+    pattern: /^(506(099|1[0-8]\d|19[0-8])|5078(6[5-9]|[7-9]\d)|5079([0-5]\d|6[0-4])|6500(0[2-9]|1\d|2[0-7]))/,
+    format: defaultFormat,
+    length: [16, 18, 19],
+    cvcLength: [3],
+    luhn: true
   }, {
     type: 'visaelectron',
     pattern: /^4(026|17500|405|508|844|91[37])/,
@@ -201,7 +215,7 @@ cards = [
     type: 'visa',
     pattern: /^4/,
     format: defaultFormat,
-    length: [13, 16],
+    length: [13, 16, 19],
     cvcLength: [3],
     luhn: true
   }
@@ -336,7 +350,7 @@ formatBackCardNumber = function(e) {
   var target, value;
   target = e.target;
   value = QJ.val(target);
-  if (e.meta) {
+  if (e.metaKey) {
     return;
   }
   if (e.which !== 8) {
@@ -896,6 +910,8 @@ if (typeof self !== 'undefined') {
     e = {
       which: original.which != null ? original.which : void 0,
       target: original.target || original.srcElement,
+      metaKey: original.metaKey,
+      ctrlKey: original.ctrlKey,
       preventDefault: function() {
         return QJ.preventDefault(original);
       },
