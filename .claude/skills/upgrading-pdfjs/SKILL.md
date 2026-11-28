@@ -44,7 +44,7 @@ wraps `parent.PrimeFaces.resources.getFacesResource`. Every concatenation site b
    ```
    Check all of these: the URL / Resource / StreamedContent tabs render; the Advanced example opens on page 2 and switching to
    German gives "von 12" in the toolbar; the Japanese PDF renders (cmaps); toolbar icons show. DevTools must show no 404s and no
-   errors except `offsetParent is not set -- cannot scroll`, which comes from viewers in hidden tabs.
+   console errors.
    Headless option: in a scratch dir run `npm i puppeteer-core`, copy `scripts/check-showcase.mjs` into it, and run
    `node check-showcase.mjs <url> <shotDir>` (set `CHROME` to the browser path if needed). Every iframe needs `pages` > 0,
    and the `de` line must show `von`. Then read the screenshots.
