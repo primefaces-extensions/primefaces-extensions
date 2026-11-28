@@ -15,7 +15,10 @@ Changes made in this repo on top of that build (apply them by hand if you ever r
 - Card.prototype.cardTypes lists every brand once (Laser removed, duplicate UnionPay removed, new brands added).
 - Template has logos for Mir, RuPay, Verve and UATP.
 - normalizeEvent copies metaKey/ctrlKey; formatBackCardNumber checks metaKey (was the typo "meta").
-- card.css: invalid content:\"\" in the Troy logo fixed, styles added for the new brands.
+- card.css: invalid content:\"\" in the Troy logo fixed, styles added for the new brands,
+  Visa and Visa Electron use Visa Blue #1434CB (was a purple #191278); the Visa logo is italic with a gold #F7B600 accent.
+- 0-card.js no longer injects its own copy of the CSS into <head> (webpack style-loader call removed).
+  That copy was identical to the original card.css but overrode it, so card.css is now the only stylesheet.
 
 When adding a brand: add it to the cards array in payment.ts AND 0-card.js, to cardTypes and the logo
 template in 0-card.js, and add its three CSS rules in card.css.
