@@ -54,6 +54,8 @@ Each component lives in `core/src/main/java/org/primefaces/extensions/component/
 
 Client resources live in `core/src/main/resources/META-INF/resources/primefaces-extensions/<name>/`. `resources-optimizer-maven-plugin` (configured in `core/pom.xml`) aggregates each subdirectory into one `<name>/<name>.js` / `.css`, in filename order. That is why files carry numeric prefixes such as `0-counter.js` (vendor library) and `1-counter-widget.js` (PrimeFaces widget). Components reference the aggregated file, for example `@ResourceDependency(library = Constants.LIBRARY, name = "counter/counter.js")`. **A new resource folder must be added to the optimizer `resourcesSet` includes in `core/pom.xml`.** The jar plugin also excludes some source folders (`core/**` and others) because only their aggregated output ships.
 
+**DocumentViewer (PDF.js) is not hand-edited.** Upgrade it with the recipe in `.claude/skills/upgrading-pdfjs/SKILL.md`. Its script rebuilds `documentviewer/` from the upstream legacy dist and applies the PrimeFaces patches.
+
 ## Integration tests
 
 Each test class extends `AbstractPrimeExtensionsPageTest`. A nested `Page extends AbstractPrimePage` holds `@FindBy` fields typed as PrimeFaces selenium components. Test methods take `Page page` as a parameter. Tests are named `<Component>NNNTest` and are paired with `src/main/webapp/<component>/<component>NNN.xhtml`.
