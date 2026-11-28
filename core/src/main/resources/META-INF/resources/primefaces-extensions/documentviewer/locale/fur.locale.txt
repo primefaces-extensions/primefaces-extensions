@@ -112,14 +112,6 @@ pdfjs-document-properties-size-kb = { NUMBER($kb, maximumSignificantDigits: 3) }
 #   $mb (Number) - the PDF file size in megabytes
 #   $b (Number) - the PDF file size in bytes
 pdfjs-document-properties-size-mb = { NUMBER($mb, maximumSignificantDigits: 3) } MB ({ $b } bytes)
-# Variables:
-#   $size_kb (Number) - the PDF file size in kilobytes
-#   $size_b (Number) - the PDF file size in bytes
-pdfjs-document-properties-kb = { $size_kb } KB ({ $size_b } bytes)
-# Variables:
-#   $size_mb (Number) - the PDF file size in megabytes
-#   $size_b (Number) - the PDF file size in bytes
-pdfjs-document-properties-mb = { $size_mb } MB ({ $size_b } bytes)
 pdfjs-document-properties-title = Titul:
 pdfjs-document-properties-author = Autôr:
 pdfjs-document-properties-subject = Ogjet:
@@ -129,10 +121,6 @@ pdfjs-document-properties-modification-date = Date di modifiche:
 # Variables:
 #   $dateObj (Date) - the creation/modification date and time of the PDF file
 pdfjs-document-properties-date-time-string = { DATETIME($dateObj, dateStyle: "short", timeStyle: "medium") }
-# Variables:
-#   $date (Date) - the creation/modification date of the PDF file
-#   $time (Time) - the creation/modification time of the PDF file
-pdfjs-document-properties-date-string = { $date }, { $time }
 pdfjs-document-properties-creator = Creatôr
 pdfjs-document-properties-producer = Gjeneradôr PDF:
 pdfjs-document-properties-version = Version PDF:
@@ -178,23 +166,6 @@ pdfjs-printing-not-ready = Atenzion: il PDF nol è stât cjamât dal dut pe stam
 
 ## Tooltips and alt text for side panel toolbar buttons
 
-pdfjs-toggle-sidebar-button =
-    .title = Ative/Disative sbare laterâl
-pdfjs-toggle-sidebar-notification-button =
-    .title = Ative/Disative sbare laterâl (il document al conten struture/zontis/strâts)
-pdfjs-toggle-sidebar-button-label = Ative/Disative sbare laterâl
-pdfjs-document-outline-button =
-    .title = Mostre la struture dal document (dopli clic par slargjâ/strenzi ducj i elements)
-pdfjs-document-outline-button-label = Struture dal document
-pdfjs-attachments-button =
-    .title = Mostre lis zontis
-pdfjs-attachments-button-label = Zontis
-pdfjs-layers-button =
-    .title = Mostre i strâts (dopli clic par ristabilî ducj i strâts al stât predefinît)
-pdfjs-layers-button-label = Strâts
-pdfjs-thumbs-button =
-    .title = Mostre miniaturis
-pdfjs-thumbs-button-label = Miniaturis
 pdfjs-current-outline-item-button =
     .title = Cjate l'element de struture atuâl
 pdfjs-current-outline-item-button-label = Element de struture atuâl
@@ -207,18 +178,14 @@ pdfjs-additional-layers = Strâts adizionâi
 
 # Variables:
 #   $page (Number) - the page number
-pdfjs-thumb-page-title =
-    .title = Pagjine { $page }
-# Variables:
-#   $page (Number) - the page number
 pdfjs-thumb-page-canvas =
     .aria-label = Miniature de pagjine { $page }
 
 ## Find panel button title and messages
 
 pdfjs-find-input =
-    .title = Cjate
     .placeholder = Cjate tal document…
+    .title = Cjate
 pdfjs-find-previous-button =
     .title = Cjate il câs precedent dal test
 pdfjs-find-previous-button-label = Precedent
@@ -275,10 +242,6 @@ pdfjs-rendering-error = Al è vignût fûr un erôr tal realizâ la visualizazio
 
 ## Annotations
 
-# Variables:
-#   $date (Date) - the modification date of the annotation
-#   $time (Time) - the modification time of the annotation
-pdfjs-annotation-date-string = { $date }, { $time }
 # .alt: This is used as a tooltip.
 # Variables:
 #   $type (String) - an annotation type from a list defined in the PDF spec
@@ -302,9 +265,13 @@ pdfjs-web-fonts-disabled = I caratars dal Web a son disativâts: Impussibil dopr
 
 pdfjs-editor-free-text-button =
     .title = Test
+pdfjs-editor-color-picker-free-text-input =
+    .title = Cambie colôr dal test
 pdfjs-editor-free-text-button-label = Test
 pdfjs-editor-ink-button =
     .title = Dissen
+pdfjs-editor-color-picker-ink-input =
+    .title = Cambie colôr dal dissen
 pdfjs-editor-ink-button-label = Dissen
 pdfjs-editor-stamp-button =
     .title = Zonte o modifiche imagjins
@@ -313,9 +280,17 @@ pdfjs-editor-highlight-button =
     .title = Evidenzie
 pdfjs-editor-highlight-button-label = Evidenzie
 pdfjs-highlight-floating-button1 =
-    .title = Evidenzie
     .aria-label = Evidenzie
+    .title = Evidenzie
 pdfjs-highlight-floating-button-label = Evidenzie
+pdfjs-comment-floating-button =
+    .aria-label = Comente
+    .title = Comente
+pdfjs-comment-floating-button-label = Comente
+pdfjs-editor-comment-button =
+    .aria-label = Comente
+    .title = Comente
+pdfjs-editor-comment-button-label = Comente
 pdfjs-editor-signature-button =
     .title = Zonte firme
 pdfjs-editor-signature-button-label = Zonte firme
@@ -328,8 +303,11 @@ pdfjs-editor-highlight-editor =
 # “Drawing” is a noun, the string is used on the editor for drawings.
 pdfjs-editor-ink-editor =
     .aria-label = Modifiche dissens
-pdfjs-editor-signature-editor =
-    .aria-label = Modifiche firmis
+# Used when a signature editor is selected/hovered.
+# Variables:
+#   $description (String) - a string describing/labeling the signature.
+pdfjs-editor-signature-editor1 =
+    .aria-description = Editôr firmis: { $description }
 pdfjs-editor-stamp-editor =
     .aria-label = Modifiche imagjins
 
@@ -375,20 +353,27 @@ pdfjs-editor-add-saved-signature-button =
 pdfjs-free-text2 =
     .aria-label = Editôr di test
     .default-content = Scomence a scrivi…
-pdfjs-free-text =
-    .aria-label = Editôr di test
-pdfjs-free-text-default-content = Scomence a scrivi…
-pdfjs-ink =
-    .aria-label = Editôr dissens
-pdfjs-ink-canvas =
-    .aria-label = Imagjin creade dal utent
+# Used to show how many comments are present in the pdf file.
+# Variables:
+#   $count (Number) - the number of comments.
+pdfjs-editor-comments-sidebar-title =
+    { $count ->
+        [one] Coment
+       *[other] Coments
+    }
+pdfjs-editor-comments-sidebar-close-button =
+    .aria-label = Siere la sbare laterâl
+    .title = Siere la sbare laterâl
+pdfjs-editor-comments-sidebar-close-button-label = Siere la sbare laterâl
+# Instructional copy to add a comment by selecting text or an annotations.
+pdfjs-editor-comments-sidebar-no-comments1 = Âstu cjatât alc di interessant? Evidenzilu e lasse un coment.
+pdfjs-editor-comments-sidebar-no-comments-link = Plui informazions
 
 ## Alt-text dialog
 
 pdfjs-editor-alt-text-button-label = Test alternatîf
 pdfjs-editor-alt-text-edit-button =
     .aria-label = Modifiche test alternatîf
-pdfjs-editor-alt-text-edit-button-label = Modifiche test alternatîf
 pdfjs-editor-alt-text-dialog-label = Sielç une opzion
 pdfjs-editor-alt-text-dialog-description = Il test alternatîf (“alt text”) al jude cuant che lis personis no puedin viodi la imagjin o cuant che la imagjine no ven cjariade.
 pdfjs-editor-alt-text-add-description-label = Zonte une descrizion
@@ -408,14 +393,6 @@ pdfjs-editor-alt-text-button =
 ## Editor resizers
 ## This is used in an aria label to help to understand the role of the resizer.
 
-pdfjs-editor-resizer-label-top-left = Cjanton in alt a çampe — ridimensione
-pdfjs-editor-resizer-label-top-middle = Bande superiôr tal mieç — ridimensione
-pdfjs-editor-resizer-label-top-right = Cjanton in alt a diestre — ridimensione
-pdfjs-editor-resizer-label-middle-right = Bande diestre tal mieç — ridimensione
-pdfjs-editor-resizer-label-bottom-right = Cjanton in bas a diestre — ridimensione
-pdfjs-editor-resizer-label-bottom-middle = Bande inferiôr tal mieç — ridimensione
-pdfjs-editor-resizer-label-bottom-left = Cjanton in bas a çampe — ridimensione
-pdfjs-editor-resizer-label-middle-left = Bande di çampe tal mieç — ridimensione
 pdfjs-editor-resizer-top-left =
     .aria-label = Cjanton in alt a çampe — ridimensione
 pdfjs-editor-resizer-top-middle =
@@ -481,7 +458,6 @@ pdfjs-editor-new-alt-text-error-close-button = Siere
 # Variables:
 #   $totalSize (Number) - the total size (in MB) of the AI model.
 #   $downloadedSize (Number) - the downloaded size (in MB) of the AI model.
-#   $percent (Number) - the percentage of the downloaded size.
 pdfjs-editor-new-alt-text-ai-model-downloading-progress = Daûr a discjariâil model IA pal test alternatîf ({ $downloadedSize } di { $totalSize } MB)
     .aria-valuetext = Daûr a discjariâ il model IA pal test alternatîf ({ $downloadedSize } di { $totalSize } MB)
 # This is a button that users can click to edit the alt text they have already added.
@@ -510,17 +486,18 @@ pdfjs-editor-alt-text-settings-dialog-label = Impostazions test alternatîf pes 
 pdfjs-editor-alt-text-settings-automatic-title = Test alternatîf automatic
 pdfjs-editor-alt-text-settings-create-model-button-label = Cree test alternatîf in automatic
 pdfjs-editor-alt-text-settings-create-model-description = Al sugjerìs descrizions par judâ lis personis che no rivin a viodi la imagjin o cuant che la imagjin no ven cjariade.
-# Variables:
-#   $totalSize (Number) - the total size (in MB) of the AI model.
-pdfjs-editor-alt-text-settings-download-model-label = Model IA pal test alternatîf ({ $totalSize } MB)
-pdfjs-editor-alt-text-settings-ai-model-description = Al ven eseguît in locâl sul to dispositîf, cussì che i tiei dâts a restin riservâts. Al è necessari pe gjenerazion automatiche dal test alternatîf.
-pdfjs-editor-alt-text-settings-delete-model-button = Elimine
-pdfjs-editor-alt-text-settings-download-model-button = Discjame
-pdfjs-editor-alt-text-settings-downloading-model-button = Daûr a discjariâ…
 pdfjs-editor-alt-text-settings-editor-title = Modifiche test alternatîf
 pdfjs-editor-alt-text-settings-show-dialog-button-label = Mostre l'editôr dal test alternatîf a pene che e ven zontade une imagjin
 pdfjs-editor-alt-text-settings-show-dialog-description = Ti jude a sigurâti che dutis lis tôs imagjins a vedin il test alternatîf.
 pdfjs-editor-alt-text-settings-close-button = Siere
+
+## Accessibility labels (announced by screen readers) for objects added to the editor.
+
+pdfjs-editor-highlight-added-alert = Evidenziazion zontade
+pdfjs-editor-freetext-added-alert = Test zontât
+pdfjs-editor-ink-added-alert = Dissen zontât
+pdfjs-editor-stamp-added-alert = Imagjin zontade
+pdfjs-editor-signature-added-alert = Firme zontade
 
 ## "Annotations removed" bar
 
@@ -590,6 +567,8 @@ pdfjs-editor-add-signature-save-checkbox = Salve firme
 pdfjs-editor-add-signature-save-warning-message = Tu sês rivât/rivade al limit di 5 firmis salvadis. Gjave une  par salvânt une altre.
 pdfjs-editor-add-signature-image-upload-error-title = Impussibil cjariâ la imagjin
 pdfjs-editor-add-signature-image-upload-error-description = Controle la conession di rêt o prove cuntune altre imagjin.
+pdfjs-editor-add-signature-image-no-data-error-title = Impussibil convertî cheste imagjin intune firme
+pdfjs-editor-add-signature-image-no-data-error-description = Prove a cjariâ une altre imagjin.
 pdfjs-editor-add-signature-error-close-button = Siere
 
 ## Dialog buttons
@@ -598,11 +577,36 @@ pdfjs-editor-add-signature-cancel-button = Anule
 pdfjs-editor-add-signature-add-button = Zonte
 pdfjs-editor-edit-signature-update-button = Inzorne
 
+## Comment popup
+
+pdfjs-editor-edit-comment-popup-button-label = Modifiche coment
+pdfjs-editor-edit-comment-popup-button =
+    .title = Modifiche coment
+pdfjs-editor-delete-comment-popup-button-label = Gjave coment
+pdfjs-editor-delete-comment-popup-button =
+    .title = Gjave coment
+pdfjs-show-comment-button =
+    .title = Mostre coment
+
+##  Edit a comment dialog
+
+# An existing comment is edited
+pdfjs-editor-edit-comment-dialog-title-when-editing = Modifiche coment
+pdfjs-editor-edit-comment-dialog-save-button-when-editing = Inzorne
+# No existing comment
+pdfjs-editor-edit-comment-dialog-title-when-adding = Zonte coment
+pdfjs-editor-edit-comment-dialog-save-button-when-adding = Zonte
+pdfjs-editor-edit-comment-dialog-text-input =
+    .placeholder = Scomence a scrivi…
+pdfjs-editor-edit-comment-dialog-cancel-button = Anule
+
+## Edit a comment button in the editor toolbar
+
+pdfjs-editor-add-comment-button =
+    .title = Zonte coment
+
 ## Main menu for adding/removing signatures
 
-pdfjs-editor-delete-signature-button =
-    .title = Gjave firme
-pdfjs-editor-delete-signature-button-label = Gjave firme
 pdfjs-editor-delete-signature-button1 =
     .title = Gjave firme salvade
 pdfjs-editor-delete-signature-button-label1 = Gjave firme salvade
