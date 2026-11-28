@@ -72,4 +72,20 @@ public abstract class CreditCardBase extends UIComponentBase implements PrimeCli
 
     @Property(description = "Placeholder for the CVC input.")
     public abstract String getPlaceholderCvc();
+
+    @Property(description = "Search expression of the card number input, e.g. a p:inputText. "
+                + "Defaults to the input with HTML name 'number'.")
+    public abstract String getForNumber();
+
+    @Property(description = "Search expression of the cardholder name input, e.g. a p:inputText. "
+                + "Defaults to the input with HTML name 'name'.")
+    public abstract String getForName();
+
+    @Property(description = "Search expression of the expiry input, e.g. a p:inputText or p:inputMask. "
+                + "Defaults to the input with HTML name 'expiry'.")
+    public abstract String getForExpiry();
+
+    @Property(description = "Search expression of the CVC input, e.g. a p:inputText or p:password. "
+                + "Defaults to the input with HTML name 'cvc'.")
+    public abstract String getForCvc();
 }

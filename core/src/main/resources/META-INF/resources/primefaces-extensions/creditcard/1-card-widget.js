@@ -13,12 +13,45 @@ PrimeFaces.component.ExtCreditCard = class extends PrimeFaces.component.BaseComp
      */
     init(cfg) {
         super.init(cfg);
-        this.cfg.container = '.p-credit-card';
+        this.cfg.container = this.jqId;
         this.form = this.jq.closest('form');
-        this.cfg.form = PrimeFaces.escapeClientId(this.form.attr('id'))
-        this.card = new Card(this.cfg)
+        this.cfg.form = PrimeFaces.escapeClientId(this.form.attr('id'));
+
+        // Card.js looks fields up by name ('input[name="number"]' etc.) unless a selector
+        // override is given. JSF prefixes names with the form id, so resolve the
+        // for* client ids (e.g. of p:inputText) to id selectors instead.
+        this.selectors = {
+            numberInput: this.toSelector(this.cfg.forNumber, 'number'),
+            nameInput: this.toSelector(this.cfg.forName, 'name'),
+            expiryInput: this.toSelector(this.cfg.forExpiry, 'expiry'),
+            cvcInput: this.toSelector(this.cfg.forCvc, 'cvc')
+        };
+        Object.assign(this.cfg, this.selectors);
+
+        this.card = new Card(this.cfg);
 
         this.bindListeners();
+    }
+
+    /**
+     * Builds the CSS selector of one card field.
+     *
+     * @param {string} [clientId] the resolved client id of the input, if any
+     * @param {string} name the default HTML name Card.js looks for
+     * @returns {string} the selector
+     */
+    toSelector(clientId, name) {
+        return clientId ? PrimeFaces.escapeClientId(clientId) : 'input[name="' + name + '"]';
+    }
+
+    /**
+     * Finds the input of one card field in the form.
+     *
+     * @param {string} field one of numberInput, nameInput, expiryInput, cvcInput
+     * @returns {JQuery} the input
+     */
+    findInput(field) {
+        return this.form.find(this.selectors[field]);
     }
 
     /**
@@ -30,40 +63,26 @@ PrimeFaces.component.ExtCreditCard = class extends PrimeFaces.component.BaseComp
         var $this = this;
         this.addRefreshListener(function () {
             $(document).ready(function () {
-                var blur = new Event('blur');
-                var change = new Event('change');
-                $this.form.find('.p-state-filled').each(function () {
-                    if ($this.isInput(this, 'number') ||
-                        $this.isInput(this, 'name') ||
-                        $this.isInput(this, 'expiry') ||
-                        $this.isInput(this, 'cvc')) {
-                        this.dispatchEvent(blur);
-                        this.dispatchEvent(change);
-                    }
-                });
+                for (var field in $this.selectors) {
+                    $this.findInput(field).each(function () {
+                        if (this.value) {
+                            this.dispatchEvent(new Event('blur'));
+                            this.dispatchEvent(new Event('change'));
+                        }
+                    });
+                }
             });
         });
-    }
-
-    /**
-     * Checks if this input has the name we are looking for.
-     *
-     * @param input the input field
-     * @param name the name of the input to look for
-     * @returns {boolean|*} true if the field matches the name
-     */
-    isInput(input, name) {
-        return input.name === name;
     }
 
     /**
      * Flips the card to the back of the card.
      */
     flipToBack() {
-        this.form.find('input[name="name"]').each(function () {
+        this.findInput('nameInput').each(function () {
             this.dispatchEvent(new Event('blur'));
         });
-        this.form.find('input[name="cvc"]').each(function () {
+        this.findInput('cvcInput').each(function () {
             this.dispatchEvent(new Event('focus'));
         });
     }
@@ -72,13 +91,11 @@ PrimeFaces.component.ExtCreditCard = class extends PrimeFaces.component.BaseComp
      * Flips the card to the front of the card.
      */
     flipToFront() {
-        this.form.find('input[name="cvc"]').each(function () {
+        this.findInput('cvcInput').each(function () {
             this.dispatchEvent(new Event('blur'));
         });
-        this.form.find('input[name="name"]').each(function () {
+        this.findInput('nameInput').each(function () {
             this.dispatchEvent(new Event('focus'));
         });
     }
 };
-
-
