@@ -174,6 +174,12 @@ const PATCHES = {
             replace: "// PrimeFaces: console.warn(`[fluent][resolver] errors in ${locale}/${id}: ${errors}.`);"
         },
         {
+            // The viewer is often inside a hidden PrimeFaces container (tab, dialog, deferred panel); PDF.js just returns.
+            id: "silence 'offsetParent is not set' for hidden viewers",
+            find: 'console.error("offsetParent is not set -- cannot scroll");',
+            replace: '// PrimeFaces: viewer is hidden (tab/dialog), nothing to scroll; was console.error("offsetParent is not set -- cannot scroll")'
+        },
+        {
             // GitHub #1964: allow URLs and StreamedContent from other origins
             id: "remove 'file origin does not match viewer' check (#1964)",
             find: '    const ex = new Error("file origin does not match viewer\'s");\n    PDFViewerApplication._documentError("pdfjs-loading-error", {\n      message: ex.message\n    });\n    throw ex;',
