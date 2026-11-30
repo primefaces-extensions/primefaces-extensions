@@ -152,6 +152,51 @@
     <listener>
         <listener-class>org.apache.myfaces.webapp.StartupServletContextListener</listener-class>
     </listener>
+    <!-- new sessions start with a short timeout until their cookie comes back, see SessionTimeoutFilter -->
+    <listener>
+        <listener-class>org.primefaces.extensions.showcase.util.SessionTimeoutFilter</listener-class>
+    </listener>
+    <!-- session counters exposed at /rest/stats/sessions -->
+    <listener>
+        <listener-class>org.primefaces.extensions.showcase.util.SessionStatsListener</listener-class>
+    </listener>
+
+    <!--
+        Declared here instead of with @WebFilter, because the servlet spec leaves the order of annotated filters
+        undefined and these two have to run in this order: the statistics must also see the requests which the
+        BotFilter then rejects, otherwise the totals no longer show what the limiting saves.
+        Counters are exposed at /rest/stats/requests.
+    -->
+    <filter>
+        <filter-name>RequestStatsFilter</filter-name>
+        <filter-class>org.primefaces.extensions.showcase.util.RequestStatsFilter</filter-class>
+        <async-supported>true</async-supported>
+    </filter>
+    <filter-mapping>
+        <filter-name>RequestStatsFilter</filter-name>
+        <url-pattern>/*</url-pattern>
+    </filter-mapping>
+
+    <filter>
+        <filter-name>BotFilter</filter-name>
+        <filter-class>org.primefaces.extensions.showcase.util.BotFilter</filter-class>
+        <async-supported>true</async-supported>
+    </filter>
+    <filter-mapping>
+        <filter-name>BotFilter</filter-name>
+        <url-pattern>/*</url-pattern>
+    </filter-mapping>
+
+    <!-- Restores the configured session timeout once the session cookie comes back -->
+    <filter>
+        <filter-name>SessionTimeoutFilter</filter-name>
+        <filter-class>org.primefaces.extensions.showcase.util.SessionTimeoutFilter</filter-class>
+        <async-supported>true</async-supported>
+    </filter>
+    <filter-mapping>
+        <filter-name>SessionTimeoutFilter</filter-name>
+        <url-pattern>/*</url-pattern>
+    </filter-mapping>
 
     <!-- UTF-8 Encoding filter over the default ISO-8859-1. -->
     <filter>
@@ -198,7 +243,7 @@
         <url-pattern>*.jsf</url-pattern>
     </servlet-mapping>
 
-    <!-- Session timeout -->
+    <!-- Session timeout in minutes; new sessions start shorter until their cookie comes back, see SessionTimeoutFilter -->
     <session-config>
         <session-timeout>60</session-timeout>
     </session-config>
