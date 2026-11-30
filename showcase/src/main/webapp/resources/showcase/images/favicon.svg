@@ -1,17 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="62.47 -0.7 40 40" width="32" height="32">
-    <!-- emblem of logo.svg (mask geometry of the PrimeFaces showcase logo, recolored orange) -->
+    <!-- emblem of logo.svg (mask geometry of the PrimeFaces showcase logo, recolored to the yellow palette of the showcase primary color) -->
     <defs>
         <linearGradient id="pe-frame" x1="64" y1="0" x2="100" y2="38.6" gradientUnits="userSpaceOnUse">
-            <stop offset="0" stop-color="#c8641e"/>
-            <stop offset=".5" stop-color="#8a3f0c"/>
-            <stop offset="1" stop-color="#4f2206"/>
+            <stop offset="0" stop-color="#ca8a04"/>
+            <stop offset=".5" stop-color="#854d0e"/>
+            <stop offset="1" stop-color="#422006"/>
         </linearGradient>
         <linearGradient id="pe-face" x1="68" y1="1" x2="97" y2="37" gradientUnits="userSpaceOnUse">
-            <stop offset="0" stop-color="#ffd8a8"/>
-            <stop offset=".25" stop-color="#ff9a3c"/>
-            <stop offset=".5" stop-color="#e86a12"/>
-            <stop offset=".75" stop-color="#ffb066"/>
-            <stop offset="1" stop-color="#d0570c"/>
+            <stop offset="0" stop-color="#fef08a"/>
+            <stop offset=".25" stop-color="#facc15"/>
+            <stop offset=".5" stop-color="#eab308"/>
+            <stop offset=".75" stop-color="#fde047"/>
+            <stop offset="1" stop-color="#ca8a04"/>
         </linearGradient>
     </defs>
     <g fill-rule="evenodd" clip-rule="evenodd">

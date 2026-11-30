@@ -26,7 +26,8 @@
 
                     <p class="landing-hero-subtitle">
                         PrimeFaces Extensions is a lightweight, open source component library built on top of PrimeFaces:
-                        components missing in other Jakarta Faces libraries, plus useful behaviors, converters and functions.
+                        #{tagLibProvider.componentCount} components missing in other Jakarta Faces libraries, plus useful behaviors,
+                        converters and functions.
                     </p>
 
                     <div class="landing-hero-actions">
@@ -44,7 +45,7 @@
             <section class="landing-section landing-features">
                 <div class="landing-container">
                     <div class="landing-features-header">
-                        <span class="landing-section-label">Components</span>
+                        <span class="landing-section-label">#{tagLibProvider.componentCount} Components</span>
                         <h2 class="landing-section-title">Everything PrimeFaces is missing</h2>
                         <p class="landing-section-subtitle">
                             Editors, charts and maps, data and layout components, overlays, media and more,

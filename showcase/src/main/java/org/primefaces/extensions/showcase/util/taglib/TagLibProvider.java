@@ -31,8 +31,10 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.faces.FacesException;
 import jakarta.inject.Named;
 
+import org.primefaces.cdk.spi.taglib.TagType;
 import org.primefaces.cdk.spi.taglib.Taglib;
 import org.primefaces.cdk.spi.taglib.TaglibParser;
+import org.primefaces.util.LangUtils;
 
 @Named
 @ApplicationScoped
@@ -42,6 +44,7 @@ public class TagLibProvider {
     private Map<String, TagInfo> tags;
     private List<TagInfo> tagsSorted;
     private List<FunctionInfo> functionsSorted;
+    private int componentCount;
 
     @PostConstruct
     public void init() {
@@ -57,6 +60,10 @@ public class TagLibProvider {
                         .map(f -> new FunctionInfo(f))
                         .sorted(Comparator.comparing(o -> o.getFunction().getName()))
                         .collect(Collectors.toList());
+            // rendered components only: no child-only tags like pe:sheetcolumn or pe:masterDetailLevel
+            componentCount = (int) taglib.getTags().stream()
+                        .filter(t -> t.getType() == TagType.COMPONENT && LangUtils.isNotBlank(t.getRendererType()))
+                        .count();
         }
         catch (Exception e) {
             throw new FacesException("Could not parse taglib!", e);
@@ -77,5 +84,12 @@ public class TagLibProvider {
 
     public List<FunctionInfo> getFunctionsSorted() {
         return functionsSorted;
+    }
+
+    /**
+     * @return the number of components with a renderer (no child-only tags), shown on the landing page
+     */
+    public int getComponentCount() {
+        return componentCount;
     }
 }
