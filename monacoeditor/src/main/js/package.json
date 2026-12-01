@@ -13,7 +13,7 @@
   "author": "Andre Wachsmuth",
   "license": "MIT",
   "dependencies": {
-    "cross-spawn": "^7.0.6",
+    "cross-spawn": "^7.1.0",
     "insane": "^2.6.2",
     "monaco-editor": "^0.58.0"
   },
