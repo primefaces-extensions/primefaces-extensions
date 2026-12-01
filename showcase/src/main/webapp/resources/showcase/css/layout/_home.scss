@@ -390,6 +390,11 @@
     overflow: hidden;
     border: 1px solid var(--surface-d);
     box-shadow: 0 4px 24px rgba(0,0,0,.08);
+
+    /* the code fills the card, so drop the generic pre margin that left a gap under the tabs */
+    pre.shiki {
+        margin: 0;
+    }
 }
 
 .landing-code-tab-bar {
