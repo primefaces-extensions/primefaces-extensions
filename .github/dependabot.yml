@@ -21,10 +21,10 @@ updates:
     schedule:
       interval: "weekly"
   - package-ecosystem: "npm"
-    directory: "/core/suneditor"
+    directory: "/core/src/suneditor"
     schedule:
       interval: "weekly"
   - package-ecosystem: "npm"
-    directory: "/core/orgchart"
+    directory: "/core/src/orgchart"
     schedule:
       interval: "weekly"

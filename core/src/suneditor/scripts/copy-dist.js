@@ -6,7 +6,7 @@ const path = require('path');
 const sourceDir = path.resolve(__dirname, '..', 'node_modules', 'suneditor');
 const outputDir = process.argv[2]
     ? path.resolve(process.argv[2])
-    : path.resolve(__dirname, '..', '..', 'target', 'generated-sources', 'suneditor');
+    : path.resolve(__dirname, '..', '..', '..', 'target', 'generated-sources', 'suneditor');
 
 const distFiles = [
     ['dist/suneditor.min.js', '0-suneditor.min.js'],

@@ -137,10 +137,10 @@
                             <directory>src/main/resources/META-INF/resources/primefaces-extensions/monacoeditor/node_modules</directory>
                         </fileset>
                         <fileset>
-                            <directory>suneditor/node_modules</directory>
+                            <directory>src/suneditor/node_modules</directory>
                         </fileset>
                         <fileset>
-                            <directory>orgchart/node_modules</directory>
+                            <directory>src/orgchart/node_modules</directory>
                         </fileset>
                     </filesets>
                 </configuration>
@@ -580,7 +580,7 @@
                             <goal>install-node-and-npm</goal>
                         </goals>
                         <configuration>
-                            <workingDirectory>${project.basedir}/suneditor</workingDirectory>
+                            <workingDirectory>${project.basedir}/src/suneditor</workingDirectory>
                         </configuration>
                     </execution>
                     <execution>
@@ -590,7 +590,7 @@
                             <goal>npm</goal>
                         </goals>
                         <configuration>
-                            <workingDirectory>${project.basedir}/suneditor</workingDirectory>
+                            <workingDirectory>${project.basedir}/src/suneditor</workingDirectory>
                             <arguments>ci</arguments>
                         </configuration>
                     </execution>
@@ -601,7 +601,7 @@
                             <goal>npm</goal>
                         </goals>
                         <configuration>
-                            <workingDirectory>${project.basedir}/suneditor</workingDirectory>
+                            <workingDirectory>${project.basedir}/src/suneditor</workingDirectory>
                             <arguments>run copy-dist -- ${project.build.directory}/generated-sources/suneditor</arguments>
                         </configuration>
                     </execution>
@@ -612,7 +612,7 @@
                             <goal>install-node-and-npm</goal>
                         </goals>
                         <configuration>
-                            <workingDirectory>${project.basedir}/orgchart</workingDirectory>
+                            <workingDirectory>${project.basedir}/src/orgchart</workingDirectory>
                         </configuration>
                     </execution>
                     <execution>
@@ -622,7 +622,7 @@
                             <goal>npm</goal>
                         </goals>
                         <configuration>
-                            <workingDirectory>${project.basedir}/orgchart</workingDirectory>
+                            <workingDirectory>${project.basedir}/src/orgchart</workingDirectory>
                             <arguments>ci</arguments>
                         </configuration>
                     </execution>
@@ -633,7 +633,7 @@
                             <goal>npm</goal>
                         </goals>
                         <configuration>
-                            <workingDirectory>${project.basedir}/orgchart</workingDirectory>
+                            <workingDirectory>${project.basedir}/src/orgchart</workingDirectory>
                             <arguments>run copy-dist -- ${project.build.directory}/generated-sources/orgchart</arguments>
                         </configuration>
                     </execution>

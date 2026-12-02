@@ -6,7 +6,7 @@ const path = require('path');
 const nodeModulesDir = path.resolve(__dirname, '..', 'node_modules');
 const outputDir = process.argv[2]
     ? path.resolve(process.argv[2])
-    : path.resolve(__dirname, '..', '..', 'target', 'generated-sources', 'orgchart');
+    : path.resolve(__dirname, '..', '..', '..', 'target', 'generated-sources', 'orgchart');
 
 const distFiles = [
     ['orgchart/dist/js/orgchart.min.js', '0-orgchart.min.js'],
