@@ -4,7 +4,7 @@
 // options, and support for promises.
 /*! git-pull-or-clone. MIT License. Feross Aboukhadijeh <https://feross.org/opensource> */
 
-import crossSpawn from "cross-spawn";
+import { spawn as crossSpawn } from "cross-spawn";
 import { constants as fsConst, promises as fs } from "node:fs";
 
 /**
