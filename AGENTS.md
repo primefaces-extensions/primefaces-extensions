@@ -40,7 +40,7 @@ mvn -pl primefaces-extensions-integration-tests verify -P integration-tests,head
 # add -Dit.test=ClockPicker001Test to run one class; other profiles: firefox, client-state-saving, theme-aura
 ```
 
-The build runs a Node toolchain through `frontend-maven-plugin`, installed into `target/node`. `core` runs `npm ci` for SunEditor (`core/suneditor`, copied into `target/generated-sources/suneditor`), generates Monaco editor options, and type-checks the monaco widget JS with `tsc` during `verify`.
+The build runs a Node toolchain through `frontend-maven-plugin`, installed into `target/node`. `core` runs `npm ci` for SunEditor (`core/suneditor`, copied into `target/generated-sources/suneditor`) and OrgChart (`core/orgchart`, copied into `target/generated-sources/orgchart`), generates Monaco editor options, and type-checks the monaco widget JS with `tsc` during `verify`.
 
 ## Component architecture (core)
 

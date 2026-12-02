@@ -24,3 +24,7 @@ updates:
     directory: "/core/suneditor"
     schedule:
       interval: "weekly"
+  - package-ecosystem: "npm"
+    directory: "/core/orgchart"
+    schedule:
+      interval: "weekly"

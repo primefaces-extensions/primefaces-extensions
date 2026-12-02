@@ -120,6 +120,11 @@
                 <targetPath>META-INF/resources/primefaces-extensions/suneditor</targetPath>
                 <filtering>false</filtering>
             </resource>
+            <resource>
+                <directory>${project.build.directory}/generated-sources/orgchart</directory>
+                <targetPath>META-INF/resources/primefaces-extensions/orgchart</targetPath>
+                <filtering>false</filtering>
+            </resource>
         </resources>
         <plugins>
             <plugin>
@@ -133,6 +138,9 @@
                         </fileset>
                         <fileset>
                             <directory>suneditor/node_modules</directory>
+                        </fileset>
+                        <fileset>
+                            <directory>orgchart/node_modules</directory>
                         </fileset>
                     </filesets>
                 </configuration>
@@ -209,6 +217,8 @@
                                 <include>legend/**</include>
                                 <include>mark/**</include>
                                 <include>markdowneditor/1-markdowneditor-widget.js</include>
+                                <include>orgchart/3-orgchart-widget.js</include>
+                                <include>orgchart/style.css</include>
                                 <include>osmap/**</include>
                                 <include>qrcode/**</include>
                                 <include>sheet/**</include>
@@ -260,7 +270,7 @@
                                 <aggregation>
                                     <inputDir>${resources.dir.compressed}</inputDir>
                                     <subDirMode>true</subDirMode>
-                                    <withoutCompress>${withoutCompress}</withoutCompress>
+                                    <withoutCompress>true</withoutCompress>
                                 </aggregation>
                             </aggregations>
                         </resourcesSet>
@@ -593,6 +603,38 @@
                         <configuration>
                             <workingDirectory>${project.basedir}/suneditor</workingDirectory>
                             <arguments>run copy-dist -- ${project.build.directory}/generated-sources/suneditor</arguments>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>orgchart-install-node-and-npm</id>
+                        <phase>generate-resources</phase>
+                        <goals>
+                            <goal>install-node-and-npm</goal>
+                        </goals>
+                        <configuration>
+                            <workingDirectory>${project.basedir}/orgchart</workingDirectory>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>orgchart-npm-ci</id>
+                        <phase>generate-resources</phase>
+                        <goals>
+                            <goal>npm</goal>
+                        </goals>
+                        <configuration>
+                            <workingDirectory>${project.basedir}/orgchart</workingDirectory>
+                            <arguments>ci</arguments>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>orgchart-copy-dist</id>
+                        <phase>generate-resources</phase>
+                        <goals>
+                            <goal>npm</goal>
+                        </goals>
+                        <configuration>
+                            <workingDirectory>${project.basedir}/orgchart</workingDirectory>
+                            <arguments>run copy-dist -- ${project.build.directory}/generated-sources/orgchart</arguments>
                         </configuration>
                     </execution>
                     <!-- Install node -->
