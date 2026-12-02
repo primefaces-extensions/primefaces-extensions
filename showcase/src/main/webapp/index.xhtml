@@ -197,25 +197,25 @@
 
                     <!-- [component, PrimeFaces showcase link, description] -->
                     <ui:param name="hallOfFame" value="#{[
-                            ['Badge', 'https://www.primefaces.org/showcase/ui/misc/badge.xhtml', 'Badge allows styling of any button to include the iOS like badge indicator'],
-                            ['BlockUI', 'https://www.primefaces.org/showcase/ui/misc/blockUI.xhtml', 'BlockUI blocks any piece(s) of a page, or the entire page, during Ajax calls.'],
-                            ['FAB/SpeedDial', 'https://www.primefaces.org/showcase/ui/button/speedDial.xhtml', 'A floating action button can display multiple primary actions that can be performed on a page.'],
-                            ['Gravatar', 'https://www.primefaces.org/showcase/ui/misc/avatar.xhtml', 'Avatar using the Gravatar service'],
-                            ['ImportEnum', 'https://www.primefaces.org/showcase/ui/misc/importEnum.xhtml', 'ImportEnum allows in older EL versions (&lt; 3.0), to use enum constants or any other static fields/methods in an EL expression.'],
-                            ['ImportConstants', 'https://www.primefaces.org/showcase/ui/misc/importConstants.xhtml', 'ImportConstants allows in older EL versions (&lt; 3.0), to use constants or any other static fields/methods in an EL expression.'],
-                            ['InputNumber', 'https://www.primefaces.org/showcase/ui/input/inputNumber.xhtml', 'InputNumber formats input fields with numeric Strings. It supports currency symbols, minimum and maximum value, negative numbers, and a lot of round methods.'],
-                            ['InputOtp', 'https://www.primefaces.org/showcase/ui/input/inputOtp.xhtml', 'InputOtp is an input component suitable for inserting fixed-size PINs or one time passwords (OTP).'],
-                            ['InputPhone', 'https://www.primefaces.org/showcase/ui/input/inputPhone.xhtml', 'InputPhone is an input field for entering and validating international telephone numbers.'],
-                            ['JavascriptBehavior', 'https://www.primefaces.org/showcase/ui/ajax/callback.xhtml', 'pe:javascript executes JavaScript on a component event instead of an AJAX request, now available as p:callback.'],
-                            ['KeyFilter', 'https://www.primefaces.org/showcase/ui/input/keyFilter.xhtml', 'KeyFilter can be used to filter keyboard input on specified input components.'],
-                            ['Knob', 'https://www.primefaces.org/showcase/ui/input/knob.xhtml', 'Knob\'s useful to insert numeric values in a range.'],
-                            ['LetterAvatar', 'https://www.primefaces.org/showcase/ui/misc/avatar.xhtml', 'Letter Avatar generates an avatar based on characters'],
-                            ['Scaffolding', 'https://www.primefaces.org/showcase/ui/panel/outputPanel.xhtml', 'Scaffolding allows you to show skeletons while data is loading.'],
-                            ['SingleClick', 'https://www.primefaces.org/showcase/ui/button/commandButton.xhtml', 'Disable buttons while an Ajax action is being processed now built into PrimeFaces core.'],
-                            ['Spotlight', 'https://www.primefaces.org/showcase/ui/misc/spotlight.xhtml', 'Spotlight highlights a certain component on page.'],
-                            ['Timeline', 'https://www.primefaces.org/showcase/ui/data/timeline/basic.xhtml', 'Timeline is an interactive visualization chart to visualize events in time.'],
-                            ['TriStateCheckbox', 'https://www.primefaces.org/showcase/ui/input/triStateCheckbox.xhtml', 'TriStateCheckbox add a new state to a checkbox value.'],
-                            ['TriStateManyCheckbox', 'https://www.primefaces.org/showcase/ui/input/triStateManyCheckbox.xhtml', 'TriStateManyCheckbox adds a third state to each checkbox of a SelectManyCheckbox.']]}"/>
+                            ['Badge', 'https://showcase.primefaces.org/misc/badge', 'Badge allows styling of any button to include the iOS like badge indicator'],
+                            ['BlockUI', 'https://showcase.primefaces.org/misc/blockUI', 'BlockUI blocks any piece(s) of a page, or the entire page, during Ajax calls.'],
+                            ['FAB/SpeedDial', 'https://showcase.primefaces.org/button/speedDial', 'A floating action button can display multiple primary actions that can be performed on a page.'],
+                            ['Gravatar', 'https://showcase.primefaces.org/misc/avatar', 'Avatar using the Gravatar service'],
+                            ['ImportEnum', 'https://showcase.primefaces.org/misc/importEnum', 'ImportEnum allows in older EL versions (&lt; 3.0), to use enum constants or any other static fields/methods in an EL expression.'],
+                            ['ImportConstants', 'https://showcase.primefaces.org/misc/importConstants', 'ImportConstants allows in older EL versions (&lt; 3.0), to use constants or any other static fields/methods in an EL expression.'],
+                            ['InputNumber', 'https://showcase.primefaces.org/input/inputNumber', 'InputNumber formats input fields with numeric Strings. It supports currency symbols, minimum and maximum value, negative numbers, and a lot of round methods.'],
+                            ['InputOtp', 'https://showcase.primefaces.org/input/inputOtp', 'InputOtp is an input component suitable for inserting fixed-size PINs or one time passwords (OTP).'],
+                            ['InputPhone', 'https://showcase.primefaces.org/input/inputPhone', 'InputPhone is an input field for entering and validating international telephone numbers.'],
+                            ['JavascriptBehavior', 'https://showcase.primefaces.org/ajax/callback', 'pe:javascript executes JavaScript on a component event instead of an AJAX request, now available as p:callback.'],
+                            ['KeyFilter', 'https://showcase.primefaces.org/input/keyFilter', 'KeyFilter can be used to filter keyboard input on specified input components.'],
+                            ['Knob', 'https://showcase.primefaces.org/input/knob', 'Knob\'s useful to insert numeric values in a range.'],
+                            ['LetterAvatar', 'https://showcase.primefaces.org/misc/avatar', 'Letter Avatar generates an avatar based on characters'],
+                            ['Scaffolding', 'https://showcase.primefaces.org/misc/skeleton', 'Scaffolding allows you to show skeletons while data is loading.'],
+                            ['SingleClick', 'https://showcase.primefaces.org/button/commandButton', 'Disable buttons while an Ajax action is being processed now built into PrimeFaces core.'],
+                            ['Spotlight', 'https://showcase.primefaces.org/misc/spotlight', 'Spotlight highlights a certain component on page.'],
+                            ['Timeline', 'https://showcase.primefaces.org/data/timeline/basic', 'Timeline is an interactive visualization chart to visualize events in time.'],
+                            ['TriStateCheckbox', 'https://showcase.primefaces.org/input/triStateCheckbox', 'TriStateCheckbox add a new state to a checkbox value.'],
+                            ['TriStateManyCheckbox', 'https://showcase.primefaces.org/input/triStateManyCheckbox', 'TriStateManyCheckbox adds a third state to each checkbox of a SelectManyCheckbox.']]}"/>
 
                     <div class="landing-hall-of-fame-card">
                         <p:dataTable value="#{hallOfFame}" var="graduate" rowHover="true" styleClass="landing-hall-of-fame-table">
