@@ -1,0 +1,15 @@
+{
+  "name": "primefaces-extensions-orgchart-resources",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Generates the vendored OrgChart assets consumed by the core module.",
+  "license": "MIT",
+  "scripts": {
+    "copy-dist": "node scripts/copy-dist.js"
+  },
+  "dependencies": {
+    "html2canvas": "1.4.1",
+    "jspdf": "4.2.1",
+    "orgchart": "8.0.0"
+  }
+}

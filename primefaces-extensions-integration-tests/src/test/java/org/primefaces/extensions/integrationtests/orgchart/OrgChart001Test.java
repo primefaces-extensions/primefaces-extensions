@@ -59,6 +59,23 @@ public class OrgChart001Test extends AbstractPrimeExtensionsPageTest {
         assertNoJavascriptErrors();
     }
 
+    @Test
+    @Order(2)
+    @DisplayName("OrgChart: bundled OrgChart, html2canvas, and jsPDF resources load and initialize")
+    void bundledResourcesLoaded(Page page) {
+        PrimeSelenium.waitGui().until(ExpectedConditions.presenceOfElementLocated(
+                    By.cssSelector(".orgchart .node")));
+
+        assertEquals(Boolean.TRUE, PrimeSelenium.executeScript("return typeof window.OrgChart === 'function';"));
+        assertEquals(Boolean.TRUE, PrimeSelenium.executeScript("return typeof window.html2canvas === 'function';"));
+        assertEquals(Boolean.TRUE, PrimeSelenium.executeScript(
+                    "return typeof window.jsPDF === 'function' || (window.jspdf != null && typeof window.jspdf.jsPDF === 'function');"));
+        assertEquals("root", PrimeSelenium.executeScript("return PF('orgChartWidget').orgchart.getHierarchy().id;"));
+        assertEquals("child", PrimeSelenium.executeScript("return PF('orgChartWidget').orgchart.getHierarchy().children[0].id;"));
+
+        assertNoJavascriptErrors();
+    }
+
     public static class Page extends AbstractPrimePage {
 
         @FindBy(css = ".orgchart .node .title")
