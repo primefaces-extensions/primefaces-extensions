@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:p="primefaces"
+      xmlns:pe="primefaces.extensions">
+
+    <f:view contentType="text/html;charset=UTF-8" encoding="UTF-8">
+        <f:event type="preRenderView" listener="#{sessionController.shortenSession}" />
+        <h:head>
+            <link rel="icon" href="data:,"/>
+        </h:head>
+
+        <h:body>
+            <pe:session id="session"
+                        ref="sessionWidget"
+                        onexpire="PF('sessionWarningDialog').show()"
+                        onexpired="PF('sessionWarningDialog').hide();PF('sessionExpiredDialog').show()"
+                        reactionPeriod="2"
+                        multiWindowSupport="false"/>
+
+            <p:dialog id="sessionWarningDialog" ref="sessionWarningDialog" header="Session Warning">
+                <p>Your session is about to expire.</p>
+            </p:dialog>
+
+            <p:dialog id="sessionExpiredDialog" ref="sessionExpiredDialog" header="Session Expired">
+                <p>Your session has expired. Reload the page to continue.</p>
+            </p:dialog>
+        </h:body>
+    </f:view>
+
+</html>
