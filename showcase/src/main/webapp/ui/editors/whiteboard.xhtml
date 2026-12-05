@@ -1,0 +1,191 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:p="primefaces"
+                xmlns:pe="primefaces.extensions"
+                template="/WEB-INF/template.xhtml">
+
+    <ui:define name="title">
+        Whiteboard
+    </ui:define>
+
+    <ui:define name="description">
+        Whiteboard is an interactive hand-drawn style diagramming and sketching component.
+        Based on <a href="https://github.com/excalidraw/excalidraw" target="_blank" rel="noopener noreferrer">Excalidraw</a>.
+        With the default theme <code>auto</code> the canvas follows the color scheme of the page.
+    </ui:define>
+
+    <ui:param name="tagName" value="whiteboard" />
+    <ui:param name="widgetLink" value="whiteboard" />
+
+    <ui:define name="implementation">
+        <!-- EXAMPLE-SOURCE-START -->
+        <div class="card">
+            <h5>Basic Usage</h5>
+            <p>
+                Draw shapes, arrows, and text on an infinite canvas. Scene state is bound as Excalidraw JSON to the backing bean,
+                and edits fire a debounced AJAX <code>change</code> event.
+            </p>
+            <h:form id="formBasicUsage">
+                <p:messages id="messages" showSummary="true" showDetail="true" closable="true" />
+
+                <div class="flex flex-wrap align-items-center gap-3 mb-3">
+                    <div class="flex align-items-center gap-2">
+                        <p:outputLabel value="Theme:" for="cboTheme" />
+                        <p:selectOneMenu id="cboTheme" value="#{whiteboardController.theme}" styleClass="w-8rem">
+                            <f:selectItems value="#{whiteboardController.themes}" />
+                            <p:ajax update="whiteboard" />
+                        </p:selectOneMenu>
+                    </div>
+
+                    <div class="flex align-items-center gap-2">
+                        <p:outputLabel value="Locale:" for="cboLocale" />
+                        <p:selectOneMenu id="cboLocale" value="#{whiteboardController.locale}" styleClass="w-8rem">
+                            <f:selectItems value="#{whiteboardController.locales}" />
+                            <p:ajax update="whiteboard" />
+                        </p:selectOneMenu>
+                    </div>
+
+                    <div class="flex align-items-center gap-2">
+                        <p:selectBooleanCheckbox id="chkReadonly" value="#{whiteboardController.readonly}">
+                            <p:ajax update="whiteboard" />
+                        </p:selectBooleanCheckbox>
+                        <p:outputLabel value="Read-only" for="chkReadonly" />
+                    </div>
+
+                    <div class="flex align-items-center gap-2">
+                        <p:selectBooleanCheckbox id="chkZen" value="#{whiteboardController.zenMode}">
+                            <p:ajax update="whiteboard" />
+                        </p:selectBooleanCheckbox>
+                        <p:outputLabel value="Zen Mode" for="chkZen" />
+                    </div>
+
+                    <div class="flex align-items-center gap-2">
+                        <p:selectBooleanCheckbox id="chkGrid" value="#{whiteboardController.gridMode}">
+                            <p:ajax update="whiteboard" />
+                        </p:selectBooleanCheckbox>
+                        <p:outputLabel value="Grid Mode" for="chkGrid" />
+                    </div>
+                </div>
+
+                <pe:whiteboard id="whiteboard" ref="whiteboardBasic"
+                               value="#{whiteboardController.sceneJson}"
+                               theme="#{whiteboardController.theme}"
+                               locale="#{whiteboardController.locale}"
+                               readonly="#{whiteboardController.readonly}"
+                               zenMode="#{whiteboardController.zenMode}"
+                               gridMode="#{whiteboardController.gridMode}"
+                               name="primefaces-whiteboard"
+                               height="520px">
+                    <p:ajax event="change" listener="#{whiteboardController.onChange}" update="statusBar" />
+                </pe:whiteboard>
+
+                <div class="flex flex-wrap align-items-center justify-content-between gap-2 mt-3">
+                    <div class="flex flex-wrap gap-2">
+                        <p:commandButton value="Save" icon="pi pi-save" actionListener="#{whiteboardController.save}"
+                                         process="whiteboard @this" update="messages statusBar" />
+                        <p:commandButton value="Reset" icon="pi pi-refresh" actionListener="#{whiteboardController.reset}"
+                                         process="@this" update="whiteboard messages statusBar" styleClass="p-button-secondary" />
+                        <p:commandButton value="Export PNG" type="button" icon="pi pi-image" styleClass="p-button-outlined"
+                                         onclick="PF('whiteboardBasic').downloadImage('primefaces-whiteboard', 'image/png')" />
+                        <p:commandButton value="Export SVG" type="button" icon="pi pi-download" styleClass="p-button-outlined"
+                                         onclick="PF('whiteboardBasic').downloadImage('primefaces-whiteboard', 'image/svg+xml')" />
+                    </div>
+                    <h:panelGroup id="statusBar" styleClass="text-sm">
+                        <strong>Elements:</strong> #{whiteboardController.elementCount}
+                        &#160;|&#160;
+                        <strong>AJAX changes:</strong> #{whiteboardController.changeCount}
+                    </h:panelGroup>
+                </div>
+            </h:form>
+        </div>
+
+        <div class="card">
+            <h5>Dialog</h5>
+            <p>
+                Whiteboard uses deferred rendering so it initializes cleanly when opened inside a PrimeFaces dialog.
+            </p>
+            <h:form id="formDialog">
+                <p:messages id="messages" showSummary="true" showDetail="true" closable="true" />
+
+                <p:commandButton value="Open Whiteboard Dialog" type="button" icon="pi pi-external-link"
+                                 onclick="PF('dlgWhiteboard').show()" />
+
+                <p:dialog header="Whiteboard" ref="dlgWhiteboard" width="75vw" modal="true" closable="true" closeOnEscape="true">
+                    <pe:whiteboard id="dialogWhiteboard" ref="whiteboardDialog"
+                                   value="#{whiteboardController.dialogSceneJson}"
+                                   theme="#{whiteboardController.theme}"
+                                   height="460px" />
+                    <f:facet name="footer">
+                        <p:commandButton value="Save" icon="pi pi-save" actionListener="#{whiteboardController.saveDialog}"
+                                         process="dialogWhiteboard @this" update="messages"
+                                         oncomplete="PF('dlgWhiteboard').hide()" />
+                    </f:facet>
+                </p:dialog>
+            </h:form>
+        </div>
+
+        <div class="card">
+            <h5>Client-Side API and Extender</h5>
+            <p>
+                Use <code>extender</code> to customize Excalidraw props (such as <code>this.cfg.excalidrawProps</code>) and call
+                widget methods like <code>scrollToContent()</code>, <code>setTheme()</code>, <code>clear()</code>, and <code>exportToDataUrl()</code>.
+            </p>
+            <h:form id="formExtender">
+                <div class="flex flex-wrap gap-2 mb-3">
+                    <p:commandButton value="Center View" type="button" icon="pi pi-compass"
+                                     onclick="PF('whiteboardExtender').scrollToContent()" />
+                    <p:commandButton value="Toggle Dark" type="button" icon="pi pi-moon" styleClass="p-button-secondary"
+                                     onclick="toggleExtenderTheme()" />
+                    <p:commandButton value="Preview PNG" type="button" icon="pi pi-eye" styleClass="p-button-outlined"
+                                     onclick="previewExtenderPng()" />
+                    <p:commandButton value="Clear" type="button" icon="pi pi-trash" styleClass="p-button-danger p-button-outlined"
+                                     onclick="PF('whiteboardExtender').clear()" />
+                </div>
+
+                <pe:whiteboard id="extenderWhiteboard" ref="whiteboardExtender"
+                               value="#{whiteboardController.extenderSceneJson}"
+                               extender="whiteboardShowcaseExtender"
+                               showMainMenu="false"
+                               height="400px" />
+
+                <div id="whiteboardPreview" class="mt-3"></div>
+            </h:form>
+
+            <script type="text/javascript">
+                //<![CDATA[
+                var extenderDark = false;
+
+                function whiteboardShowcaseExtender() {
+                    this.cfg.excalidrawProps = {
+                        objectsSnapModeEnabled: true
+                    };
+                }
+
+                function toggleExtenderTheme() {
+                    extenderDark = !extenderDark;
+                    PF('whiteboardExtender').setTheme(extenderDark ? 'dark' : 'light');
+                }
+
+                function previewExtenderPng() {
+                    PF('whiteboardExtender').exportToDataUrl('image/png').then(function(dataUrl) {
+                        var container = document.getElementById('whiteboardPreview');
+                        container.innerHTML = '';
+                        if (dataUrl) {
+                            var img = document.createElement('img');
+                            img.src = dataUrl;
+                            img.alt = 'Whiteboard PNG preview';
+                            img.style.maxWidth = '100%';
+                            img.style.maxHeight = '240px';
+                            img.style.border = '1px solid var(--p-content-border-color)';
+                            container.appendChild(img);
+                        }
+                    });
+                }
+                //]]>
+            </script>
+        </div>
+        <!-- EXAMPLE-SOURCE-END -->
+    </ui:define>
+</ui:composition>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:p="primefaces"
+      xmlns:pe="primefaces.extensions">
+
+    <f:view contentType="text/html;charset=UTF-8" encoding="UTF-8">
+        <h:head>
+            <link rel="icon" href="data:," />
+        </h:head>
+
+        <h:body>
+            <h:form id="form">
+                <p:messages id="msgs" showDetail="true" closable="true">
+                    <p:autoUpdate />
+                </p:messages>
+
+                <pe:whiteboard id="basic" ref="basicWidget" value="#{whiteboardController.value}"
+                               theme="light" height="360px" debounce="50">
+                    <p:ajax event="initialize" listener="#{whiteboardController.onInitialize}" update="initCount" />
+                </pe:whiteboard>
+                <h:outputText id="elementCount" value="#{whiteboardController.elementCount}" />
+                <h:outputText id="initCount" value="#{whiteboardController.initializeCount}" />
+
+                <pe:whiteboard id="ajax" ref="ajaxWidget" value="#{whiteboardController.ajaxValue}"
+                               theme="light" height="320px" debounce="50">
+                    <p:ajax event="change" listener="#{whiteboardController.onChange}" update="ajaxElementCount changeCount" />
+                </pe:whiteboard>
+                <h:outputText id="ajaxElementCount" value="#{whiteboardController.ajaxElementCount}" />
+                <h:outputText id="changeCount" value="#{whiteboardController.changeCount}" />
+
+                <p:commandButton id="submitButton" value="Submit" process="@form"
+                                 actionListener="#{whiteboardController.submit}" update="elementCount msgs" />
+                <p:commandButton id="clearButton" type="button" value="Clear"
+                                 onclick="PF('basicWidget').clear();" />
+                <p:commandButton id="disableButton" type="button" value="Disable"
+                                 onclick="PF('basicWidget').disable();" />
+                <p:commandButton id="enableButton" type="button" value="Enable"
+                                 onclick="PF('basicWidget').enable();" />
+            </h:form>
+        </h:body>
+    </f:view>
+
+</html>

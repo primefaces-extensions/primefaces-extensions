@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:p="primefaces"
+      xmlns:pe="primefaces.extensions">
+
+    <f:view contentType="text/html;charset=UTF-8" encoding="UTF-8">
+        <h:head>
+            <link rel="icon" href="data:," />
+            <script type="text/javascript">
+                //<![CDATA[
+                function testWhiteboardExtender() {
+                    window.whiteboardExtenderCalled = true;
+                    this.cfg.excalidrawProps = {
+                        name: 'extender-diagram'
+                    };
+                }
+                //]]>
+            </script>
+        </h:head>
+
+        <h:body>
+            <h:form id="form">
+                <pe:whiteboard id="readonly" ref="readonlyWidget" value="#{whiteboardController.readonlyValue}"
+                               readonly="true" theme="light" height="240px" />
+
+                <pe:whiteboard id="disabled" ref="disabledWidget" value="#{whiteboardController.disabledValue}"
+                               disabled="true" theme="light" height="240px" />
+
+                <pe:whiteboard id="configured" ref="configuredWidget" value="#{whiteboardController.configuredValue}"
+                               theme="dark" zenMode="true" gridMode="true" locale="de"
+                               extender="testWhiteboardExtender" height="240px" />
+
+                <p:commandButton id="openDialogButton" type="button" value="Open Dialog"
+                                 onclick="PF('dlgWidget').show();" />
+
+                <p:dialog id="dlg" ref="dlgWidget" header="Whiteboard Dialog" width="700" modal="true">
+                    <pe:whiteboard id="dialogWb" ref="dialogWidget" value="#{whiteboardController.dialogValue}"
+                                   theme="light" height="300px" />
+                </p:dialog>
+            </h:form>
+        </h:body>
+    </f:view>
+
+</html>
