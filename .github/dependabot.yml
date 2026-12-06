@@ -28,3 +28,7 @@ updates:
     directory: "/core/src/orgchart"
     schedule:
       interval: "weekly"
+  - package-ecosystem: "npm"
+    directory: "/core/src/whiteboard"
+    schedule:
+      interval: "weekly"

@@ -125,6 +125,11 @@
                 <targetPath>META-INF/resources/primefaces-extensions/orgchart</targetPath>
                 <filtering>false</filtering>
             </resource>
+            <resource>
+                <directory>${project.build.directory}/generated-sources/whiteboard</directory>
+                <targetPath>META-INF/resources/primefaces-extensions/whiteboard</targetPath>
+                <filtering>false</filtering>
+            </resource>
         </resources>
         <plugins>
             <plugin>
@@ -141,6 +146,9 @@
                         </fileset>
                         <fileset>
                             <directory>src/orgchart/node_modules</directory>
+                        </fileset>
+                        <fileset>
+                            <directory>src/whiteboard/node_modules</directory>
                         </fileset>
                     </filesets>
                 </configuration>
@@ -231,6 +239,8 @@
                                 <include>timer/**</include>
                                 <include>tooltip/**</include>
                                 <include>waypoint/**</include>
+                                <include>whiteboard/1-whiteboard-widget.css</include>
+                                <include>whiteboard/1-whiteboard-widget.js</include>
                                 <include>kanban/**</include>
                                 <include>metergroup/**</include>
                                 <include>gantt/**</include>
@@ -250,6 +260,7 @@
                                 <include>codescanner/**</include>
                                 <include>markdowneditor/**</include>
                                 <include>suneditor/**</include>
+                                <include>whiteboard/**</include>
                             </includes>
                             <aggregations>
                                 <aggregation>
@@ -635,6 +646,38 @@
                         <configuration>
                             <workingDirectory>${project.basedir}/src/orgchart</workingDirectory>
                             <arguments>run copy-dist -- ${project.build.directory}/generated-sources/orgchart</arguments>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>whiteboard-install-node-and-npm</id>
+                        <phase>generate-resources</phase>
+                        <goals>
+                            <goal>install-node-and-npm</goal>
+                        </goals>
+                        <configuration>
+                            <workingDirectory>${project.basedir}/src/whiteboard</workingDirectory>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>whiteboard-npm-ci</id>
+                        <phase>generate-resources</phase>
+                        <goals>
+                            <goal>npm</goal>
+                        </goals>
+                        <configuration>
+                            <workingDirectory>${project.basedir}/src/whiteboard</workingDirectory>
+                            <arguments>ci</arguments>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>whiteboard-build</id>
+                        <phase>generate-resources</phase>
+                        <goals>
+                            <goal>npm</goal>
+                        </goals>
+                        <configuration>
+                            <workingDirectory>${project.basedir}/src/whiteboard</workingDirectory>
+                            <arguments>run build -- ${project.build.directory}/generated-sources/whiteboard</arguments>
                         </configuration>
                     </execution>
                     <!-- Install node -->

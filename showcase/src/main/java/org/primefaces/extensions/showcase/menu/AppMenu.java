@@ -98,6 +98,7 @@ public class AppMenu {
                     new MenuItem("Diff Theme", "/ui/editors/monacoeditor/difftheme"),
                     new MenuItem("Diff Extender", "/ui/editors/monacoeditor/diffextender")), "Updated"));
         add(EDITORS, new MenuItem("SunEditor", "/ui/editors/suneditor", "Updated"));
+        add(EDITORS, new MenuItem("Whiteboard", "/ui/editors/whiteboard", "New"));
 
         add(DATA, new MenuItem("Counter", "/ui/data/counter"));
         add(DATA, new MenuItem("Gantt", "/ui/data/gantt", "New"));
