@@ -8,6 +8,8 @@ PrimeFaces.component.Session = class extends PrimeFaces.component.BaseComponent 
 
     init(cfg) {
         super.init(cfg);
+        this.expiring = !!this.expiring;
+        this.destroyed = false;
         this.registerMultipleWindowSupport();
         this.configureTimer();
         this.registerAjaxCallbacks();
@@ -19,7 +21,7 @@ PrimeFaces.component.Session = class extends PrimeFaces.component.BaseComponent 
      * @param {PrimeFaces.component.PartialComponentCfg<TCfg>} cfg
      */
     refresh(cfg) {
-        this.cancelTimers();
+        this.cleanup();
         super.refresh(cfg);
     }
 
@@ -29,7 +31,25 @@ PrimeFaces.component.Session = class extends PrimeFaces.component.BaseComponent 
      */
     destroy() {
         super.destroy();
+        this.cleanup();
+    }
+
+    cleanup() {
+        this.destroyed = true;
         this.cancelTimers();
+        if (this.storageListener) {
+            window.removeEventListener('storage', this.storageListener);
+            this.storageListener = null;
+        }
+        $(document).off('pfAjaxComplete' + this.getAjaxNamespace());
+    }
+
+    /**
+     * @private
+     * @return {string} The jQuery event namespace of this widget.
+     */
+    getAjaxNamespace() {
+        return '.session_' + this.id.replace(/:/g, '_');
     }
 
     /**
@@ -40,36 +60,33 @@ PrimeFaces.component.Session = class extends PrimeFaces.component.BaseComponent 
             return;
         }
 
-        // create the key and set an initial value
         this.cfg.storageKey = PrimeFaces.createStorageKey("PrimeFaces", 'Session_lastActive', true);
         this.notifyOtherWindows();
 
-        let $this = this;
-
-        // Add an event listener to listen for changes in localStorage
-        window.addEventListener('storage', function(event) {
-            if (event.key === $this.cfg.storageKey) {
-                // reset the timers when the value changes
-                $this.jsfAjaxEventCallback();
+        this.storageListener = (event) => {
+            if (event.key === this.cfg.storageKey) {
+                this.reset(false);
             }
-        });
+        };
+        window.addEventListener('storage', this.storageListener);
     }
 
     registerAjaxCallbacks() {
-        let $this = this;
-
-        // bind to JSF (f:ajax) events
-        if (window.jsf && jsf.ajax) {
-            jsf.ajax.addOnEvent(() => {
-                $this.jsfAjaxEventCallback();
-                $this.notifyOtherWindows();
+        const facesAjax = (window.faces && faces.ajax) || (window.jsf && jsf.ajax);
+        if (facesAjax && !this.facesAjaxRegistered) {
+            this.facesAjaxRegistered = true;
+            facesAjax.addOnEvent((data) => {
+                if (!this.destroyed && (!data || data.status === 'complete')) {
+                    this.reset(true);
+                }
             });
         }
 
-        // PrimeFaces does its own client-side lifecycle.
-        $(document).on('pfAjaxComplete', () => {
-            $this.jsfAjaxEventCallback();
-            $this.notifyOtherWindows();
+        const namespace = this.getAjaxNamespace();
+        $(document).off('pfAjaxComplete' + namespace).on('pfAjaxComplete' + namespace, (e, xhr) => {
+            if (!xhr || xhr.status !== 0) {
+                this.reset(true);
+            }
         });
     }
 
@@ -92,29 +109,43 @@ PrimeFaces.component.Session = class extends PrimeFaces.component.BaseComponent 
     }
 
     /**
-     * Set the local storage value and trigger and event to notify other windows.
+     * Resets the session timers, invokes onreactivate if currently expiring, and optionally notifies other windows.
+     * @param {boolean} [notify=true] Whether to notify other windows when multiWindowSupport is enabled.
+     */
+    reset(notify = true) {
+        let wasExpiring = this.expiring;
+        this.expiring = false;
+        this.configureTimer();
+        if (wasExpiring && this.cfg.onreactivate) {
+            this.cfg.onreactivate.call(this);
+        }
+        if (notify) {
+            this.notifyOtherWindows();
+        }
+    }
+
+    /**
+     * Set the local storage value to notify other windows.
      */
     notifyOtherWindows() {
         if (!this.cfg.multiWindowSupport) {
             return;
         }
         let key = this.cfg.storageKey;
-        let value = Date.now().toString();
-        localStorage.setItem(key, value);
-
-        // Trigger a custom event to notify other tabs/windows about the change
-        window.dispatchEvent(new StorageEvent('storage', {
-            key: key,
-            oldValue: null,
-            newValue: value,
-            storageArea: localStorage,
-        }));
+        try {
+            let prev = parseInt(localStorage.getItem(key), 10) || 0;
+            localStorage.setItem(key, String(Math.max(Date.now(), prev + 1)));
+        }
+        catch (e) {
+            PrimeFaces.warn('Session: localStorage unavailable, multiWindowSupport disabled. ' + e);
+        }
     }
 
     timeoutCallback() {
         this.deleteExpireTimeout();
+        this.expiring = true;
         if (this.cfg.onexpire) {
-            this.cfg.onexpire.call();
+            this.cfg.onexpire.call(this);
         }
         let $this = this;
         this.expiredTimer = PrimeFaces.queueTask(() => {
@@ -124,8 +155,9 @@ PrimeFaces.component.Session = class extends PrimeFaces.component.BaseComponent 
 
     expiredTimeoutCallback() {
         this.deleteReactionTimeout();
+        this.expiring = false;
         if (this.cfg.onexpired) {
-            this.cfg.onexpired.call();
+            this.cfg.onexpired.call(this);
         }
     }
 
@@ -142,7 +174,7 @@ PrimeFaces.component.Session = class extends PrimeFaces.component.BaseComponent 
      * @private
      */
     jsfAjaxEventCallback() {
-        this.configureTimer();
+        this.reset(false);
     }
 
     /**
