@@ -87,9 +87,9 @@
         <apache-faces.version>2.3.10</apache-faces.version>
         <commonmark.version>0.21.0</commonmark.version>
         <commons-collections.version>4.4</commons-collections.version>
-        <commons-fileupload.version>1.5</commons-fileupload.version>
+        <commons-fileupload.version>1.6.0</commons-fileupload.version>
         <commons-io.version>2.15.1</commons-io.version>
-        <commons-lang3.version>3.14.0</commons-lang3.version>
+        <commons-lang3.version>3.18.0</commons-lang3.version>
         <gson.version>2.10.1</gson.version>
         <jakarta-faces.version>2.3.21</jakarta-faces.version>
         <jsf.stage>Development</jsf.stage>
@@ -188,7 +188,7 @@
             <dependency>
                 <groupId>com.googlecode.owasp-java-html-sanitizer</groupId>
                 <artifactId>owasp-java-html-sanitizer</artifactId>
-                <version>20260102.1</version>
+                <version>20261110.1</version>
                 <optional>true</optional>
             </dependency>
             <!-- MongoDB optional dependencies -->
