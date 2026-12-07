@@ -51,7 +51,7 @@ public class Session extends UIComponentBase implements Widget {
     }
 
     enum PropertyKeys {
-        onexpire, onexpired, reactionPeriod, multiWindowSupport
+        onexpire, onexpired, onreactivate, reactionPeriod, multiWindowSupport
     }
 
     public String getOnexpire() {
@@ -68,6 +68,14 @@ public class Session extends UIComponentBase implements Widget {
 
     public void setOnexpired(String onexpired) {
         getStateHelper().put(PropertyKeys.onexpired, onexpired);
+    }
+
+    public String getOnreactivate() {
+        return (String) getStateHelper().eval(PropertyKeys.onreactivate);
+    }
+
+    public void setOnreactivate(String onreactivate) {
+        getStateHelper().put(PropertyKeys.onreactivate, onreactivate);
     }
 
     public Integer getReactionPeriod() {
