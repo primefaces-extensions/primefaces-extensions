@@ -65,6 +65,9 @@ public class SessionRenderer extends CoreRenderer<Session> {
         if (component.getOnexpired() != null) {
             wb.callback("onexpired", "function(e)", component.getOnexpired());
         }
+        if (component.getOnreactivate() != null) {
+            wb.callback("onreactivate", "function(e)", component.getOnreactivate());
+        }
 
         wb.finish();
     }

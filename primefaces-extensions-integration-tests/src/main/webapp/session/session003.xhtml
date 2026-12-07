@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:p="primefaces"
+      xmlns:pe="primefaces.extensions">
+
+    <f:view contentType="text/html;charset=UTF-8" encoding="UTF-8">
+        <f:event type="preRenderView" listener="#{sessionController.shortenSession(6)}" />
+        <h:head>
+            <link rel="icon" href="data:," />
+        </h:head>
+
+        <h:body>
+            <h:panelGroup id="sessionWrapper" layout="block">
+                <pe:session id="session"
+                            widgetVar="sessionWidget"
+                            onexpire="PF('sessionWarningDialog').show()"
+                            onexpired="PF('sessionWarningDialog').hide();PF('sessionExpiredDialog').show()"
+                            onreactivate="PF('sessionWarningDialog').hide()"
+                            reactionPeriod="3"
+                            multiWindowSupport="true" />
+            </h:panelGroup>
+
+            <p:dialog id="sessionWarningDialog" widgetVar="sessionWarningDialog" header="Session Warning">
+                <p>Your session is about to expire.</p>
+                <h:form id="form">
+                    <p:commandButton id="keepAlive"
+                                     value="Keep my session alive"
+                                     update="@none"
+                                     onsuccess="PF('sessionWarningDialog').hide()" />
+                    <p:commandButton id="keepAliveRefresh"
+                                     value="Keep alive and update session"
+                                     update=":sessionWrapper" />
+                    <h:commandButton id="keepAliveFaces"
+                                     value="Keep alive (Faces AJAX)">
+                        <f:ajax execute="@this" render="@none" />
+                    </h:commandButton>
+                </h:form>
+            </p:dialog>
+
+            <p:dialog id="sessionExpiredDialog" widgetVar="sessionExpiredDialog" header="Session Expired">
+                <p>Your session has expired. Reload the page to continue.</p>
+            </p:dialog>
+        </h:body>
+    </f:view>
+
+</html>
