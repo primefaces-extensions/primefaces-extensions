@@ -41,7 +41,11 @@ public class SessionController implements Serializable {
     private static final int MAX_INACTIVE_INTERVAL = 4;
 
     public void shortenSession() {
+        shortenSession(MAX_INACTIVE_INTERVAL);
+    }
+
+    public void shortenSession(final int maxInactiveInterval) {
         final HttpSession session = (HttpSession) FacesContext.getCurrentInstance().getExternalContext().getSession(true);
-        session.setMaxInactiveInterval(MAX_INACTIVE_INTERVAL);
+        session.setMaxInactiveInterval(maxInactiveInterval);
     }
 }
