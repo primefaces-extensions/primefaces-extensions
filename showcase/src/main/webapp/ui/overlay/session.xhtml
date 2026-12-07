@@ -26,6 +26,7 @@
                 The showcase session timeout is 60 minutes, so the dialogs only appear after a long idle time. After expiry, reload the page to continue.</p>
             <pe:session onexpire="PF('sessionDialog').show()"
                         onexpired="PF('sessionDialog').hide();PF('sessionExpiredDialog').show()"
+                        onreactivate="PF('sessionDialog').hide()"
                         reactionPeriod="60"
                         multiWindowSupport="true"/>
             <p:dialog ref="sessionDialog" header="Session Warning">

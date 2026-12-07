@@ -54,6 +54,9 @@ public abstract class SessionBase extends UIComponentBase implements PrimeClient
     @Property(description = "Client-side callback when session has expired.", required = true)
     public abstract String getOnexpired();
 
+    @Property(description = "Client-side callback when an expiring session is reactivated before expiring.")
+    public abstract String getOnreactivate();
+
     @Property(description = "Reaction period in seconds.")
     public abstract Integer getReactionPeriod();
 
