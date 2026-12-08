@@ -20,7 +20,7 @@
             <br />
             <p:tabView>
                 <p:tab title="Properties">
-                    <p:dataTable value="#{cc.attrs.value.properties}" var="prop" stripedRows="true">
+                    <p:dataTable value="#{cc.attrs.value.properties}" var="prop" stripedRows="true" reflow="true">
                         <p:column headerText="Name" style="width:200px;" field="name" filterMatchMode="contains" />
                         <p:column headerText="Type" style="width:150px;" field="type.name" filterMatchMode="contains">
                             <span title="#{prop.type.name}">#{prop.type.simpleName}</span>
@@ -36,7 +36,7 @@
                 </p:tab>
 
                 <p:tab title="Facets" rendered="#{cc.attrs.value.component}">
-                    <p:dataTable value="#{cc.attrs.value.facets}" var="facet" stripedRows="true">
+                    <p:dataTable value="#{cc.attrs.value.facets}" var="facet" stripedRows="true" reflow="true">
                         <p:column headerText="Name" style="width:200px;" field="name" filterMatchMode="contains"/>
                         <p:column headerText="Description" field="description" filterMatchMode="contains"/>
                     </p:dataTable>
@@ -45,7 +45,8 @@
                 <p:tab title="Events" rendered="#{cc.attrs.value.component}">
                     <p:dataTable value="#{cc.attrs.value.clientBehaviorsEvents}"
                                  var="prop"
-                                 stripedRows="true">
+                                 stripedRows="true"
+                                 reflow="true">
                         <p:column headerText="Name" style="width:200px;" field="name" filterMatchMode="contains"/>
                         <p:column headerText="Type" style="width:150px;" field="type.name" filterMatchMode="contains">
                             <span title="#{prop.type.name}">#{prop.type.simpleName}</span>
@@ -60,7 +61,8 @@
                 <p:tab title="Resource Dependencies">
                     <p:dataTable value="#{cc.attrs.value.resourceDependencies}"
                                  var="resourceDependency"
-                                 stripedRows="true">
+                                 stripedRows="true"
+                                 reflow="true">
                         <p:column field="name" filterMatchMode="contains"/>
                         <p:column field="library" filterMatchMode="contains"/>
                         <p:column field="target" filterMatchMode="contains"/>
