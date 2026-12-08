@@ -17,7 +17,7 @@
         <h2>Functions</h2>
         <div class="card">
             <h:form styleClass="taglib-component">
-                <p:dataTable value="#{tagLibProvider.functionsSorted}" var="func" stripedRows="true">
+                <p:dataTable value="#{tagLibProvider.functionsSorted}" var="func" stripedRows="true" reflow="true">
                     <p:column headerText="Signature" style="width:500px;" field="signature" />
                     <p:column headerText="Description" field="function.description" />
                 </p:dataTable>
