@@ -72,6 +72,8 @@
         <module>core</module>
         <module>monacoeditor</module>
         <module>showcase</module>
+        <module>primefaces-extensions-selenium</module>
+        <module>primefaces-extensions-integration-tests</module>
     </modules>
     <scm>
         <connection>scm:git:git@github.com:primefaces-extensions/primefaces-extensions.git</connection>
