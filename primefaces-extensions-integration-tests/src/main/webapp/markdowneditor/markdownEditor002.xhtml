@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:p="primefaces"
+      xmlns:pe="primefaces.extensions">
+
+    <f:view contentType="text/html;charset=UTF-8" encoding="UTF-8">
+        <h:head>
+            <link rel="icon" href="data:," />
+        </h:head>
+
+        <h:body>
+            <h:form id="form">
+                <p>Default toolbar</p>
+                <pe:markdownEditor id="basic" ref="basicWidget" value="#{markdownEditorController.value}" />
+
+                <p>Custom toolbar</p>
+                <pe:markdownEditor id="toolbar" ref="toolbarWidget" value="#{markdownEditorController.toolbarValue}"
+                                   toolbar="bold,italic" />
+
+                <p>No toolbar</p>
+                <pe:markdownEditor id="noToolbar" ref="noToolbarWidget" value="#{markdownEditorController.noToolbarValue}"
+                                   toolbar="false" />
+
+                <p>Preview mode</p>
+                <pe:markdownEditor id="preview" ref="previewWidget" value="#{markdownEditorController.value}"
+                                   mode="preview" />
+
+                <p>Side by side mode</p>
+                <pe:markdownEditor id="sidebyside" ref="sidebysideWidget" value="#{markdownEditorController.value}"
+                                   mode="sidebyside" sideBySideFullscreen="false" />
+
+                <p>Unsafe content is sanitized</p>
+                <pe:markdownEditor id="unsafe" ref="unsafeWidget" value="#{markdownEditorController.unsafeValue}" />
+                <h:outputText id="unsafeOutput" value="#{markdownEditorController.unsafeValue}" />
+                <p:commandButton id="unsafeButton" value="Submit" process="@form" update="unsafeOutput"
+                                 styleClass="mt-2" />
+            </h:form>
+        </h:body>
+    </f:view>
+
+</html>
