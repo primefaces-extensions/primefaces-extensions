@@ -110,12 +110,12 @@ public abstract class MarkdownEditor extends AbstractComponent {
     public void type(String text) {
         focus();
         new Actions(PrimeSelenium.getWebDriver()).sendKeys(text).perform();
+        PrimeSelenium.waitGui().until(driver -> getInputValue().contains(text));
     }
 
     public void setText(String text) {
         clear();
         type(text);
-        PrimeSelenium.waitGui().until(driver -> getInputValue().contains(text));
     }
 
     public void clear() {
