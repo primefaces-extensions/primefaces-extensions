@@ -81,6 +81,17 @@ public abstract class MarkdownEditor extends AbstractComponent {
         return !getEditorContainer().findElements(By.className("editor-preview-active-side")).isEmpty();
     }
 
+    public boolean isFullscreenActive() {
+        waitForEditor();
+        return Boolean.TRUE.equals(PrimeSelenium.executeScript(
+                    "return " + getClientComponentScript() + ".editor.isFullscreenActive();"));
+    }
+
+    public void toggleFullScreen() {
+        waitForEditor();
+        PrimeSelenium.executeScript(getClientComponentScript() + ".toggleFullScreen();");
+    }
+
     /**
      * The markdown source held by the editor.
      */
