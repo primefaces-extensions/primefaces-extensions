@@ -78,6 +78,14 @@ PrimeFaces.component.ExtMarkdownEditor = class extends PrimeFaces.component.Base
                 "|", "clean-block", "link", "image", "table", "horizontal-rule",
                 "|", "preview", "side-by-side", "fullscreen", "|", "guide"];
         }
+        const userOnToggleFullScreen = options.onToggleFullScreen;
+        options.onToggleFullScreen = (fullscreen) => {
+            this._updateFullScreenZIndex(fullscreen);
+            if (typeof userOnToggleFullScreen === "function") {
+                userOnToggleFullScreen.call(this, fullscreen);
+            }
+        };
+
         this.editor = new EasyMDE(options);
 
         // pass all AJAX behaviors to the editor
@@ -164,6 +172,27 @@ PrimeFaces.component.ExtMarkdownEditor = class extends PrimeFaces.component.Base
         if (this.editor) {
             return this.editor.value();
         }
+    }
+
+    /**
+     * Toggles the editor between fullscreen and normal mode.
+     */
+    toggleFullScreen() {
+        if (this.editor) {
+            this.editor.toggleFullScreen();
+        }
+    }
+
+    _updateFullScreenZIndex(fullscreen) {
+        if (!this.editor) {
+            return;
+        }
+        const wrapper = this.editor.codemirror.getWrapperElement();
+        [wrapper, wrapper.nextSibling, this.editor.toolbar_div].forEach((el) => {
+            if (el && el.style) {
+                el.style.zIndex = fullscreen ? PrimeFaces.nextZindex() : '';
+            }
+        });
     }
 
     /**
