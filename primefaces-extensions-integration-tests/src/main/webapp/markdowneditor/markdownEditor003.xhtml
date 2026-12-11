@@ -17,13 +17,12 @@
             </div>
             <h:form id="form">
                 <p>Side by side mode with fullscreen toolbar button</p>
-                <pe:markdownEditor id="sidebyside" ref="sidebysideWidget" value="#{markdownEditorController.value}"
+                <pe:markdownEditor id="sidebyside" widgetVar="sidebysideWidget" value="#{markdownEditorController.value}"
                                    mode="sidebyside" sideBySideFullscreen="false" maxHeight="300px" />
-                <p:dialog id="dialog" ref="dialogWidget" header="Overlay">
+                <p:dialog id="dialog" widgetVar="dialogWidget" header="Overlay">
                     <p>Dialog content</p>
                 </p:dialog>
             </h:form>
         </h:body>
     </f:view>
-
 </html>
