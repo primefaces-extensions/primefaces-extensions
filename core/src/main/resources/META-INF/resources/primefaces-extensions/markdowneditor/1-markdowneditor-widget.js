@@ -167,6 +167,15 @@ PrimeFaces.component.ExtMarkdownEditor = class extends PrimeFaces.component.Base
     }
 
     /**
+     * Toggles the editor between fullscreen and normal mode.
+     */
+    toggleFullScreen() {
+        if (this.editor) {
+            this.editor.toggleFullScreen();
+        }
+    }
+
+    /**
      * Disables this input so that the user cannot enter a value anymore.
      */
     disable() {
