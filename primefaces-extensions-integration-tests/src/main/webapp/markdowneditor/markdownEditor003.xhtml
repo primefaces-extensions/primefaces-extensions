@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:p="primefaces"
+      xmlns:pe="primefaces.extensions">
+
+    <f:view contentType="text/html;charset=UTF-8" encoding="UTF-8">
+        <h:head>
+            <link rel="icon" href="data:," />
+        </h:head>
+
+        <h:body style="padding-top: 70px;">
+            <div id="topbar" style="position: fixed; top: 0; left: 0; width: 100%; height: 56px; z-index: 997; background: #eee;">
+                Fixed Topbar
+            </div>
+            <h:form id="form">
+                <p>Side by side mode with fullscreen toolbar button</p>
+                <pe:markdownEditor id="sidebyside" widgetVar="sidebysideWidget" value="#{markdownEditorController.value}"
+                                   mode="sidebyside" sideBySideFullscreen="false" maxHeight="300px" />
+                <p:dialog id="dialog" widgetVar="dialogWidget" header="Overlay">
+                    <p>Dialog content</p>
+                </p:dialog>
+            </h:form>
+        </h:body>
+    </f:view>
+</html>
