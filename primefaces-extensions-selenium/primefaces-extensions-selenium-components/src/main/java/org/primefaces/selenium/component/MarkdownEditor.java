@@ -84,12 +84,12 @@ public abstract class MarkdownEditor extends AbstractComponent {
     public boolean isFullscreenActive() {
         waitForEditor();
         return Boolean.TRUE.equals(PrimeSelenium.executeScript(
-                    "return " + getClientComponentScript() + ".editor.isFullscreenActive();"));
+                    "return " + getWidgetByIdScript() + ".editor.isFullscreenActive();"));
     }
 
     public void toggleFullScreen() {
         waitForEditor();
-        PrimeSelenium.executeScript(getClientComponentScript() + ".toggleFullScreen();");
+        PrimeSelenium.executeScript(getWidgetByIdScript() + ".toggleFullScreen();");
     }
 
     /**
