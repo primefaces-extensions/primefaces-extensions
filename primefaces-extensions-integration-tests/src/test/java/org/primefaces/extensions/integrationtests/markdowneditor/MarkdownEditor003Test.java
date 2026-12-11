@@ -26,9 +26,12 @@ import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
 import org.primefaces.extensions.integrationtests.AbstractPrimeExtensionsPageTest;
 import org.primefaces.selenium.AbstractPrimePage;
+import org.primefaces.selenium.component.Dialog;
 import org.primefaces.selenium.component.MarkdownEditor;
 
 public class MarkdownEditor003Test extends AbstractPrimeExtensionsPageTest {
@@ -72,10 +75,43 @@ public class MarkdownEditor003Test extends AbstractPrimeExtensionsPageTest {
         assertNoJavascriptErrors();
     }
 
+    @Test
+    @Order(3)
+    @DisplayName("MarkdownEditor: PrimeFaces dialog opened in fullscreen stacks above editor and preview resets on exit")
+    void overlayStacking(Page page) {
+        MarkdownEditor editor = page.sidebyside;
+        editor.waitForEditor();
+
+        WebElement preview = editor.getEditorContainer().findElement(By.className("editor-preview-side"));
+        int previewZBefore = Integer.parseInt(preview.getCssValue("z-index"));
+        assertTrue(previewZBefore < 1000);
+
+        editor.clickToolbarButton("fullscreen");
+        assertTrue(editor.isFullscreenActive());
+
+        page.dialog.show();
+        int toolbarZ = Integer.parseInt(editor.getToolbar().getCssValue("z-index"));
+        int dialogZ = Integer.parseInt(page.dialog.getCssValue("z-index"));
+        assertTrue(toolbarZ > 997);
+        assertTrue(dialogZ > toolbarZ);
+        page.dialog.hide();
+
+        editor.clickToolbarButton("fullscreen");
+        assertFalse(editor.isFullscreenActive());
+
+        int previewZAfter = Integer.parseInt(preview.getCssValue("z-index"));
+        assertTrue(previewZAfter < 1000);
+
+        assertNoJavascriptErrors();
+    }
+
     public static class Page extends AbstractPrimePage {
 
         @FindBy(id = "form:sidebyside")
         MarkdownEditor sidebyside;
+
+        @FindBy(id = "form:dialog")
+        Dialog dialog;
 
         @Override
         public String getLocation() {

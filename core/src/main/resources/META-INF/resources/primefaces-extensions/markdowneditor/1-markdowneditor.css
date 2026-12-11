@@ -46,11 +46,9 @@
 
 .EasyMDEContainer .CodeMirror-fullscreen {
     background: var(--p-content-background);
-    z-index: 10008;
 }
 .editor-toolbar.fullscreen {
     background: var(--p-content-background);
-    z-index: 10010;
 }
 
 .editor-preview {
@@ -59,7 +57,6 @@
 
 .editor-preview-side {
     border-color: var(--p-content-border-color);
-    z-index: 10009;
 }
 
 .CodeMirror-selected,
