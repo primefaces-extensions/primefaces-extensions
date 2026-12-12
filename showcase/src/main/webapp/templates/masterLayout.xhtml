@@ -36,7 +36,7 @@
         </pe:layout>
 
         <h:form id="switchForm">
-            <pe:lightSwitch id="lightSwitch" widgetVar="lightSwitch" selected="#{userSettings.currentThemeName}">
+            <pe:lightSwitch id="lightSwitch" widgetVar="lightSwitch" automatic="#{not userSettings.themeChosen}" selected="#{userSettings.currentThemeName}">
                 <p:ajax event="switch" update="themeSelectMenu" ignoreComponentNotFound="true"/>
             </pe:lightSwitch>
         </h:form>
