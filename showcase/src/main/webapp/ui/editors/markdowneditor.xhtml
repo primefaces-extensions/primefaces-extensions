@@ -39,7 +39,7 @@
                 <pe:markdownEditor id="txtMarkdown" ref="mdeBasic" value="#{markdownEditorController.markdown}"
                                    maxHeight="300px" sideBySideFullscreen="false" required="true" mode="sidebyside"
                                    dir="#{markdownEditorController.rtl ? 'rtl' : 'ltr'}"
-                                   toolbar="bold, italic, strikethrough, |, heading-1, heading-2, heading-3,|, code, quote, unordered-list, ordered-list,|, clean-block, link, image, table, horizontal-rule,|, preview, side-by-side, fullscreen, |, guide">
+                                   toolbar="bold, italic, strikethrough, |, heading-1, heading-2, heading-3,|, code, quote, unordered-list, ordered-list, check-list,|, clean-block, link, image, table, horizontal-rule,|, preview, side-by-side, fullscreen, |, guide">
                     <p:ajax event="paste" listener="#{markdownEditorController.onPaste}" update="messages"/>
                     <p:ajax event="copy" listener="#{markdownEditorController.onCopy}" update="messages"/>
                     <p:ajax event="cut" listener="#{markdownEditorController.onCut}" update="messages"/>

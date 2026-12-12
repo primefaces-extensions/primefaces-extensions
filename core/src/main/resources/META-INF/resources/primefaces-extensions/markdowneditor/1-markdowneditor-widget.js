@@ -74,7 +74,7 @@ PrimeFaces.component.ExtMarkdownEditor = class extends PrimeFaces.component.Base
         } else {
             // default toolbar if none given
             options.toolbar = ["bold", "italic", "strikethrough", "|", "heading-1", "heading-2", "heading-3",
-                "|", "code", "quote", "unordered-list", "ordered-list",
+                "|", "code", "quote", "unordered-list", "ordered-list", "check-list",
                 "|", "clean-block", "link", "image", "table", "horizontal-rule",
                 "|", "preview", "side-by-side", "fullscreen", "|", "guide"];
         }
