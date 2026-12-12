@@ -85,7 +85,7 @@ public class AppMenu {
         add(INPUT, new MenuItem("TimePicker", "/ui/input/timepicker"));
 
         add(EDITORS, new MenuItem("CodeMirror", "/ui/editors/codemirror"));
-        add(EDITORS, new MenuItem("MarkdownEditor", "/ui/editors/markdowneditor"));
+        add(EDITORS, new MenuItem("MarkdownEditor", "/ui/editors/markdowneditor", "Updated"));
         add(EDITORS, new MenuItem("MonacoEditor", List.of(
                     new MenuItem("Basic", "/ui/editors/monacoeditor/basic"),
                     new MenuItem("Localization", "/ui/editors/monacoeditor/localization"),
