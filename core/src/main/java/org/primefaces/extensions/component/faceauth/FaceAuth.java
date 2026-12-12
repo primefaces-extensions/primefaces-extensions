@@ -90,7 +90,6 @@ public class FaceAuth extends FaceAuthBaseImpl {
         }
         return switch (format.trim().toLowerCase(Locale.ROOT)) {
             case "png", VisionImage.MIME_PNG -> VisionImage.MIME_PNG;
-            case "webp", VisionImage.MIME_WEBP -> VisionImage.MIME_WEBP;
             default -> VisionImage.MIME_JPEG;
         };
     }

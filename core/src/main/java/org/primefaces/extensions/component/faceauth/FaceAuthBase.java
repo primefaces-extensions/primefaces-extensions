@@ -77,7 +77,7 @@ public abstract class FaceAuthBase extends UIComponentBase implements PrimeClien
     @Property(description = "Target height in pixels of the captured image sent to the server.", defaultValue = "360")
     public abstract int getCaptureHeight();
 
-    @Property(description = "Image encoding format: 'jpeg', 'png', or 'webp'.", defaultValue = "jpeg")
+    @Property(description = "Image encoding format: 'jpeg' or 'png'.", defaultValue = "jpeg")
     public abstract String getImageFormat();
 
     @Property(description = "Lossy image encoding quality between 0.1 and 1.0.", defaultValue = "0.85")

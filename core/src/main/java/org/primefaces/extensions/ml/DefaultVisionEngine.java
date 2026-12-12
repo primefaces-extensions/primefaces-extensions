@@ -24,12 +24,17 @@ package org.primefaces.extensions.ml;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.util.Iterator;
 import java.util.List;
 
 import javax.imageio.ImageIO;
+import javax.imageio.ImageReader;
+import javax.imageio.stream.ImageInputStream;
 
 /**
- * Pure Java {@link VisionEngine} requiring no native libraries or external model files.
+ * Pure Java {@link VisionEngine} requiring no native libraries or external model files. Provides a lightweight heuristic baseline suitable for demos and
+ * development; production biometric workloads should configure OpenCV ONNX models or a dedicated
+ * {@link org.primefaces.extensions.ml.faceauth.FaceAuthenticator}.
  *
  * @since 17.0.0
  */
@@ -104,18 +109,41 @@ public class DefaultVisionEngine implements VisionEngine {
         return new FaceAnalysis(quality, faces, primary, embedding);
     }
 
-    private static BufferedImage decodeImage(final byte[] imageBytes) {
+    private BufferedImage decodeImage(final byte[] imageBytes) {
         if (imageBytes == null || imageBytes.length == 0) {
             throw new MlException(MlException.ErrorCode.INVALID_IMAGE, "Image data must not be empty");
         }
-        try {
-            final BufferedImage image = ImageIO.read(new ByteArrayInputStream(imageBytes));
-            if (image == null || image.getWidth() <= 0 || image.getHeight() <= 0) {
+        try (ImageInputStream iis = ImageIO.createImageInputStream(new ByteArrayInputStream(imageBytes))) {
+            if (iis == null) {
+                throw new MlException(MlException.ErrorCode.INVALID_IMAGE, "Unable to read image stream");
+            }
+            final Iterator<ImageReader> readers = ImageIO.getImageReaders(iis);
+            if (!readers.hasNext()) {
+                if (VisionImage.isWebp(imageBytes)) {
+                    throw new MlException(MlException.ErrorCode.INVALID_IMAGE,
+                                "WebP decoding requires OpenCV or a WebP ImageIO plugin");
+                }
                 throw new MlException(MlException.ErrorCode.INVALID_IMAGE, "Unable to decode image");
             }
-            return image;
+            final ImageReader reader = readers.next();
+            try {
+                reader.setInput(iis, true, true);
+                VisionImage.checkDimensionBounds(reader.getWidth(0), reader.getHeight(0),
+                            config.getMaxImageDimension(), config.getMaxImagePixels());
+                final BufferedImage image = reader.read(0);
+                if (image == null || image.getWidth() <= 0 || image.getHeight() <= 0) {
+                    throw new MlException(MlException.ErrorCode.INVALID_IMAGE, "Unable to decode image");
+                }
+                return image;
+            }
+            finally {
+                reader.dispose();
+            }
         }
-        catch (final IOException e) {
+        catch (final MlException e) {
+            throw e;
+        }
+        catch (final IOException | RuntimeException e) {
             throw new MlException(MlException.ErrorCode.INVALID_IMAGE, "Failed to read image", e);
         }
     }

@@ -42,6 +42,8 @@ public final class VisionEngineConfig implements Serializable {
     private final float detectionNmsThreshold;
     private final int minFaceSize;
     private final double minSharpness;
+    private final int maxImageDimension;
+    private final long maxImagePixels;
 
     private VisionEngineConfig(final Builder builder) {
         this.detectorModelPath = builder.detectorModelPath;
@@ -51,6 +53,8 @@ public final class VisionEngineConfig implements Serializable {
         this.detectionNmsThreshold = builder.detectionNmsThreshold;
         this.minFaceSize = builder.minFaceSize;
         this.minSharpness = builder.minSharpness;
+        this.maxImageDimension = builder.maxImageDimension;
+        this.maxImagePixels = builder.maxImagePixels;
     }
 
     public static VisionEngineConfig defaults() {
@@ -89,6 +93,14 @@ public final class VisionEngineConfig implements Serializable {
         return minSharpness;
     }
 
+    public int getMaxImageDimension() {
+        return maxImageDimension;
+    }
+
+    public long getMaxImagePixels() {
+        return maxImagePixels;
+    }
+
     public boolean hasExternalModels() {
         return detectorModelPath != null || recognizerModelPath != null || cascadeModelPath != null;
     }
@@ -102,6 +114,8 @@ public final class VisionEngineConfig implements Serializable {
         private float detectionNmsThreshold = 0.3f;
         private int minFaceSize = 48;
         private double minSharpness = 12.0d;
+        private int maxImageDimension = VisionImage.DEFAULT_MAX_DIMENSION;
+        private long maxImagePixels = VisionImage.DEFAULT_MAX_PIXELS;
 
         public Builder detectorModelPath(final Path path) {
             this.detectorModelPath = path != null ? path.toAbsolutePath().toString() : null;
@@ -162,6 +176,22 @@ public final class VisionEngineConfig implements Serializable {
                 throw new IllegalArgumentException("minSharpness must be non-negative");
             }
             this.minSharpness = minSharpness;
+            return this;
+        }
+
+        public Builder maxImageDimension(final int maxImageDimension) {
+            if (maxImageDimension < 64) {
+                throw new IllegalArgumentException("maxImageDimension must be at least 64");
+            }
+            this.maxImageDimension = maxImageDimension;
+            return this;
+        }
+
+        public Builder maxImagePixels(final long maxImagePixels) {
+            if (maxImagePixels < 4096L) {
+                throw new IllegalArgumentException("maxImagePixels must be at least 4096");
+            }
+            this.maxImagePixels = maxImagePixels;
             return this;
         }
 

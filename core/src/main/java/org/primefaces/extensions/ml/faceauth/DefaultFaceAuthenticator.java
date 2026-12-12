@@ -148,7 +148,7 @@ public class DefaultFaceAuthenticator implements FaceAuthenticator {
             return FaceAuthResult.matched(bestTemplate.getSubjectId(), bestScore, clampedThreshold,
                         bounds, analysis.getQuality(), engine.getName());
         }
-        return FaceAuthResult.rejected(bestTemplate.getSubjectId(), bestScore, clampedThreshold,
+        return FaceAuthResult.rejected(null, bestScore, clampedThreshold,
                     bounds, analysis.getQuality(), engine.getName(), "No matching face above threshold");
     }
 

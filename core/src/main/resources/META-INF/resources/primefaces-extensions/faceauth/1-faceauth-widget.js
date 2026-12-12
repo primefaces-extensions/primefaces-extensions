@@ -94,6 +94,9 @@ PrimeFaces.component.ExtFaceAuth = class extends PrimeFaces.component.BaseCompon
                 return true;
             })
             .catch((err) => {
+                if (err && err.cancelled) {
+                    return false;
+                }
                 this._state = 'idle';
                 this._syncUi();
                 this._reportError(err.code || 'STREAM_ERROR', err.message || 'Unable to start camera.');
@@ -152,6 +155,9 @@ PrimeFaces.component.ExtFaceAuth = class extends PrimeFaces.component.BaseCompon
                 return true;
             })
             .catch((err) => {
+                if (err && err.cancelled) {
+                    return false;
+                }
                 this._state = 'idle';
                 this._syncUi();
                 this._reportError(err.code || 'STREAM_ERROR', err.message || 'Unable to switch camera.');

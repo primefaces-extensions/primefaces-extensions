@@ -24,6 +24,7 @@ package org.primefaces.extensions.ml;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -35,9 +36,11 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.List;
+import java.util.Random;
 
 import javax.imageio.ImageIO;
 
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 import org.primefaces.extensions.ml.faceauth.DefaultFaceAuthenticator;
 import org.primefaces.extensions.ml.faceauth.FaceAuthResult;
@@ -53,18 +56,46 @@ class VisionEngineAndFaceAuthTest {
     }
 
     @Test
+    void factoryAlwaysProvidesWorkingEngine() throws IOException {
+        final VisionEngine engine = VisionEngines.createDefault();
+        assertNotNull(engine);
+        assertEngineAndAuthenticator(engine);
+    }
+
+    @Test
+    void defaultEngineRejectsOversizedDimensionsAndWebpWithoutPlugin() throws IOException {
+        final byte[] alice = renderPortrait(PortraitStyle.ALICE, 0, 0, 0);
+        final VisionEngine restricted = new DefaultVisionEngine(
+                    VisionEngineConfig.builder().maxImageDimension(128).build());
+        final MlException dimEx = assertThrows(MlException.class, () -> restricted.detectFaces(alice));
+        assertEquals(MlException.ErrorCode.INVALID_IMAGE, dimEx.getErrorCode());
+
+        final byte[] fakeWebp = new byte[] {'R', 'I', 'F', 'F', 0x10, 0, 0, 0, 'W', 'E', 'B', 'P', 'V', 'P', '8', ' '};
+        final MlException webpEx = assertThrows(MlException.class, () -> new DefaultVisionEngine().detectFaces(fakeWebp));
+        assertEquals(MlException.ErrorCode.INVALID_IMAGE, webpEx.getErrorCode());
+        assertTrue(webpEx.getMessage().contains("WebP"));
+    }
+
+    @Test
     void openCvOptionalEngineLoadsAndOperates() throws IOException {
-        assertTrue(OpenCvRuntime.isClassAvailable(), "Optional org.bytedeco:opencv API should be on test classpath");
-        assertTrue(OpenCvRuntime.isAvailable(), "OpenCV native libraries should load via OS test profile");
+        Assumptions.assumeTrue(OpenCvRuntime.isAvailable(), "Optional OpenCV native libraries not available on this platform");
         assertNotNull(OpenCvRuntime.getVersion());
 
         final VisionEngine autoEngine = VisionEngines.createDefault();
         assertTrue(autoEngine instanceof OpenCvVisionEngine);
         assertEngineAndAuthenticator(autoEngine);
+
+        final byte[] alice = renderPortrait(PortraitStyle.ALICE, 0, 0, 0);
+        final VisionEngine restricted = new OpenCvVisionEngine(
+                    VisionEngineConfig.builder().maxImageDimension(128).build());
+        final MlException dimEx = assertThrows(MlException.class, () -> restricted.detectFaces(alice));
+        assertEquals(MlException.ErrorCode.INVALID_IMAGE, dimEx.getErrorCode());
     }
 
     @Test
     void openCvConfigValidationFailsFast() {
+        Assumptions.assumeTrue(OpenCvRuntime.isAvailable(), "Optional OpenCV native libraries not available on this platform");
+
         final VisionEngineConfig missingDetector = VisionEngineConfig.builder()
                     .recognizerModelPath("/nonexistent/sface.onnx")
                     .build();
@@ -88,6 +119,8 @@ class VisionEngineAndFaceAuthTest {
         final byte[] aliceShifted = renderPortrait(PortraitStyle.ALICE, 18, 2, -1);
         final byte[] bob = renderPortrait(PortraitStyle.BOB, 0, 0, 0);
         final byte[] blank = renderBlankImage();
+        final byte[] nonFaceCheckerboard = renderNonFaceCheckerboard();
+        final byte[] nonFaceNoise = renderNonFaceNoise();
 
         final ImageQuality aliceQuality = engine.assessQuality(alice);
         assertTrue(aliceQuality.isAcceptable(), engine.getName() + " should accept sharp portrait");
@@ -99,6 +132,11 @@ class VisionEngineAndFaceAuthTest {
         final List<Detection> detections = engine.detectFaces(alice);
         assertFalse(detections.isEmpty(), engine.getName() + " should detect face");
         assertEquals(Detection.LABEL_FACE, detections.get(0).getLabel());
+
+        assertTrue(engine.detectFaces(nonFaceCheckerboard).isEmpty(),
+                    engine.getName() + " should not classify non-face checkerboard as face");
+        assertTrue(engine.detectFaces(nonFaceNoise).isEmpty(),
+                    engine.getName() + " should not classify random noise as face");
 
         final FaceAuthenticator auth = new DefaultFaceAuthenticator(engine);
         final FaceTemplate aliceTemplate = auth.enroll("alice", alice);
@@ -130,12 +168,19 @@ class VisionEngineAndFaceAuthTest {
         assertTrue(identified.isMatched());
         assertEquals("alice", identified.getSubjectId());
 
+        final FaceAuthResult rejectedIdentify = auth.identify(bob, List.of(aliceTemplate));
+        assertFalse(rejectedIdentify.isMatched());
+        assertNull(rejectedIdentify.getSubjectId(), "Rejected 1:N identify must not expose nearest enrolled subject");
+
         final FaceAuthResult noFaceResult = auth.verify(blank, aliceTemplate);
         assertFalse(noFaceResult.isFaceDetected());
         assertFalse(noFaceResult.isMatched());
 
         final MlException noFaceEnroll = assertThrows(MlException.class, () -> auth.enroll("blank", blank));
         assertEquals(MlException.ErrorCode.NO_DETECTION, noFaceEnroll.getErrorCode());
+
+        final MlException nonFaceEnroll = assertThrows(MlException.class, () -> auth.enroll("checker", nonFaceCheckerboard));
+        assertEquals(MlException.ErrorCode.NO_DETECTION, nonFaceEnroll.getErrorCode());
 
         final MlException corruptEx = assertThrows(MlException.class, () -> engine.detectFaces(new byte[] {1, 2, 3, 4}));
         assertEquals(MlException.ErrorCode.INVALID_IMAGE, corruptEx.getErrorCode());
@@ -227,9 +272,7 @@ class VisionEngineAndFaceAuthTest {
         }
         g.dispose();
 
-        final ByteArrayOutputStream out = new ByteArrayOutputStream();
-        ImageIO.write(img, "png", out);
-        return out.toByteArray();
+        return toPng(img);
     }
 
     private static byte[] renderBlankImage() throws IOException {
@@ -238,7 +281,35 @@ class VisionEngineAndFaceAuthTest {
         g.setColor(Color.DARK_GRAY);
         g.fillRect(0, 0, 200, 200);
         g.dispose();
+        return toPng(img);
+    }
 
+    private static byte[] renderNonFaceCheckerboard() throws IOException {
+        final BufferedImage img = new BufferedImage(200, 200, BufferedImage.TYPE_INT_RGB);
+        final Graphics2D g = img.createGraphics();
+        for (int y = 0; y < 200; y += 20) {
+            for (int x = 0; x < 200; x += 20) {
+                g.setColor(((x / 20 + y / 20) % 2 == 0) ? new Color(20, 90, 180) : new Color(210, 230, 250));
+                g.fillRect(x, y, 20, 20);
+            }
+        }
+        g.dispose();
+        return toPng(img);
+    }
+
+    private static byte[] renderNonFaceNoise() throws IOException {
+        final BufferedImage img = new BufferedImage(200, 200, BufferedImage.TYPE_INT_RGB);
+        final Random rng = new Random(42L);
+        for (int y = 0; y < 200; y++) {
+            for (int x = 0; x < 200; x++) {
+                final int v = rng.nextInt(256);
+                img.setRGB(x, y, (v << 16) | (v << 8) | v);
+            }
+        }
+        return toPng(img);
+    }
+
+    private static byte[] toPng(final BufferedImage img) throws IOException {
         final ByteArrayOutputStream out = new ByteArrayOutputStream();
         ImageIO.write(img, "png", out);
         return out.toByteArray();

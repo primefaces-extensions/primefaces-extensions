@@ -14,6 +14,7 @@ PrimeFaces.extensions.VisionCamera = class {
         this.stream = null;
         this.devices = [];
         this.deviceIndex = 0;
+        this._startToken = 0;
     }
 
     isActive() {
@@ -33,6 +34,7 @@ PrimeFaces.extensions.VisionCamera = class {
         }
 
         this.stop();
+        const token = ++this._startToken;
 
         const videoConstraints = {
             width: { ideal: this.captureWidth },
@@ -46,6 +48,10 @@ PrimeFaces.extensions.VisionCamera = class {
 
         return navigator.mediaDevices.getUserMedia({ video: videoConstraints, audio: false })
             .then((stream) => {
+                if (token !== this._startToken) {
+                    this._stopStream(stream);
+                    return Promise.reject({ code: 'CANCELLED', cancelled: true, message: 'Camera start was cancelled.' });
+                }
                 this.stream = stream;
                 if (this.video) {
                     this.video.srcObject = stream;
@@ -54,20 +60,39 @@ PrimeFaces.extensions.VisionCamera = class {
                         playPromise.catch(() => {});
                     }
                 }
-                return this.enumerateVideoDevices().then(() => stream);
+                return this.enumerateVideoDevices().then(() => {
+                    if (token !== this._startToken) {
+                        this.stop();
+                        return Promise.reject({ code: 'CANCELLED', cancelled: true, message: 'Camera start was cancelled.' });
+                    }
+                    return stream;
+                });
             })
-            .catch((err) => Promise.reject(PrimeFaces.extensions.VisionCamera.mapMediaError(err)));
+            .catch((err) => {
+                if (err && err.cancelled) {
+                    return Promise.reject(err);
+                }
+                if (token !== this._startToken) {
+                    return Promise.reject({ code: 'CANCELLED', cancelled: true, message: 'Camera start was cancelled.' });
+                }
+                return Promise.reject(PrimeFaces.extensions.VisionCamera.mapMediaError(err));
+            });
     }
 
     stop() {
+        this._startToken += 1;
         if (this.stream) {
-            if (typeof this.stream.getTracks === 'function') {
-                this.stream.getTracks().forEach((track) => track.stop());
-            }
+            this._stopStream(this.stream);
             this.stream = null;
         }
         if (this.video) {
             this.video.srcObject = null;
+        }
+    }
+
+    _stopStream(stream) {
+        if (stream && typeof stream.getTracks === 'function') {
+            stream.getTracks().forEach((track) => track.stop());
         }
     }
 

@@ -95,7 +95,7 @@ class FaceAuthTest {
         assertEquals(VisionImage.MIME_PNG, faceAuth.resolveImageMimeType());
 
         faceAuth.setImageFormat("webp");
-        assertEquals(VisionImage.MIME_WEBP, faceAuth.resolveImageMimeType());
+        assertEquals(VisionImage.MIME_JPEG, faceAuth.resolveImageMimeType());
 
         faceAuth.setImageFormat("bmp");
         assertEquals(VisionImage.MIME_JPEG, faceAuth.resolveImageMimeType());

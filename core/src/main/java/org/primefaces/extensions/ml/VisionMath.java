@@ -341,11 +341,15 @@ final class VisionMath {
         }
 
         final double totalPixels = (double) width * height;
-        if (colorPixels > totalPixels * 0.05d && totalSkin > totalPixels * 0.03d) {
+        if (colorPixels > totalPixels * 0.05d) {
+            if (totalSkin <= totalPixels * 0.03d) {
+                return Collections.emptyList();
+            }
             final Detection skinDetection = findSkinCluster(skinDensity, cellCounts, width, height, minFaceSize);
-            if (skinDetection != null && regionHasDetail(gray, width, skinDetection.getBounds())) {
+            if (skinDetection != null && hasFaceStructure(gray, width, skinDetection.getBounds(), 0.35d, false)) {
                 return Collections.singletonList(skinDetection);
             }
+            return Collections.emptyList();
         }
 
         final int boxSize = Math.min(width, height) * 72 / 100;
@@ -355,7 +359,7 @@ final class VisionMath {
         final int cx = (width - boxSize) / 2;
         final int cy = Math.max(0, (height - boxSize) * 45 / 100);
         final BoundingBox centered = new BoundingBox(cx, cy, Math.min(boxSize, width - cx), Math.min(boxSize, height - cy));
-        if (!regionHasDetail(gray, width, centered)) {
+        if (!hasFaceStructure(gray, width, centered, 0.55d, true)) {
             return Collections.emptyList();
         }
         return Collections.singletonList(new Detection(Detection.LABEL_FACE, centered, 0.70d));
@@ -450,14 +454,106 @@ final class VisionMath {
         return new Detection(Detection.LABEL_FACE, new BoundingBox(rx, ry, rw, rh), 0.70d + 0.25d * fillRatio);
     }
 
-    private static boolean regionHasDetail(final byte[] fullGray, final int fullWidth, final BoundingBox box) {
+    private static boolean hasFaceStructure(final byte[] fullGray, final int fullWidth, final BoundingBox box,
+                final double minSymmetry, final boolean requirePortraitContrast) {
         final int w = box.getWidth();
         final int h = box.getHeight();
         final byte[] crop = new byte[w * h];
         for (int y = 0; y < h; y++) {
             System.arraycopy(fullGray, (box.getY() + y) * fullWidth + box.getX(), crop, y * w, w);
         }
-        return hasSufficientDetail(crop, w, h);
+        if (!hasSufficientDetail(crop, w, h)) {
+            return false;
+        }
+
+        final int grid = 16;
+        final double[] cells = new double[grid * grid];
+        for (int gy = 0; gy < grid; gy++) {
+            final int y0 = (gy * h) / grid;
+            final int y1 = Math.max(y0 + 1, ((gy + 1) * h) / grid);
+            for (int gx = 0; gx < grid; gx++) {
+                final int x0 = (gx * w) / grid;
+                final int x1 = Math.max(x0 + 1, ((gx + 1) * w) / grid);
+                double sum = 0.0d;
+                int count = 0;
+                for (int y = y0; y < y1; y++) {
+                    final int row = y * w;
+                    for (int x = x0; x < x1; x++) {
+                        sum += crop[row + x] & 0xFF;
+                        count++;
+                    }
+                }
+                cells[gy * grid + gx] = count > 0 ? sum / count : 0.0d;
+            }
+        }
+
+        final int half = grid / 2;
+        final int pairs = grid * half;
+        double meanL = 0.0d;
+        double meanR = 0.0d;
+        for (int y = 0; y < grid; y++) {
+            for (int x = 0; x < half; x++) {
+                meanL += cells[y * grid + x];
+                meanR += cells[y * grid + (grid - 1 - x)];
+            }
+        }
+        meanL /= pairs;
+        meanR /= pairs;
+
+        double cov = 0.0d;
+        double varL = 0.0d;
+        double varR = 0.0d;
+        for (int y = 0; y < grid; y++) {
+            for (int x = 0; x < half; x++) {
+                final double dl = cells[y * grid + x] - meanL;
+                final double dr = cells[y * grid + (grid - 1 - x)] - meanR;
+                cov += dl * dr;
+                varL += dl * dl;
+                varR += dr * dr;
+            }
+        }
+        if (varL <= 1e-6d || varR <= 1e-6d) {
+            return false;
+        }
+        final double symmetry = cov / Math.sqrt(varL * varR);
+        if (symmetry < minSymmetry) {
+            return false;
+        }
+
+        double eyeSum = 0.0d;
+        double eyeSumSq = 0.0d;
+        int eyeCount = 0;
+        for (int y = 3; y <= 8; y++) {
+            for (int x = 2; x <= 13; x++) {
+                final double v = cells[y * grid + x];
+                eyeSum += v;
+                eyeSumSq += v * v;
+                eyeCount++;
+            }
+        }
+        final double eyeMean = eyeSum / eyeCount;
+        final double eyeStd = Math.sqrt(Math.max(0.0d, (eyeSumSq / eyeCount) - (eyeMean * eyeMean)));
+        if (eyeStd < 6.0d) {
+            return false;
+        }
+
+        if (requirePortraitContrast) {
+            double centerSum = 0.0d;
+            int centerCount = 0;
+            for (int y = 4; y <= 11; y++) {
+                for (int x = 4; x <= 11; x++) {
+                    centerSum += cells[y * grid + x];
+                    centerCount++;
+                }
+            }
+            final double cornerMean = (cells[0] + cells[1] + cells[grid - 2] + cells[grid - 1]
+                        + cells[grid] + cells[2 * grid - 1]
+                        + cells[(grid - 1) * grid] + cells[grid * grid - 1]) / 8.0d;
+            if (Math.abs((centerSum / centerCount) - cornerMean) < 15.0d) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static void normalizeHellingerCentered(final float[] hist, final float weight) {

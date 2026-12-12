@@ -298,15 +298,15 @@ public class OpenCvVisionEngine implements VisionEngine {
         return VisionMath.extractDescriptor(patch);
     }
 
-    private static Mat decodeBgr(final byte[] imageBytes) {
-        if (imageBytes == null || imageBytes.length == 0) {
-            throw new MlException(MlException.ErrorCode.INVALID_IMAGE, "Image data must not be empty");
-        }
+    private Mat decodeBgr(final byte[] imageBytes) {
+        VisionImage.readAndValidateDimensions(imageBytes, config.getMaxImageDimension(), config.getMaxImagePixels());
         final Mat buf = new Mat(imageBytes);
         final Mat decoded = imdecode(buf, IMREAD_COLOR);
         if (decoded == null || decoded.empty()) {
             throw new MlException(MlException.ErrorCode.INVALID_IMAGE, "OpenCV could not decode image");
         }
+        VisionImage.checkDimensionBounds(decoded.cols(), decoded.rows(),
+                    config.getMaxImageDimension(), config.getMaxImagePixels());
         return decoded;
     }
 
