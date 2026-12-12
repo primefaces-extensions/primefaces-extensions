@@ -170,6 +170,27 @@ $.fn.qtip.defaults.style.widget = true;
 $.fn.qtip.defaults.style.classes = "";
 
 /**
+ * ThemeRoller mode (style.widget, the default without styleClass): qTip2 only sets the jQuery UI classes
+ * (ui-widget-content, ui-widget-header), which the PrimeFaces themes do not style, so the tooltip has no
+ * background. The tooltip already has the class ui-tooltip, so adding ui-tooltip-text to the title bar and
+ * the content makes the theme's own p:tooltip rule (.ui-tooltip .ui-tooltip-text) apply on every theme.
+ */
+$(document).off('tooltiprender.pe-tooltip').on('tooltiprender.pe-tooltip', function (event, api) {
+    if (!api || !api.options.style.widget) {
+        return;
+    }
+
+    var elements = api.elements;
+    elements.content.add(elements.titlebar).addClass('ui-tooltip-text');
+
+    // the tip was drawn before the class was added: redraw it in the background colour of the theme,
+    // without a border, as the theme has none (else qTip2 fills the tip with the text colour)
+    if (api.plugins.tip) {
+        api.set('style.tip.border', 0);
+    }
+});
+
+/**
  * Handle proper window.resize events.
  *
  * Copied from https://github.com/louisremi/jquery-smartresize/
