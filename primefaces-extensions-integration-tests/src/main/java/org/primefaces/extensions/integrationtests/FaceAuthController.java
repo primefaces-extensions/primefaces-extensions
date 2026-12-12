@@ -43,6 +43,7 @@ import jakarta.inject.Named;
 
 import javax.imageio.ImageIO;
 
+import org.primefaces.PrimeFaces;
 import org.primefaces.extensions.event.FaceAuthErrorEvent;
 import org.primefaces.extensions.event.FaceAuthEvent;
 import org.primefaces.extensions.ml.MlException;
@@ -61,6 +62,7 @@ public class FaceAuthController implements Serializable {
 
     private transient FaceAuthenticator authenticator;
 
+    private String mode = "enroll";
     private String subjectId = "alice";
     private final Map<String, FaceTemplate> templates = new LinkedHashMap<>();
     private String lastStatus = "NONE";
@@ -118,11 +120,24 @@ public class FaceAuthController implements Serializable {
         lastErrorCode = event.getCode();
     }
 
+    public void switchToVerify() {
+        mode = "verify";
+        PrimeFaces.current().executeScript("PF('faceAuthWidget').setMode('verify');");
+    }
+
     private FaceAuthenticator getAuthenticator() {
         if (authenticator == null) {
             authenticator = new DefaultFaceAuthenticator(VisionEngines.createDefault());
         }
         return authenticator;
+    }
+
+    public String getMode() {
+        return mode;
+    }
+
+    public void setMode(final String mode) {
+        this.mode = mode;
     }
 
     public String getSubjectId() {

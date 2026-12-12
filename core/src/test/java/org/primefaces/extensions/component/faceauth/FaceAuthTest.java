@@ -28,7 +28,11 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 
@@ -44,9 +48,12 @@ import jakarta.faces.event.AjaxBehaviorEvent;
 import jakarta.faces.event.FacesEvent;
 import jakarta.faces.event.PhaseId;
 
+import javax.imageio.ImageIO;
+
 import org.junit.jupiter.api.Test;
 import org.primefaces.extensions.config.PrimeExtensionsEnvironment;
 import org.primefaces.extensions.event.FaceAuthErrorEvent;
+import org.primefaces.extensions.event.FaceAuthEvent;
 import org.primefaces.extensions.ml.VisionEngines;
 import org.primefaces.extensions.ml.VisionImage;
 
@@ -220,6 +227,50 @@ class FaceAuthTest {
 
         assertEquals(1, messages.size());
         assertEquals(FacesMessage.SEVERITY_ERROR, messages.get(0).getSeverity());
+    }
+
+    @Test
+    void captureEventUsesServerModeIgnoringClientParameter() throws IOException {
+        final List<FacesEvent> queued = new ArrayList<>();
+        final List<FacesMessage> messages = new ArrayList<>();
+        final UIPanel parent = new UIPanel() {
+            @Override
+            public void queueEvent(final FacesEvent event) {
+                queued.add(event);
+            }
+        };
+        final FaceAuth faceAuth = new FaceAuth() {
+            @Override
+            public String getClientId(final FacesContext context) {
+                return "form:faceAuth";
+            }
+        };
+        faceAuth.setMode("verify");
+        parent.getChildren().add(faceAuth);
+
+        final ByteArrayOutputStream out = new ByteArrayOutputStream();
+        ImageIO.write(new BufferedImage(2, 2, BufferedImage.TYPE_INT_RGB), "png", out);
+        final String dataUri = "data:image/png;base64," + Base64.getEncoder().encodeToString(out.toByteArray());
+        final Map<String, String> params = Map.of(
+                    "jakarta.faces.behavior.event", FaceAuth.EVENT_CAPTURE,
+                    "jakarta.faces.source", "form:faceAuth",
+                    "form:faceAuth_image", dataUri,
+                    "form:faceAuth_mode", "enroll",
+                    "form:faceAuth_source", VisionImage.SOURCE_UPLOAD);
+        final FacesContext mockContext = new StubFacesContext(params, messages);
+
+        final AjaxBehaviorEvent incoming = new AjaxBehaviorEvent(faceAuth, new AjaxBehavior()) {
+            @Override
+            public FacesContext getFacesContext() {
+                return mockContext;
+            }
+        };
+        faceAuth.queueEvent(incoming);
+
+        assertEquals(1, queued.size());
+        final FaceAuthEvent captureEvent = assertInstanceOf(FaceAuthEvent.class, queued.get(0));
+        assertEquals("verify", captureEvent.getMode());
+        assertEquals(VisionImage.SOURCE_UPLOAD, captureEvent.getCaptureSource());
     }
 
     private static final class StubFacesContext extends FacesContextWrapper {

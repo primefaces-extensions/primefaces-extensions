@@ -23,7 +23,7 @@
                 <p:messages id="msgs" showDetail="true" closable="true" />
 
                 <pe:faceAuth id="faceAuth" ref="faceAuthWidget"
-                             mode="enroll"
+                             mode="#{faceAuthController.mode}"
                              allowUpload="true"
                              width="420px"
                              height="280px"
@@ -46,6 +46,8 @@
                 <h:inputHidden id="sampleBob" value="#{faceAuthController.sampleBob}" />
                 <h:inputHidden id="sampleBlank" value="#{faceAuthController.sampleBlank}" />
 
+                <p:commandButton id="verifyModeButton" value="Verify Mode"
+                                 actionListener="#{faceAuthController.switchToVerify}" process="@this" />
                 <p:commandButton id="disableButton" type="button" value="Disable"
                                  onclick="PF('faceAuthWidget').disable();" />
                 <p:commandButton id="enableButton" type="button" value="Enable"

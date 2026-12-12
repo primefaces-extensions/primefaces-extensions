@@ -280,7 +280,6 @@ PrimeFaces.component.ExtFaceAuth = class extends PrimeFaces.component.BaseCompon
                     { name: this.id + '_image', value: capture.dataUri },
                     { name: this.id + '_width', value: String(capture.width) },
                     { name: this.id + '_height', value: String(capture.height) },
-                    { name: this.id + '_mode', value: capture.mode },
                     { name: this.id + '_source', value: capture.source }
                 ]
             });

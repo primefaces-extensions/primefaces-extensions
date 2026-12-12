@@ -110,7 +110,7 @@ public class FaceAuth extends FaceAuthBaseImpl {
                 final String dataUri = params.get(clientId + "_image");
                 final int width = parseNonNegativeInt(params.get(clientId + "_width"));
                 final int height = parseNonNegativeInt(params.get(clientId + "_height"));
-                final String mode = sanitizeMode(params.get(clientId + "_mode"));
+                final String mode = resolveMode().name();
                 final String source = sanitizeSource(params.get(clientId + "_source"));
 
                 try {
@@ -151,18 +151,6 @@ public class FaceAuth extends FaceAuthBaseImpl {
         }
         else {
             context.addMessage(getClientId(context), new FacesMessage(FacesMessage.SEVERITY_ERROR, "Capture Error", message));
-        }
-    }
-
-    private String sanitizeMode(final String submittedMode) {
-        if (LangUtils.isBlank(submittedMode)) {
-            return resolveMode().name();
-        }
-        try {
-            return Mode.valueOf(submittedMode.trim().toLowerCase(Locale.ROOT)).name();
-        }
-        catch (final IllegalArgumentException e) {
-            return resolveMode().name();
         }
     }
 

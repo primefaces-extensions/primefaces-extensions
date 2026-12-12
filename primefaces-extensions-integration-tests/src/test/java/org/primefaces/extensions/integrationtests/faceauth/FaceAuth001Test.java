@@ -72,7 +72,7 @@ public class FaceAuth001Test extends AbstractPrimeExtensionsPageTest {
         assertNotNull(faceAuth.getLastCaptureDataUri());
         assertTrue(faceAuth.getPreviewImage().isDisplayed());
 
-        faceAuth.setMode("verify");
+        page.verifyModeButton.click();
         assertEquals("verify", faceAuth.getMode());
 
         faceAuth.captureFromDataUrl(aliceBright);
@@ -80,9 +80,11 @@ public class FaceAuth001Test extends AbstractPrimeExtensionsPageTest {
         assertEquals("MATCHED", page.lastStatus.getText());
         assertEquals("alice", page.lastSubject.getText());
 
+        faceAuth.setMode("enroll");
         faceAuth.captureFromDataUrl(bob);
         waitForText("form:captureCount", "3");
         assertEquals("REJECTED", page.lastStatus.getText());
+        assertEquals("1", page.enrolledCount.getText());
 
         faceAuth.captureFromDataUrl(blank);
         waitForText("form:captureCount", "4");
@@ -147,6 +149,9 @@ public class FaceAuth001Test extends AbstractPrimeExtensionsPageTest {
 
         @FindBy(id = "form:sampleBlank")
         WebElement sampleBlank;
+
+        @FindBy(id = "form:verifyModeButton")
+        CommandButton verifyModeButton;
 
         @FindBy(id = "form:disableButton")
         CommandButton disableButton;
