@@ -74,6 +74,7 @@
                             <p:outputLabel value="Threshold (%):" for="threshold" />
                             <p:spinner id="threshold" value="#{faceAuthController.thresholdPercent}"
                                        min="30" max="98" stepFactor="1" size="3">
+                                <f:validateLongRange minimum="30" maximum="98" />
                                 <p:ajax />
                             </p:spinner>
                         </div>

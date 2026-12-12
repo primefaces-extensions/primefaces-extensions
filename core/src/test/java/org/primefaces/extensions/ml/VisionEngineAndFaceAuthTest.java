@@ -81,9 +81,9 @@ class VisionEngineAndFaceAuthTest {
         Assumptions.assumeTrue(OpenCvRuntime.isAvailable(), "Optional OpenCV native libraries not available on this platform");
         assertNotNull(OpenCvRuntime.getVersion());
 
-        final VisionEngine autoEngine = VisionEngines.createDefault();
-        assertTrue(autoEngine instanceof OpenCvVisionEngine);
-        assertEngineAndAuthenticator(autoEngine);
+        final VisionEngine openCvEngine = VisionEngines.createOpenCv();
+        assertTrue(openCvEngine instanceof OpenCvVisionEngine);
+        assertEngineAndAuthenticator(openCvEngine);
 
         final byte[] alice = renderPortrait(PortraitStyle.ALICE, 0, 0, 0);
         final VisionEngine restricted = new OpenCvVisionEngine(
@@ -188,6 +188,11 @@ class VisionEngineAndFaceAuthTest {
         final FaceTemplate foreign = new FaceTemplate("alice", new Embedding(new float[] {1.0f, 0.0f}, "foreign-model"), null, 0L);
         final FaceAuthResult incompatible = auth.verify(alice, foreign);
         assertFalse(incompatible.isMatched());
+
+        assertThrows(IllegalArgumentException.class, () -> auth.verify(alice, aliceTemplate, 0.0d));
+        assertThrows(IllegalArgumentException.class, () -> auth.verify(alice, aliceTemplate, -0.5d));
+        assertThrows(IllegalArgumentException.class, () -> auth.verify(alice, aliceTemplate, 1.5d));
+        assertThrows(IllegalArgumentException.class, () -> auth.identify(alice, List.of(aliceTemplate), 0.0d));
     }
 
     private enum PortraitStyle {

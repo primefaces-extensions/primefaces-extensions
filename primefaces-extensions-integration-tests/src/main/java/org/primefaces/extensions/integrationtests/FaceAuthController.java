@@ -46,6 +46,7 @@ import javax.imageio.ImageIO;
 import org.primefaces.extensions.event.FaceAuthErrorEvent;
 import org.primefaces.extensions.event.FaceAuthEvent;
 import org.primefaces.extensions.ml.MlException;
+import org.primefaces.extensions.ml.VisionEngines;
 import org.primefaces.extensions.ml.faceauth.DefaultFaceAuthenticator;
 import org.primefaces.extensions.ml.faceauth.FaceAuthResult;
 import org.primefaces.extensions.ml.faceauth.FaceAuthenticator;
@@ -119,7 +120,7 @@ public class FaceAuthController implements Serializable {
 
     private FaceAuthenticator getAuthenticator() {
         if (authenticator == null) {
-            authenticator = new DefaultFaceAuthenticator();
+            authenticator = new DefaultFaceAuthenticator(VisionEngines.createDefault());
         }
         return authenticator;
     }

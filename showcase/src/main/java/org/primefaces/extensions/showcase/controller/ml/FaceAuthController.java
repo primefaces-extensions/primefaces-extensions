@@ -35,8 +35,10 @@ import java.util.Base64;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
 import jakarta.faces.view.ViewScoped;
@@ -64,33 +66,41 @@ public class FaceAuthController implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
 
-    private transient FaceAuthenticator authenticator;
+    private static final String MODE_ENROLL = "enroll";
+    private static final String MODE_VERIFY = "verify";
+    private static final int MIN_THRESHOLD_PERCENT = 30;
+    private static final int MAX_THRESHOLD_PERCENT = 98;
+    private static final int MAX_PROFILES = 20;
 
-    private String mode = "enroll";
+    private transient FaceAuthenticator authenticator;
+    private transient String sampleAliceUri;
+    private transient String sampleAliceBrightUri;
+    private transient String sampleBobUri;
+
+    private String storeKey;
+    private String mode = MODE_ENROLL;
     private String subjectId = "Alice";
     private int thresholdPercent = 65;
-    private final Map<String, EnrolledProfile> enrolled = new LinkedHashMap<>();
     private FaceAuthResult lastResult;
-    private String lastCaptureUri;
     private int apiCaptureCount;
     private String lastApiSummary;
 
-    private String sampleAliceUri;
-    private String sampleAliceBrightUri;
-    private String sampleBobUri;
-
     @PostConstruct
     public void init() {
-        thresholdPercent = (int) Math.round(getAuthenticator().getRecommendedThreshold() * 100.0d);
-        sampleAliceUri = createSampleDataUri(SampleFace.ALICE, 0, 0, 0);
-        sampleAliceBrightUri = createSampleDataUri(SampleFace.ALICE, 16, 2, -1);
-        sampleBobUri = createSampleDataUri(SampleFace.BOB, 0, 0, 0);
+        storeKey = "pfeFaceAuthProfiles_" + UUID.randomUUID();
+        thresholdPercent = clampThresholdPercent((int) Math.round(getAuthenticator().getRecommendedThreshold() * 100.0d));
+    }
+
+    @PreDestroy
+    public void destroy() {
+        final FacesContext context = FacesContext.getCurrentInstance();
+        if (context != null && storeKey != null) {
+            context.getExternalContext().getSessionMap().remove(storeKey);
+        }
     }
 
     public void onCapture(final FaceAuthEvent event) {
-        lastCaptureUri = event.getDataUri();
-        final String effectiveMode = event.getMode();
-        if ("enroll".equals(effectiveMode)) {
+        if (MODE_ENROLL.equals(event.getMode())) {
             enrollCapture(event.getImage(), event.getDataUri());
         }
         else {
@@ -99,7 +109,9 @@ public class FaceAuthController implements Serializable {
     }
 
     public void onModeChange() {
-        PrimeFaces.current().executeScript("PF('faceAuthBasic').setMode('" + mode + "');");
+        final String safeMode = sanitizeMode(mode);
+        mode = safeMode;
+        PrimeFaces.current().executeScript("PF('faceAuthBasic').setMode('" + safeMode + "');");
     }
 
     public void onError(final FaceAuthErrorEvent event) {
@@ -114,14 +126,13 @@ public class FaceAuthController implements Serializable {
     }
 
     public void removeProfile(final String id) {
-        enrolled.remove(id);
+        getProfileStore().remove(id);
         addMessage(FacesMessage.SEVERITY_INFO, "Removed", "Removed enrolled template for " + id);
     }
 
     public void clearProfiles() {
-        enrolled.clear();
+        getProfileStore().clear();
         lastResult = null;
-        lastCaptureUri = null;
         addMessage(FacesMessage.SEVERITY_INFO, "Cleared", "All enrolled templates cleared.");
     }
 
@@ -131,12 +142,17 @@ public class FaceAuthController implements Serializable {
             addMessage(FacesMessage.SEVERITY_WARN, "Name Required", "Enter a subject name before enrolling.");
             return;
         }
+        final Map<String, EnrolledProfile> store = getProfileStore();
+        if (!store.containsKey(id) && store.size() >= MAX_PROFILES) {
+            addMessage(FacesMessage.SEVERITY_WARN, "Limit Reached", "Clear enrolled templates before adding more.");
+            return;
+        }
         try {
             final FaceTemplate template = getAuthenticator().enroll(id, imageBytes);
-            enrolled.put(id, new EnrolledProfile(template, dataUri));
+            store.put(id, new EnrolledProfile(template, dataUri));
             lastResult = null;
-            mode = "verify";
-            PrimeFaces.current().executeScript("PF('faceAuthBasic').setMode('verify');");
+            mode = MODE_VERIFY;
+            PrimeFaces.current().executeScript("PF('faceAuthBasic').setMode('" + MODE_VERIFY + "');");
             addMessage(FacesMessage.SEVERITY_INFO, "Enrolled " + id,
                         "Template created (" + template.getDimensions() + " dims, model=" + template.getModelId() + ").");
         }
@@ -146,20 +162,21 @@ public class FaceAuthController implements Serializable {
     }
 
     private void verifyCapture(final byte[] imageBytes) {
-        if (enrolled.isEmpty()) {
+        final Map<String, EnrolledProfile> store = getProfileStore();
+        if (store.isEmpty()) {
             addMessage(FacesMessage.SEVERITY_WARN, "No Enrolled Users", "Enroll at least one face first.");
             return;
         }
         try {
-            final List<FaceTemplate> templates = new ArrayList<>(enrolled.size());
-            for (final EnrolledProfile profile : enrolled.values()) {
+            final List<FaceTemplate> templates = new ArrayList<>(store.size());
+            for (final EnrolledProfile profile : store.values()) {
                 templates.add(profile.getTemplate());
             }
-            final double threshold = thresholdPercent / 100.0d;
-            lastResult = getAuthenticator().identify(imageBytes, templates, threshold);
+            final int effectiveThreshold = clampThresholdPercent(thresholdPercent);
+            lastResult = getAuthenticator().identify(imageBytes, templates, effectiveThreshold / 100.0d);
             if (lastResult.isMatched()) {
                 addMessage(FacesMessage.SEVERITY_INFO, "Authenticated: " + lastResult.getSubjectId(),
-                            "Similarity " + lastResult.getScorePercent() + "% (threshold " + thresholdPercent + "%).");
+                            "Similarity " + lastResult.getScorePercent() + "% (threshold " + effectiveThreshold + "%).");
             }
             else {
                 addMessage(FacesMessage.SEVERITY_WARN, "Authentication Rejected",
@@ -171,11 +188,29 @@ public class FaceAuthController implements Serializable {
         }
     }
 
+    @SuppressWarnings("unchecked")
+    private Map<String, EnrolledProfile> getProfileStore() {
+        final FacesContext context = FacesContext.getCurrentInstance();
+        if (context == null) {
+            return new LinkedHashMap<>();
+        }
+        final Map<String, Object> sessionMap = context.getExternalContext().getSessionMap();
+        return (Map<String, EnrolledProfile>) sessionMap.computeIfAbsent(storeKey, k -> new LinkedHashMap<>());
+    }
+
     private FaceAuthenticator getAuthenticator() {
         if (authenticator == null) {
-            authenticator = new DefaultFaceAuthenticator();
+            authenticator = new DefaultFaceAuthenticator(VisionEngines.createDefault());
         }
         return authenticator;
+    }
+
+    private static String sanitizeMode(final String value) {
+        return MODE_ENROLL.equals(value) ? MODE_ENROLL : MODE_VERIFY;
+    }
+
+    private static int clampThresholdPercent(final int value) {
+        return Math.max(MIN_THRESHOLD_PERCENT, Math.min(MAX_THRESHOLD_PERCENT, value));
     }
 
     private static void addMessage(final FacesMessage.Severity severity, final String summary, final String detail) {
@@ -195,7 +230,7 @@ public class FaceAuthController implements Serializable {
     }
 
     public void setMode(final String mode) {
-        this.mode = mode;
+        this.mode = sanitizeMode(mode);
     }
 
     public String getSubjectId() {
@@ -211,19 +246,15 @@ public class FaceAuthController implements Serializable {
     }
 
     public void setThresholdPercent(final int thresholdPercent) {
-        this.thresholdPercent = thresholdPercent;
+        this.thresholdPercent = clampThresholdPercent(thresholdPercent);
     }
 
     public List<EnrolledProfile> getEnrolledProfiles() {
-        return new ArrayList<>(enrolled.values());
+        return new ArrayList<>(getProfileStore().values());
     }
 
     public FaceAuthResult getLastResult() {
         return lastResult;
-    }
-
-    public String getLastCaptureUri() {
-        return lastCaptureUri;
     }
 
     public int getApiCaptureCount() {
@@ -235,14 +266,23 @@ public class FaceAuthController implements Serializable {
     }
 
     public String getSampleAliceUri() {
+        if (sampleAliceUri == null) {
+            sampleAliceUri = createSampleDataUri(SampleFace.ALICE, 0, 0, 0);
+        }
         return sampleAliceUri;
     }
 
     public String getSampleAliceBrightUri() {
+        if (sampleAliceBrightUri == null) {
+            sampleAliceBrightUri = createSampleDataUri(SampleFace.ALICE, 16, 2, -1);
+        }
         return sampleAliceBrightUri;
     }
 
     public String getSampleBobUri() {
+        if (sampleBobUri == null) {
+            sampleBobUri = createSampleDataUri(SampleFace.BOB, 0, 0, 0);
+        }
         return sampleBobUri;
     }
 

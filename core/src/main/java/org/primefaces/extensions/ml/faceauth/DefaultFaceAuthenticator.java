@@ -30,20 +30,15 @@ import org.primefaces.extensions.ml.Embedding;
 import org.primefaces.extensions.ml.FaceAnalysis;
 import org.primefaces.extensions.ml.MlException;
 import org.primefaces.extensions.ml.VisionEngine;
-import org.primefaces.extensions.ml.VisionEngines;
 
 /**
- * Default {@link FaceAuthenticator} delegating image analysis to a {@link VisionEngine}.
+ * Default {@link FaceAuthenticator} delegating image analysis to an explicitly supplied {@link VisionEngine}.
  *
  * @since 17.0.0
  */
 public class DefaultFaceAuthenticator implements FaceAuthenticator {
 
     private final VisionEngine engine;
-
-    public DefaultFaceAuthenticator() {
-        this(VisionEngines.createDefault());
-    }
 
     public DefaultFaceAuthenticator(final VisionEngine engine) {
         if (engine == null) {
@@ -84,40 +79,40 @@ public class DefaultFaceAuthenticator implements FaceAuthenticator {
         if (enrolledTemplate == null) {
             throw new IllegalArgumentException("enrolledTemplate must not be null");
         }
-        final double clampedThreshold = clampThreshold(threshold);
+        final double validThreshold = validateThreshold(threshold);
         final FaceAnalysis analysis = engine.analyzeFace(imageBytes);
         if (!analysis.hasFace()) {
-            return FaceAuthResult.noFace(clampedThreshold, analysis.getQuality(), engine.getName());
+            return FaceAuthResult.noFace(validThreshold, analysis.getQuality(), engine.getName());
         }
 
         final Embedding probe = analysis.getEmbedding();
         final BoundingBox bounds = analysis.getPrimaryFace().getBounds();
         if (!probe.isCompatibleWith(enrolledTemplate.getEmbedding())) {
-            return FaceAuthResult.rejected(enrolledTemplate.getSubjectId(), 0.0d, clampedThreshold,
+            return FaceAuthResult.rejected(enrolledTemplate.getSubjectId(), 0.0d, validThreshold,
                         bounds, analysis.getQuality(), engine.getName(),
                         "Incompatible template model: " + enrolledTemplate.getModelId());
         }
 
         final double score = probe.cosineSimilarity(enrolledTemplate.getEmbedding());
-        if (score >= clampedThreshold) {
-            return FaceAuthResult.matched(enrolledTemplate.getSubjectId(), score, clampedThreshold,
+        if (score >= validThreshold) {
+            return FaceAuthResult.matched(enrolledTemplate.getSubjectId(), score, validThreshold,
                         bounds, analysis.getQuality(), engine.getName());
         }
-        return FaceAuthResult.rejected(enrolledTemplate.getSubjectId(), score, clampedThreshold,
+        return FaceAuthResult.rejected(enrolledTemplate.getSubjectId(), score, validThreshold,
                     bounds, analysis.getQuality(), engine.getName(), "Similarity score below threshold");
     }
 
     @Override
     public FaceAuthResult identify(final byte[] imageBytes, final Collection<FaceTemplate> enrolledTemplates, final double threshold) {
-        final double clampedThreshold = clampThreshold(threshold);
+        final double validThreshold = validateThreshold(threshold);
         if (enrolledTemplates == null || enrolledTemplates.isEmpty()) {
-            return FaceAuthResult.rejected(null, 0.0d, clampedThreshold, null, null,
+            return FaceAuthResult.rejected(null, 0.0d, validThreshold, null, null,
                         engine.getName(), "No enrolled templates");
         }
 
         final FaceAnalysis analysis = engine.analyzeFace(imageBytes);
         if (!analysis.hasFace()) {
-            return FaceAuthResult.noFace(clampedThreshold, analysis.getQuality(), engine.getName());
+            return FaceAuthResult.noFace(validThreshold, analysis.getQuality(), engine.getName());
         }
 
         final Embedding probe = analysis.getEmbedding();
@@ -141,21 +136,21 @@ public class DefaultFaceAuthenticator implements FaceAuthenticator {
         }
 
         if (bestTemplate == null) {
-            return FaceAuthResult.rejected(null, 0.0d, clampedThreshold, bounds, analysis.getQuality(),
+            return FaceAuthResult.rejected(null, 0.0d, validThreshold, bounds, analysis.getQuality(),
                         engine.getName(), "No compatible templates available");
         }
-        if (bestScore >= clampedThreshold) {
-            return FaceAuthResult.matched(bestTemplate.getSubjectId(), bestScore, clampedThreshold,
+        if (bestScore >= validThreshold) {
+            return FaceAuthResult.matched(bestTemplate.getSubjectId(), bestScore, validThreshold,
                         bounds, analysis.getQuality(), engine.getName());
         }
-        return FaceAuthResult.rejected(null, bestScore, clampedThreshold,
+        return FaceAuthResult.rejected(null, bestScore, validThreshold,
                     bounds, analysis.getQuality(), engine.getName(), "No matching face above threshold");
     }
 
-    private static double clampThreshold(final double threshold) {
-        if (Double.isNaN(threshold) || Double.isInfinite(threshold)) {
-            throw new IllegalArgumentException("Threshold must be a finite number");
+    private static double validateThreshold(final double threshold) {
+        if (Double.isNaN(threshold) || Double.isInfinite(threshold) || threshold <= 0.0d || threshold > 1.0d) {
+            throw new IllegalArgumentException("Threshold must be in (0.0, 1.0]");
         }
-        return Math.max(0.0d, Math.min(1.0d, threshold));
+        return threshold;
     }
 }
