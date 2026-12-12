@@ -2,3 +2,8 @@
 ------------------------------------------------
 - Removed the log message "Unable to locate content for tooltip! Aborting render of tooltip on element"
 
+jquery.qtip.css:
+------------------------------------------------
+- Added the rules at the end which join the title bar and the content of the ThemeRoller style (style.widget),
+  which 1-tooltip.js gives the PrimeFaces class ui-tooltip-text
+

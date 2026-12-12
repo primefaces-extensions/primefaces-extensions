@@ -610,3 +610,23 @@
 		filter:alpha(opacity=70);
 		-ms-filter:"progid:DXImageTransform.Microsoft.Alpha(Opacity=70)";
 	}
+
+/*
+ * PrimeFaces Extensions: ThemeRoller style (style.widget, the default without styleClass).
+ * 1-tooltip.js adds ui-tooltip-text to the title bar and the content, so the theme's p:tooltip rule
+ * gives both its background, colour, shadow and radius; this joins the two into one box.
+ */
+.qtip.ui-tooltip .qtip-titlebar.ui-tooltip-text{
+	border-bottom: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+	border-bottom-left-radius: 0;
+	border-bottom-right-radius: 0;
+	/* keep the shadow off the content below */
+	clip-path: inset(-100px -100px 0 -100px);
+}
+
+	.qtip.ui-tooltip .qtip-titlebar + .qtip-content.ui-tooltip-text{
+		border-top-left-radius: 0;
+		border-top-right-radius: 0;
+		/* keep the shadow off the title bar above */
+		clip-path: inset(0 -100px -100px -100px);
+	}
