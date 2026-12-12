@@ -116,6 +116,11 @@
                 </includes>
             </resource>
             <resource>
+                <directory>${project.build.directory}/generated-sources/markdowneditor</directory>
+                <targetPath>META-INF/resources/primefaces-extensions/markdowneditor</targetPath>
+                <filtering>false</filtering>
+            </resource>
+            <resource>
                 <directory>${project.build.directory}/generated-sources/suneditor</directory>
                 <targetPath>META-INF/resources/primefaces-extensions/suneditor</targetPath>
                 <filtering>false</filtering>
@@ -140,6 +145,9 @@
                     <filesets>
                         <fileset>
                             <directory>src/main/resources/META-INF/resources/primefaces-extensions/monacoeditor/node_modules</directory>
+                        </fileset>
+                        <fileset>
+                            <directory>src/markdowneditor/node_modules</directory>
                         </fileset>
                         <fileset>
                             <directory>src/suneditor/node_modules</directory>
@@ -224,6 +232,7 @@
                                 <include>layout/**</include>
                                 <include>legend/**</include>
                                 <include>mark/**</include>
+                                <include>markdowneditor/1-markdowneditor.css</include>
                                 <include>markdowneditor/1-markdowneditor-widget.js</include>
                                 <include>orgchart/3-orgchart-widget.js</include>
                                 <include>orgchart/style.css</include>
@@ -584,6 +593,38 @@
                     <workingDirectory>${project.basedir}/src/main/resources/META-INF/resources/primefaces-extensions/monacoeditor</workingDirectory>
                 </configuration>
                 <executions>
+                    <execution>
+                        <id>markdowneditor-install-node-and-npm</id>
+                        <phase>generate-resources</phase>
+                        <goals>
+                            <goal>install-node-and-npm</goal>
+                        </goals>
+                        <configuration>
+                            <workingDirectory>${project.basedir}/src/markdowneditor</workingDirectory>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>markdowneditor-npm-ci</id>
+                        <phase>generate-resources</phase>
+                        <goals>
+                            <goal>npm</goal>
+                        </goals>
+                        <configuration>
+                            <workingDirectory>${project.basedir}/src/markdowneditor</workingDirectory>
+                            <arguments>ci</arguments>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>markdowneditor-copy-dist</id>
+                        <phase>generate-resources</phase>
+                        <goals>
+                            <goal>npm</goal>
+                        </goals>
+                        <configuration>
+                            <workingDirectory>${project.basedir}/src/markdowneditor</workingDirectory>
+                            <arguments>run copy-dist -- ${project.build.directory}/generated-sources/markdowneditor</arguments>
+                        </configuration>
+                    </execution>
                     <execution>
                         <id>suneditor-install-node-and-npm</id>
                         <phase>generate-resources</phase>
