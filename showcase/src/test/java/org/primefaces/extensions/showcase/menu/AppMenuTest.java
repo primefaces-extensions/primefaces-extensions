@@ -42,7 +42,7 @@ class AppMenuTest {
         for (final String s : new String[] {"ECharts", "OSMap", "MarkText", "Kanban", "MeterGroup", "CommandPalette", "Gantt", "Whiteboard"}) {
             EXPECTED_BADGES.put(s, "New");
         }
-        for (final String s : new String[] {"MonacoEditor", "OrgChart", "SunEditor"}) {
+        for (final String s : new String[] {"MonacoEditor", "OrgChart", "SunEditor", "MarkdownEditor"}) {
             EXPECTED_BADGES.put(s, "Updated");
         }
     }
