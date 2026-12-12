@@ -94,6 +94,9 @@
         <main.basedir>${project.basedir}</main.basedir>
         <jsf.stage>Development</jsf.stage>
         <apache-faces.version>4.0.3</apache-faces.version>
+        <bytedeco-javacpp.version>1.5.14</bytedeco-javacpp.version>
+        <bytedeco-openblas.version>0.3.34-1.5.14</bytedeco-openblas.version>
+        <bytedeco-opencv.version>4.14.0-1.5.14</bytedeco-opencv.version>
         <commonmark.version>0.33.0</commonmark.version>
         <commons-collections.version>4.6.0</commons-collections.version>
         <commons-fileupload.version>1.6.0</commons-fileupload.version>
@@ -193,6 +196,13 @@
                 <groupId>org.commonmark</groupId>
                 <artifactId>commonmark</artifactId>
                 <version>${commonmark.version}</version>
+                <optional>true</optional>
+            </dependency>
+            <!-- OpenCV optional dependency (API only; add matching platform classifier at runtime) -->
+            <dependency>
+                <groupId>org.bytedeco</groupId>
+                <artifactId>opencv</artifactId>
+                <version>${bytedeco-opencv.version}</version>
                 <optional>true</optional>
             </dependency>
             <!-- Test -->

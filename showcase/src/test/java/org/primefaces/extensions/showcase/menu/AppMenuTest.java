@@ -39,7 +39,7 @@ class AppMenuTest {
     private static final Map<String, String> EXPECTED_BADGES = new HashMap<>();
 
     static {
-        for (final String s : new String[] {"ECharts", "OSMap", "MarkText", "Kanban", "MeterGroup", "CommandPalette", "Gantt", "Whiteboard"}) {
+        for (final String s : new String[] {"ECharts", "OSMap", "MarkText", "Kanban", "MeterGroup", "CommandPalette", "Gantt", "Whiteboard", "FaceAuth"}) {
             EXPECTED_BADGES.put(s, "New");
         }
         for (final String s : new String[] {"MonacoEditor", "OrgChart", "SunEditor"}) {
@@ -138,7 +138,7 @@ class AppMenuTest {
         final AppMenu menu = menu();
         final List<String> urls = menu.allUrls();
         for (final String category : new String[] {AppMenu.INPUT, AppMenu.EDITORS, AppMenu.DATA, AppMenu.CHARTS, AppMenu.PANEL,
-                    AppMenu.OVERLAY, AppMenu.MEDIA, AppMenu.MISC}) {
+                    AppMenu.OVERLAY, AppMenu.MEDIA, AppMenu.AI_ML, AppMenu.MISC}) {
             final String url = menu.getCategoryUrl(category);
             if (url != null) {
                 Assertions.assertTrue(urls.contains(url), category + ": " + url);

@@ -1,0 +1,274 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:p="primefaces"
+                xmlns:pe="primefaces.extensions"
+                template="/WEB-INF/template.xhtml">
+
+    <ui:define name="title">
+        FaceAuth
+    </ui:define>
+
+    <ui:define name="description">
+        FaceAuth captures facial images from a webcam or photo upload and delegates enrollment and verification
+        to a pluggable server-side Vision/ML SPI. Runs out of the box with a lightweight pure-Java engine and
+        scales seamlessly to optional Bytedeco OpenCV (including YuNet/SFace ONNX models) or external biometric APIs.
+    </ui:define>
+
+    <ui:param name="tagName" value="faceAuth" />
+    <ui:param name="widgetLink" value="faceauth" />
+
+    <ui:define name="static-documentation">
+        <h2>Requirements &amp; Optional OpenCV Integration</h2>
+        <div class="card">
+            <p>
+                <strong>Camera access:</strong> Live webcam capture uses WebRTC <code>getUserMedia</code>, which requires
+                <strong>HTTPS</strong> or <code>localhost</code>. Enable <code>allowUpload="true"</code> to support photo
+                upload fallback on devices without a camera.
+            </p>
+            <p>
+                <strong>Optional OpenCV engine:</strong> <code>primefaces-extensions</code> keeps its JAR lightweight by declaring
+                <code>org.bytedeco:opencv</code> as an <code>optional</code> dependency. Add the API artifact plus the single
+                native classifier for your deployment OS (for example <code>linux-x86_64</code>, <code>macosx-arm64</code>,
+                or <code>windows-x86_64</code>) to enable native OpenCV processing and ONNX-backed
+                <code>FaceDetectorYN</code> + <code>FaceRecognizerSF</code> models via <code>VisionEngineConfig</code>.
+            </p>
+            <p class="mb-0">
+                <strong>Extensibility:</strong> Implement <code>VisionEngine</code> or <code>FaceAuthenticator</code>
+                to integrate cloud services (AWS Rekognition, Azure AI Face, InsightFace) or custom ONNX pipelines
+                without changing your Facelets markup.
+            </p>
+        </div>
+    </ui:define>
+
+    <ui:define name="implementation">
+        <!-- EXAMPLE-SOURCE-START -->
+        <div class="card">
+            <h5>Enroll &amp; Authenticate</h5>
+            <p>
+                Enroll one or more faces using your webcam, an uploaded photo, or the sample portraits below (no camera required),
+                then switch to <strong>Verify</strong> mode to test 1:N server-side facial matching.
+            </p>
+
+            <h:form id="formBasicUsage">
+                <p:messages id="messages" showSummary="true" showDetail="true" closable="true" />
+
+                <div class="flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+                    <div class="flex flex-wrap align-items-center gap-3">
+                        <p:selectOneButton id="modeSwitch" value="#{faceAuthController.mode}">
+                            <f:selectItem itemLabel="Enroll" itemValue="enroll" />
+                            <f:selectItem itemLabel="Verify" itemValue="verify" />
+                            <p:ajax listener="#{faceAuthController.onModeChange}" update="subjectPanel" />
+                        </p:selectOneButton>
+
+                        <h:panelGroup id="subjectPanel" layout="block" styleClass="flex align-items-center gap-2">
+                            <p:outputLabel value="Subject:" for="subjectId" rendered="#{faceAuthController.mode eq 'enroll'}" />
+                            <p:inputText id="subjectId" value="#{faceAuthController.subjectId}"
+                                         rendered="#{faceAuthController.mode eq 'enroll'}" styleClass="w-10rem">
+                                <p:ajax event="change" />
+                            </p:inputText>
+                        </h:panelGroup>
+
+                        <div class="flex align-items-center gap-2">
+                            <p:outputLabel value="Threshold (%):" for="threshold" />
+                            <p:spinner id="threshold" value="#{faceAuthController.thresholdPercent}"
+                                       min="30" max="98" stepFactor="1" size="3">
+                                <p:ajax />
+                            </p:spinner>
+                        </div>
+                    </div>
+
+                    <p:tag value="Engine: #{faceAuthController.providerName}"
+                           severity="#{faceAuthController.openCvActive ? 'success' : 'info'}" />
+                </div>
+
+                <div class="grid">
+                    <div class="col-12 lg:col-6">
+                        <pe:faceAuth id="faceAuth" ref="faceAuthBasic"
+                                     mode="#{faceAuthController.mode}"
+                                     allowUpload="true"
+                                     height="320px"
+                                     captureWidth="360"
+                                     captureHeight="270">
+                            <p:ajax event="capture" listener="#{faceAuthController.onCapture}"
+                                    update="messages modeSwitch subjectPanel resultPanel enrolledPanel" />
+                            <p:ajax event="error" listener="#{faceAuthController.onError}" update="messages" />
+                        </pe:faceAuth>
+
+                        <div class="mt-3 p-3 surface-ground border-round">
+                            <div class="font-semibold mb-2">No camera? Try sample faces through the widget:</div>
+                            <div class="flex flex-wrap gap-2">
+                                <p:commandButton value="Use Alice" type="button" icon="pi pi-user" styleClass="p-button-sm p-button-outlined"
+                                                 onclick="submitSampleFace('alice')" />
+                                <p:commandButton value="Use Alice (Brighter)" type="button" icon="pi pi-sun" styleClass="p-button-sm p-button-outlined"
+                                                 onclick="submitSampleFace('aliceBright')" />
+                                <p:commandButton value="Use Bob" type="button" icon="pi pi-user" styleClass="p-button-sm p-button-secondary p-button-outlined"
+                                                 onclick="submitSampleFace('bob')" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 lg:col-6 flex flex-column gap-3">
+                        <h:panelGroup id="resultPanel" layout="block" styleClass="p-3 surface-card border-1 surface-border border-round">
+                            <h6 class="mt-0 mb-2">Verification Result</h6>
+                            <ui:fragment rendered="#{not empty faceAuthController.lastResult}">
+                                <div class="flex align-items-center justify-content-between mb-2">
+                                    <p:tag value="#{faceAuthController.lastResult.matched ? 'MATCHED' : (faceAuthController.lastResult.faceDetected ? 'REJECTED' : 'NO FACE')}"
+                                           severity="#{faceAuthController.lastResult.matched ? 'success' : 'danger'}" />
+                                    <span class="font-semibold">
+                                        #{not empty faceAuthController.lastResult.subjectId ? faceAuthController.lastResult.subjectId : 'Unknown'}
+                                    </span>
+                                </div>
+                                <p:progressBar value="#{faceAuthController.lastResult.scorePercent}"
+                                               labelTemplate="Similarity: {value}%" displayOnly="true" styleClass="mb-2" />
+                                <div class="text-sm text-color-secondary">
+                                    <div>#{faceAuthController.lastResult.message}</div>
+                                    <ui:fragment rendered="#{not empty faceAuthController.lastResult.quality}">
+                                        <div>
+                                            Quality: <strong>#{faceAuthController.lastResult.quality.status}</strong>
+                                            | Brightness:
+                                            <h:outputText value="#{faceAuthController.lastResult.quality.brightness}">
+                                                <f:convertNumber maxFractionDigits="0" />
+                                            </h:outputText>
+                                            | Sharpness:
+                                            <h:outputText value="#{faceAuthController.lastResult.quality.sharpness}">
+                                                <f:convertNumber maxFractionDigits="0" />
+                                            </h:outputText>
+                                        </div>
+                                    </ui:fragment>
+                                    <ui:fragment rendered="#{not empty faceAuthController.lastResult.bounds}">
+                                        <div>
+                                            Bounds: #{faceAuthController.lastResult.bounds.width}x#{faceAuthController.lastResult.bounds.height}
+                                            at (#{faceAuthController.lastResult.bounds.x}, #{faceAuthController.lastResult.bounds.y})
+                                        </div>
+                                    </ui:fragment>
+                                </div>
+                            </ui:fragment>
+                            <ui:fragment rendered="#{empty faceAuthController.lastResult}">
+                                <span class="text-color-secondary text-sm">
+                                    Enroll a subject first, then capture a face in Verify mode to see similarity and quality metrics.
+                                </span>
+                            </ui:fragment>
+                        </h:panelGroup>
+
+                        <h:panelGroup id="enrolledPanel" layout="block" styleClass="p-3 surface-card border-1 surface-border border-round">
+                            <div class="flex align-items-center justify-content-between mb-2">
+                                <h6 class="m-0">Enrolled Templates (#{faceAuthController.enrolledProfiles.size()})</h6>
+                                <p:commandButton value="Clear All" icon="pi pi-trash"
+                                                 styleClass="p-button-sm p-button-danger p-button-text"
+                                                 rendered="#{not empty faceAuthController.enrolledProfiles}"
+                                                 actionListener="#{faceAuthController.clearProfiles}"
+                                                 process="@this" update="messages enrolledPanel resultPanel" />
+                            </div>
+                            <ui:fragment rendered="#{empty faceAuthController.enrolledProfiles}">
+                                <span class="text-color-secondary text-sm">No templates enrolled yet.</span>
+                            </ui:fragment>
+                            <div class="flex flex-column gap-2">
+                                <ui:repeat value="#{faceAuthController.enrolledProfiles}" var="profile">
+                                    <div class="flex align-items-center justify-content-between p-2 surface-ground border-round">
+                                        <div class="flex align-items-center gap-2">
+                                            <img src="#{profile.thumbnailUri}" alt="#{profile.subjectId}"
+                                                 style="width:42px;height:32px;object-fit:cover;border-radius:4px;" />
+                                            <div>
+                                                <div class="font-semibold text-sm">#{profile.subjectId}</div>
+                                                <div class="text-xs text-color-secondary">#{profile.modelId}</div>
+                                            </div>
+                                        </div>
+                                        <p:commandButton icon="pi pi-times" title="Remove"
+                                                         styleClass="p-button-rounded p-button-text p-button-danger p-button-sm"
+                                                         actionListener="#{faceAuthController.removeProfile(profile.subjectId)}"
+                                                         process="@this" update="@form:messages @form:enrolledPanel" />
+                                    </div>
+                                </ui:repeat>
+                            </div>
+                        </h:panelGroup>
+                    </div>
+                </div>
+            </h:form>
+
+            <script type="text/javascript">
+                //<![CDATA[
+                var faceAuthSamples = {
+                    alice: '#{faceAuthController.sampleAliceUri}',
+                    aliceBright: '#{faceAuthController.sampleAliceBrightUri}',
+                    bob: '#{faceAuthController.sampleBobUri}'
+                };
+
+                function submitSampleFace(key) {
+                    var uri = faceAuthSamples[key];
+                    if (uri) {
+                        PF('faceAuthBasic').captureFromDataUrl(uri, 'upload');
+                    }
+                }
+                //]]>
+            </script>
+        </div>
+
+        <div class="card">
+            <h5>Client-Side API, Countdown &amp; Extender</h5>
+            <p>
+                Control the widget programmatically with <code>PF('faceAuthApi')</code> methods (<code>start()</code>,
+                <code>capture()</code>, <code>retake()</code>, <code>stop()</code>, <code>disable()</code>, <code>enable()</code>)
+                or customize configuration via <code>extender</code> and client callbacks.
+            </p>
+            <script type="text/javascript">
+                //<![CDATA[
+                function faceAuthShowcaseExtender() {
+                    this.camera.imageQuality = 0.9;
+                }
+
+                function toggleApiFaceAuth() {
+                    var widget = PF('faceAuthApi');
+                    if (widget.isDisabled()) {
+                        widget.enable();
+                    } else {
+                        widget.disable();
+                    }
+                }
+
+                function onApiFaceCaptured(capture) {
+                    if (window.console && capture) {
+                        console.debug('Captured frame:', capture.width + 'x' + capture.height, capture.contentType);
+                    }
+                }
+                //]]>
+            </script>
+
+            <h:form id="formClientApi">
+                <p:messages id="apiMessages" showSummary="true" showDetail="true" closable="true" />
+
+                <div class="flex flex-wrap gap-2 mb-3">
+                    <p:commandButton value="Start" type="button" icon="pi pi-video"
+                                     onclick="PF('faceAuthApi').start()" />
+                    <p:commandButton value="Capture (3s)" type="button" icon="pi pi-camera" styleClass="p-button-outlined"
+                                     onclick="PF('faceAuthApi').capture()" />
+                    <p:commandButton value="Stop" type="button" icon="pi pi-stop-circle" styleClass="p-button-secondary p-button-outlined"
+                                     onclick="PF('faceAuthApi').stop()" />
+                    <p:commandButton value="Toggle Disable" type="button" icon="pi pi-ban" styleClass="p-button-secondary"
+                                     onclick="toggleApiFaceAuth()" />
+                </div>
+
+                <pe:faceAuth id="faceAuthApi" ref="faceAuthApi"
+                             mode="capture"
+                             countdown="3"
+                             showControls="false"
+                             allowUpload="true"
+                             width="440px"
+                             height="260px"
+                             extender="faceAuthShowcaseExtender"
+                             oncapture="onApiFaceCaptured(capture)">
+                    <p:ajax event="capture" listener="#{faceAuthController.onApiCapture}" update="apiMessages apiStatus" />
+                </pe:faceAuth>
+
+                <h:panelGroup id="apiStatus" layout="block" styleClass="mt-2 text-sm text-color-secondary">
+                    <strong>Server captures:</strong> #{faceAuthController.apiCaptureCount}
+                    <ui:fragment rendered="#{not empty faceAuthController.lastApiSummary}">
+                        &#160;|&#160; #{faceAuthController.lastApiSummary}
+                    </ui:fragment>
+                </h:panelGroup>
+            </h:form>
+        </div>
+        <!-- EXAMPLE-SOURCE-END -->
+    </ui:define>
+</ui:composition>

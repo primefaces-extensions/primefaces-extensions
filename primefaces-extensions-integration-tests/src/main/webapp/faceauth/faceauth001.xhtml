@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="primefaces"
+      xmlns:pe="primefaces.extensions">
+
+    <f:view contentType="text/html;charset=UTF-8" encoding="UTF-8">
+        <h:head>
+            <link rel="icon" href="data:," />
+            <script type="text/javascript">
+                //<![CDATA[
+                window.faceAuthExtenderCalled = false;
+                function faceAuthTestExtender() {
+                    window.faceAuthExtenderCalled = true;
+                }
+                //]]>
+            </script>
+        </h:head>
+
+        <h:body>
+            <h:form id="form">
+                <p:messages id="msgs" showDetail="true" closable="true" />
+
+                <pe:faceAuth id="faceAuth" ref="faceAuthWidget"
+                             mode="enroll"
+                             allowUpload="true"
+                             width="420px"
+                             height="280px"
+                             captureWidth="240"
+                             captureHeight="240"
+                             extender="faceAuthTestExtender">
+                    <p:ajax event="capture" listener="#{faceAuthController.onCapture}"
+                            update="enrolledCount lastStatus lastSubject captureCount msgs" />
+                    <p:ajax event="error" listener="#{faceAuthController.onError}" update="lastErrorCode" />
+                </pe:faceAuth>
+
+                <h:outputText id="enrolledCount" value="#{faceAuthController.enrolledCount}" />
+                <h:outputText id="lastStatus" value="#{faceAuthController.lastStatus}" />
+                <h:outputText id="lastSubject" value="#{faceAuthController.lastSubject}" />
+                <h:outputText id="lastErrorCode" value="#{faceAuthController.lastErrorCode}" />
+                <h:outputText id="captureCount" value="#{faceAuthController.captureCount}" />
+
+                <h:inputHidden id="sampleAlice" value="#{faceAuthController.sampleAlice}" />
+                <h:inputHidden id="sampleAliceBright" value="#{faceAuthController.sampleAliceBright}" />
+                <h:inputHidden id="sampleBob" value="#{faceAuthController.sampleBob}" />
+                <h:inputHidden id="sampleBlank" value="#{faceAuthController.sampleBlank}" />
+
+                <p:commandButton id="disableButton" type="button" value="Disable"
+                                 onclick="PF('faceAuthWidget').disable();" />
+                <p:commandButton id="enableButton" type="button" value="Enable"
+                                 onclick="PF('faceAuthWidget').enable();" />
+            </h:form>
+        </h:body>
+    </f:view>
+
+</html>

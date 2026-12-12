@@ -34,9 +34,11 @@ public class PrimeExtensionsEnvironment {
     public static final String INSTANCE_KEY = PrimeExtensionsEnvironment.class.getName();
 
     private final boolean commonmarkAvailable;
+    private final boolean openCvAvailable;
 
     public PrimeExtensionsEnvironment() {
         commonmarkAvailable = LangUtils.tryToLoadClassForName("org.commonmark.parser.Parser") != null;
+        openCvAvailable = LangUtils.tryToLoadClassForName("org.bytedeco.opencv.global.opencv_core") != null;
     }
 
     public static PrimeExtensionsEnvironment getCurrentInstance(FacesContext context) {
@@ -67,6 +69,10 @@ public class PrimeExtensionsEnvironment {
 
     public boolean isCommonmarkAvailable() {
         return commonmarkAvailable;
+    }
+
+    public boolean isOpenCvAvailable() {
+        return openCvAvailable;
     }
 
 }
