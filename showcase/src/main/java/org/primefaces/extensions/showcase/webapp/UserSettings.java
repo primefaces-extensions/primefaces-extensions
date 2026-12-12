@@ -46,11 +46,22 @@ public class UserSettings implements Serializable {
     private List<Theme> availableThemes;
     private Theme currentTheme;
     private String currentThemeName;
+    private boolean themeChosen;
 
     @PostConstruct
     public void init() {
         setCurrentThemeByName("saga-blue");
         availableThemes = AvailableThemes.getInstance().getThemes();
+        // the default theme is not a user choice, so the OS light/dark preference may still be applied once
+        themeChosen = false;
+    }
+
+    /**
+     * Whether a theme was selected (by the user or by the automatic OS light/dark switch) during this session. Used to apply the automatic switch only until
+     * then, so that it doesn't override the user's choice.
+     */
+    public boolean isThemeChosen() {
+        return themeChosen;
     }
 
     public List<Theme> getAvailableThemes() {
@@ -68,6 +79,7 @@ public class UserSettings implements Serializable {
     public void setCurrentTheme(Theme currentTheme) {
         this.currentTheme = currentTheme;
         this.currentThemeName = currentTheme.getName();
+        this.themeChosen = true;
     }
 
     public String getCurrentThemeName() {
