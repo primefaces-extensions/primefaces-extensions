@@ -24,6 +24,7 @@ package org.primefaces.extensions.config;
 import jakarta.faces.context.FacesContext;
 import jakarta.servlet.ServletContext;
 
+import org.primefaces.extensions.ml.OpenCvRuntime;
 import org.primefaces.util.LangUtils;
 
 /**
@@ -34,11 +35,9 @@ public class PrimeExtensionsEnvironment {
     public static final String INSTANCE_KEY = PrimeExtensionsEnvironment.class.getName();
 
     private final boolean commonmarkAvailable;
-    private final boolean openCvAvailable;
 
     public PrimeExtensionsEnvironment() {
         commonmarkAvailable = LangUtils.tryToLoadClassForName("org.commonmark.parser.Parser") != null;
-        openCvAvailable = LangUtils.tryToLoadClassForName("org.bytedeco.opencv.global.opencv_core") != null;
     }
 
     public static PrimeExtensionsEnvironment getCurrentInstance(FacesContext context) {
@@ -72,7 +71,7 @@ public class PrimeExtensionsEnvironment {
     }
 
     public boolean isOpenCvAvailable() {
-        return openCvAvailable;
+        return OpenCvRuntime.isAvailable();
     }
 
 }

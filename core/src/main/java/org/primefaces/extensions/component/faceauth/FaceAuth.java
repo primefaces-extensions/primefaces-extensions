@@ -21,11 +21,14 @@
  */
 package org.primefaces.extensions.component.faceauth;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+import jakarta.faces.application.FacesMessage;
 import jakarta.faces.application.ResourceDependency;
 import jakarta.faces.component.FacesComponent;
+import jakarta.faces.component.behavior.ClientBehavior;
 import jakarta.faces.context.FacesContext;
 import jakarta.faces.event.AjaxBehaviorEvent;
 import jakarta.faces.event.FacesEvent;
@@ -33,6 +36,7 @@ import jakarta.faces.event.FacesEvent;
 import org.primefaces.cdk.api.FacesComponentInfo;
 import org.primefaces.extensions.event.FaceAuthErrorEvent;
 import org.primefaces.extensions.event.FaceAuthEvent;
+import org.primefaces.extensions.ml.MlException;
 import org.primefaces.extensions.ml.VisionImage;
 import org.primefaces.extensions.util.Constants;
 import org.primefaces.util.LangUtils;
@@ -109,10 +113,15 @@ public class FaceAuth extends FaceAuthBaseImpl {
                 final String mode = sanitizeMode(params.get(clientId + "_mode"));
                 final String source = sanitizeSource(params.get(clientId + "_source"));
 
-                final VisionImage image = VisionImage.parseDataUri(dataUri, getMaxImageBytes(), width, height, source);
-                final FaceAuthEvent captureEvent = new FaceAuthEvent(this, ajaxEvent.getBehavior(), image, mode);
-                captureEvent.setPhaseId(ajaxEvent.getPhaseId());
-                super.queueEvent(captureEvent);
+                try {
+                    final VisionImage image = VisionImage.parseDataUri(dataUri, getMaxImageBytes(), width, height, source);
+                    final FaceAuthEvent captureEvent = new FaceAuthEvent(this, ajaxEvent.getBehavior(), image, mode);
+                    captureEvent.setPhaseId(ajaxEvent.getPhaseId());
+                    super.queueEvent(captureEvent);
+                }
+                catch (final MlException e) {
+                    handleCaptureValidationError(context, ajaxEvent, e);
+                }
                 return;
             }
 
@@ -126,6 +135,23 @@ public class FaceAuth extends FaceAuthBaseImpl {
             }
         }
         super.queueEvent(event);
+    }
+
+    private void handleCaptureValidationError(final FacesContext context, final AjaxBehaviorEvent ajaxEvent, final MlException e) {
+        final List<ClientBehavior> errorBehaviors = getClientBehaviors().get(EVENT_ERROR);
+        final String code = e.getErrorCode() != null ? e.getErrorCode().name() : MlException.ErrorCode.INVALID_IMAGE.name();
+        final String message = LangUtils.isNotBlank(e.getMessage()) ? e.getMessage() : "Invalid captured image";
+
+        if (errorBehaviors != null && !errorBehaviors.isEmpty()) {
+            for (int i = 0; i < errorBehaviors.size(); i++) {
+                final FaceAuthErrorEvent errorEvent = new FaceAuthErrorEvent(this, errorBehaviors.get(i), code, message);
+                errorEvent.setPhaseId(ajaxEvent.getPhaseId());
+                super.queueEvent(errorEvent);
+            }
+        }
+        else {
+            context.addMessage(getClientId(context), new FacesMessage(FacesMessage.SEVERITY_ERROR, "Capture Error", message));
+        }
     }
 
     private String sanitizeMode(final String submittedMode) {
