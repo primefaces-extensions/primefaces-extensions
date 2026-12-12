@@ -1,0 +1,13 @@
+{
+  "name": "primefaces-extensions-markdowneditor-resources",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Generates the vendored EasyMDE assets consumed by the core module.",
+  "license": "MIT",
+  "scripts": {
+    "copy-dist": "node scripts/copy-dist.js"
+  },
+  "dependencies": {
+    "easymde": "2.21.0"
+  }
+}

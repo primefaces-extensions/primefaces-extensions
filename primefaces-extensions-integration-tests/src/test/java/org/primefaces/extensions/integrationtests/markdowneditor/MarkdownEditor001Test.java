@@ -140,6 +140,28 @@ public class MarkdownEditor001Test extends AbstractPrimeExtensionsPageTest {
         assertEquals("Enabled again", editor.getValue());
     }
 
+    @Test
+    @Order(8)
+    @DisplayName("MarkdownEditor: check-list toolbar button toggles checklist and switches list types")
+    void checkListToolbarButton(Page page) {
+        MarkdownEditor editor = page.basic;
+        assertTrue(editor.hasToolbarButton("check-list"));
+
+        editor.setText("Item");
+        editor.clickToolbarButton("check-list");
+        PrimeSelenium.waitGui().until(driver -> "- [ ] Item".equals(editor.getValue()));
+
+        editor.clickToolbarButton("ordered-list");
+        PrimeSelenium.waitGui().until(driver -> "1. Item".equals(editor.getValue()));
+
+        editor.clickToolbarButton("unordered-list");
+        PrimeSelenium.waitGui().until(driver -> "* Item".equals(editor.getValue()));
+
+        editor.clickToolbarButton("check-list");
+        PrimeSelenium.waitGui().until(driver -> "- [ ] Item".equals(editor.getValue()));
+        assertNoJavascriptErrors();
+    }
+
     public static class Page extends AbstractPrimePage {
 
         @FindBy(id = "form:basic")
