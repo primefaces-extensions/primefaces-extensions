@@ -21,6 +21,7 @@
  */
 package org.primefaces.selenium.component;
 
+import java.util.Collections;
 import java.util.List;
 
 import org.openqa.selenium.By;
@@ -116,11 +117,19 @@ public abstract class CodeMirror extends AbstractComponent {
         PrimeSelenium.executeScript(getClientComponentScript() + ".complete();");
     }
 
+    public WebElement getHintPopup() {
+        waitForEditor();
+        return PrimeSelenium.executeScript(
+                    "var c = " + editorScript() + ".state.completionActive; return (c && c.widget && c.widget.hints) || null;");
+    }
+
     public boolean isHintVisible() {
-        return !PrimeSelenium.getWebDriver().findElements(By.cssSelector(".CodeMirror-hints")).isEmpty();
+        WebElement popup = getHintPopup();
+        return popup != null && popup.isDisplayed();
     }
 
     public List<WebElement> getHints() {
-        return PrimeSelenium.getWebDriver().findElements(By.cssSelector(".CodeMirror-hints li"));
+        WebElement popup = getHintPopup();
+        return popup != null ? popup.findElements(By.tagName("li")) : Collections.emptyList();
     }
 }
