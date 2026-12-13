@@ -358,7 +358,7 @@ public class OpenCvVisionEngine implements VisionEngine {
                 status = ImageQuality.STATUS_OK;
                 acceptable = true;
             }
-            return new ImageQuality(brightness, contrast, sharpness, acceptable, status);
+            return new ImageQuality(sharpness, brightness, contrast, acceptable, status);
         }
         finally {
             gray.release();

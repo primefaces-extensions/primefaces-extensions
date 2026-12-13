@@ -80,10 +80,12 @@ public class FaceAuth001Test extends AbstractPrimeExtensionsPageTest {
         assertEquals("MATCHED", page.lastStatus.getText());
         assertEquals("alice", page.lastSubject.getText());
 
+        // client-side mode tampering must be ignored by the server
         faceAuth.setMode("enroll");
         faceAuth.captureFromDataUrl(bob);
         waitForText("form:captureCount", "3");
         assertEquals("REJECTED", page.lastStatus.getText());
+        assertEquals("", page.lastSubject.getText());
         assertEquals("1", page.enrolledCount.getText());
 
         faceAuth.captureFromDataUrl(blank);

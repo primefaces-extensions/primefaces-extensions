@@ -70,6 +70,10 @@ class VisionEngineAndFaceAuthTest {
 
         final ImageQuality blankQuality = engine.assessQuality(blank);
         assertFalse(blankQuality.isAcceptable());
+        assertEquals(64.0d, blankQuality.getBrightness(), 1.0d);
+        assertEquals(0.0d, blankQuality.getContrast(), 1.0d);
+        assertEquals(0.0d, blankQuality.getSharpness(), 1.0d);
+        assertEquals(ImageQuality.STATUS_LOW_CONTRAST, blankQuality.getStatus());
 
         final List<Detection> detections = engine.detectFaces(alice);
         assertFalse(detections.isEmpty(), engine.getName() + " should detect face");

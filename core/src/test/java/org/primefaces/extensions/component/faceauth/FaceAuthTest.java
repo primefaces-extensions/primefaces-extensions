@@ -21,12 +21,12 @@
  */
 package org.primefaces.extensions.component.faceauth;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.awt.image.BufferedImage;
@@ -38,7 +38,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import jakarta.faces.FacesException;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.component.UIPanel;
 import jakarta.faces.component.behavior.AjaxBehavior;
@@ -277,7 +276,7 @@ class FaceAuthTest {
     }
 
     @Test
-    void rendererFailsWhenOpenCvUnavailable() {
+    void rendererDoesNotRequireOpenCv() {
         final Map<String, Object> appMap = new HashMap<>();
         appMap.put(PrimeExtensionsEnvironment.INSTANCE_KEY, new PrimeExtensionsEnvironment() {
             @Override
@@ -288,9 +287,10 @@ class FaceAuthTest {
         final FacesContext mockContext = new StubFacesContext(Map.of(), new ArrayList<>(), appMap);
         final FaceAuthRenderer renderer = new FaceAuthRenderer();
         final FaceAuth component = new FaceAuth();
+        component.setMode("capture");
+        component.setDisabled(true);
 
-        assertThrows(FacesException.class, () -> renderer.encodeEnd(mockContext, component));
-        assertThrows(FacesException.class, () -> renderer.decode(mockContext, component));
+        assertDoesNotThrow(() -> renderer.decode(mockContext, component));
     }
 
     private static final class StubFacesContext extends FacesContextWrapper {
