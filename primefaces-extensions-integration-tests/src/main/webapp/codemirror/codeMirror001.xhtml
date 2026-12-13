@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:p="primefaces"
+      xmlns:pe="primefaces.extensions">
+
+    <f:view contentType="text/html;charset=UTF-8" encoding="UTF-8">
+        <h:head>
+            <link rel="icon" href="data:," />
+        </h:head>
+
+        <h:body>
+            <h:form id="form">
+                <p:messages id="msgs" showDetail="true" closable="true">
+                    <p:autoUpdate />
+                </p:messages>
+
+                <pe:codeMirror id="basic" ref="basicWidget" mode="javascript" value="#{codeMirrorController.value}" />
+                <h:outputText id="output" value="#{codeMirrorController.value}" />
+
+                <pe:codeMirror id="options" ref="optionsWidget" mode="javascript" value="initial" lineNumbers="true"
+                               firstLineNumber="5" tabSize="2" indentWithTabs="false" lineWrapping="true" />
+
+                <pe:codeMirror id="readonly" ref="readonlyWidget" mode="javascript" value="locked" readonly="true" />
+
+                <pe:codeMirror id="ajax" ref="ajaxWidget" mode="javascript" value="#{codeMirrorController.ajaxValue}">
+                    <p:ajax event="change" listener="#{codeMirrorController.onChange}" update="ajaxOutput changeCount" />
+                </pe:codeMirror>
+                <h:outputText id="ajaxOutput" value="#{codeMirrorController.ajaxValue}" />
+                <h:outputText id="changeCount" value="#{codeMirrorController.changeCount}" />
+
+                <p:commandButton id="submitButton" value="Submit" process="@form" actionListener="#{codeMirrorController.submit}"
+                                 update="output msgs" />
+                <p:commandButton id="modeButton" value="Change mode" actionListener="#{codeMirrorController.changeMode}"
+                                 update="modeEditor" process="@this" />
+                <pe:codeMirror id="modeEditor" ref="modeWidget" mode="#{codeMirrorController.mode}" value="x" />
+            </h:form>
+        </h:body>
+    </f:view>
+
+</html>
