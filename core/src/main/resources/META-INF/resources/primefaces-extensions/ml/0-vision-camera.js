@@ -62,7 +62,13 @@ PrimeFaces.extensions.VisionCamera = class {
                 }
                 return this.enumerateVideoDevices().then(() => {
                     if (token !== this._startToken) {
-                        this.stop();
+                        this._stopStream(stream);
+                        if (this.stream === stream) {
+                            this.stream = null;
+                            if (this.video && this.video.srcObject === stream) {
+                                this.video.srcObject = null;
+                            }
+                        }
                         return Promise.reject({ code: 'CANCELLED', cancelled: true, message: 'Camera start was cancelled.' });
                     }
                     return stream;

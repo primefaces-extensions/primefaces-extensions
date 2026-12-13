@@ -144,6 +144,15 @@ class VisionEngineAndFaceAuthTest {
                     VisionEngineConfig.builder().maxImageDimension(128).build());
         final MlException dimEx = assertThrows(MlException.class, () -> restricted.detectFaces(alice));
         assertEquals(MlException.ErrorCode.INVALID_IMAGE, dimEx.getErrorCode());
+
+        final byte[] oversizedWebp = new byte[] {
+                    'R', 'I', 'F', 'F', 22, 0, 0, 0, 'W', 'E', 'B', 'P',
+                    'V', 'P', '8', 'X', 10, 0, 0, 0, 0, 0, 0, 0,
+                    (byte) 0xFF, 0x01, 0x00, (byte) 0xFF, 0x01, 0x00
+        };
+        final MlException webpDimEx = assertThrows(MlException.class, () -> restricted.detectFaces(oversizedWebp));
+        assertEquals(MlException.ErrorCode.INVALID_IMAGE, webpDimEx.getErrorCode());
+        assertTrue(webpDimEx.getMessage().contains("exceed"));
     }
 
     @Test

@@ -21,18 +21,11 @@
  */
 package org.primefaces.extensions.ml;
 
-import java.io.ByteArrayInputStream;
-import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Iterator;
 import java.util.List;
-
-import javax.imageio.ImageIO;
-import javax.imageio.ImageReader;
-import javax.imageio.stream.ImageInputStream;
 
 import org.opencv.core.Core;
 import org.opencv.core.CvType;
@@ -392,7 +385,7 @@ public class OpenCvVisionEngine implements VisionEngine {
         if (imageBytes == null || imageBytes.length == 0) {
             throw new MlException(MlException.ErrorCode.INVALID_IMAGE, "Image data must not be empty");
         }
-        validateHeaderDimensions(imageBytes);
+        VisionImage.readAndValidateDimensions(imageBytes, config.getMaxImageDimension(), config.getMaxImagePixels());
 
         final MatOfByte encoded = new MatOfByte(imageBytes);
         try {
@@ -415,37 +408,6 @@ public class OpenCvVisionEngine implements VisionEngine {
         }
         finally {
             encoded.release();
-        }
-    }
-
-    private void validateHeaderDimensions(final byte[] imageBytes) {
-        try (ImageInputStream iis = ImageIO.createImageInputStream(new ByteArrayInputStream(imageBytes))) {
-            if (iis == null) {
-                return;
-            }
-            final Iterator<ImageReader> readers = ImageIO.getImageReaders(iis);
-            if (!readers.hasNext()) {
-                return;
-            }
-            final ImageReader reader = readers.next();
-            try {
-                reader.setInput(iis, true, true);
-                final int width = reader.getWidth(0);
-                final int height = reader.getHeight(0);
-                if (width <= 0 || height <= 0
-                            || width > config.getMaxImageDimension()
-                            || height > config.getMaxImageDimension()
-                            || (long) width * height > config.getMaxImagePixels()) {
-                    throw new MlException(MlException.ErrorCode.INVALID_IMAGE,
-                                "Image dimensions exceed configured limits: " + width + "x" + height);
-                }
-            }
-            finally {
-                reader.dispose();
-            }
-        }
-        catch (final IOException ignored) {
-            return;
         }
     }
 
