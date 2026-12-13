@@ -1,7 +1,7 @@
-FROM tomee:10.3.0-jre21-alpine-webprofile
+FROM tomee:10.3.0-jre21-ubuntu-webprofile
 
-# Install unzip if not already available
-RUN apk add --no-cache unzip curl
+# Install unzip and curl if not already available
+RUN apt-get update && apt-get install -y --no-install-recommends unzip curl && apt-get clean
 
 # Ensure webapps directory is clean and create the ROOT directory
 RUN rm -rf /usr/local/tomee/webapps/* && mkdir -p /usr/local/tomee/webapps/ROOT

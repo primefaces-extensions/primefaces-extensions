@@ -47,6 +47,7 @@ public class AppMenu {
     static final String PANEL = "Panel & Layout";
     static final String OVERLAY = "Overlay & Feedback";
     static final String MEDIA = "Media";
+    static final String AI_ML = "AI & Machine Learning";
     static final String MISC = "Misc";
     static final String RESOURCES = "Resources";
 
@@ -58,7 +59,7 @@ public class AppMenu {
     @PostConstruct
     public void init() {
         categoryItems.clear();
-        for (final String name : new String[] {CORE, INPUT, EDITORS, DATA, CHARTS, PANEL, OVERLAY, MEDIA, MISC, RESOURCES}) {
+        for (final String name : new String[] {CORE, INPUT, EDITORS, DATA, CHARTS, PANEL, OVERLAY, MEDIA, AI_ML, MISC, RESOURCES}) {
             categoryItems.put(name, new ArrayList<>());
         }
 
@@ -152,6 +153,8 @@ public class AppMenu {
         add(MEDIA, new MenuItem("ImageRotateAndResize", "/ui/media/imagerotateandresize"));
         add(MEDIA, new MenuItem("ImageZoom", "/ui/media/imagezoom"));
         add(MEDIA, new MenuItem("QRCode", "/ui/media/qrcode"));
+
+        add(AI_ML, new MenuItem("FaceAuth", "/ui/ml/faceauth", "New"));
 
         add(MISC, new MenuItem("Clipboard", "/ui/misc/clipboard"));
         add(MISC, new MenuItem("Functions/Utils", "/ui/misc/utils"));

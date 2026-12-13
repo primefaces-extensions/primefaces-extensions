@@ -67,6 +67,12 @@
             <artifactId>commonmark</artifactId>
             <optional>true</optional>
         </dependency>
+        <!-- ML / Vision optional OpenCV support -->
+        <dependency>
+            <groupId>org.bytedeco</groupId>
+            <artifactId>opencv</artifactId>
+            <optional>true</optional>
+        </dependency>
         <!-- TEST -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
@@ -221,6 +227,7 @@
                                 <include>creditcard/1-card-widget.js</include>
                                 <include>dynaform/**</include>
                                 <include>echarts/**</include>
+                                <include>faceauth/**</include>
                                 <include>fluidgrid/**</include>
                                 <include>fuzzysearch/**</include>
                                 <include>gchart/**</include>
@@ -232,6 +239,7 @@
                                 <include>layout/**</include>
                                 <include>legend/**</include>
                                 <include>mark/**</include>
+                                <include>ml/**</include>
                                 <include>markdowneditor/1-markdowneditor.css</include>
                                 <include>markdowneditor/1-markdowneditor-widget.js</include>
                                 <include>orgchart/3-orgchart-widget.js</include>
@@ -957,4 +965,166 @@
             </plugin>
         </plugins>
     </reporting>
+    <profiles>
+        <profile>
+            <id>opencv-test-linux-x86_64</id>
+            <activation>
+                <os>
+                    <name>linux</name>
+                    <arch>amd64</arch>
+                </os>
+            </activation>
+            <dependencies>
+                <dependency>
+                    <groupId>org.bytedeco</groupId>
+                    <artifactId>opencv</artifactId>
+                    <version>${bytedeco-opencv.version}</version>
+                    <classifier>linux-x86_64</classifier>
+                    <scope>test</scope>
+                </dependency>
+                <dependency>
+                    <groupId>org.bytedeco</groupId>
+                    <artifactId>openblas</artifactId>
+                    <version>${bytedeco-openblas.version}</version>
+                    <classifier>linux-x86_64</classifier>
+                    <scope>test</scope>
+                </dependency>
+                <dependency>
+                    <groupId>org.bytedeco</groupId>
+                    <artifactId>javacpp</artifactId>
+                    <version>${bytedeco-javacpp.version}</version>
+                    <classifier>linux-x86_64</classifier>
+                    <scope>test</scope>
+                </dependency>
+            </dependencies>
+        </profile>
+        <profile>
+            <id>opencv-test-linux-arm64</id>
+            <activation>
+                <os>
+                    <name>linux</name>
+                    <arch>aarch64</arch>
+                </os>
+            </activation>
+            <dependencies>
+                <dependency>
+                    <groupId>org.bytedeco</groupId>
+                    <artifactId>opencv</artifactId>
+                    <version>${bytedeco-opencv.version}</version>
+                    <classifier>linux-arm64</classifier>
+                    <scope>test</scope>
+                </dependency>
+                <dependency>
+                    <groupId>org.bytedeco</groupId>
+                    <artifactId>openblas</artifactId>
+                    <version>${bytedeco-openblas.version}</version>
+                    <classifier>linux-arm64</classifier>
+                    <scope>test</scope>
+                </dependency>
+                <dependency>
+                    <groupId>org.bytedeco</groupId>
+                    <artifactId>javacpp</artifactId>
+                    <version>${bytedeco-javacpp.version}</version>
+                    <classifier>linux-arm64</classifier>
+                    <scope>test</scope>
+                </dependency>
+            </dependencies>
+        </profile>
+        <profile>
+            <id>opencv-test-macosx-arm64</id>
+            <activation>
+                <os>
+                    <family>mac</family>
+                    <arch>aarch64</arch>
+                </os>
+            </activation>
+            <dependencies>
+                <dependency>
+                    <groupId>org.bytedeco</groupId>
+                    <artifactId>opencv</artifactId>
+                    <version>${bytedeco-opencv.version}</version>
+                    <classifier>macosx-arm64</classifier>
+                    <scope>test</scope>
+                </dependency>
+                <dependency>
+                    <groupId>org.bytedeco</groupId>
+                    <artifactId>openblas</artifactId>
+                    <version>${bytedeco-openblas.version}</version>
+                    <classifier>macosx-arm64</classifier>
+                    <scope>test</scope>
+                </dependency>
+                <dependency>
+                    <groupId>org.bytedeco</groupId>
+                    <artifactId>javacpp</artifactId>
+                    <version>${bytedeco-javacpp.version}</version>
+                    <classifier>macosx-arm64</classifier>
+                    <scope>test</scope>
+                </dependency>
+            </dependencies>
+        </profile>
+        <profile>
+            <id>opencv-test-macosx-x86_64</id>
+            <activation>
+                <os>
+                    <family>mac</family>
+                    <arch>x86_64</arch>
+                </os>
+            </activation>
+            <dependencies>
+                <dependency>
+                    <groupId>org.bytedeco</groupId>
+                    <artifactId>opencv</artifactId>
+                    <version>${bytedeco-opencv.version}</version>
+                    <classifier>macosx-x86_64</classifier>
+                    <scope>test</scope>
+                </dependency>
+                <dependency>
+                    <groupId>org.bytedeco</groupId>
+                    <artifactId>openblas</artifactId>
+                    <version>${bytedeco-openblas.version}</version>
+                    <classifier>macosx-x86_64</classifier>
+                    <scope>test</scope>
+                </dependency>
+                <dependency>
+                    <groupId>org.bytedeco</groupId>
+                    <artifactId>javacpp</artifactId>
+                    <version>${bytedeco-javacpp.version}</version>
+                    <classifier>macosx-x86_64</classifier>
+                    <scope>test</scope>
+                </dependency>
+            </dependencies>
+        </profile>
+        <profile>
+            <id>opencv-test-windows-x86_64</id>
+            <activation>
+                <os>
+                    <family>windows</family>
+                    <arch>amd64</arch>
+                </os>
+            </activation>
+            <dependencies>
+                <dependency>
+                    <groupId>org.bytedeco</groupId>
+                    <artifactId>opencv</artifactId>
+                    <version>${bytedeco-opencv.version}</version>
+                    <classifier>windows-x86_64</classifier>
+                    <scope>test</scope>
+                </dependency>
+                <dependency>
+                    <groupId>org.bytedeco</groupId>
+                    <artifactId>openblas</artifactId>
+                    <version>${bytedeco-openblas.version}</version>
+                    <classifier>windows-x86_64</classifier>
+                    <scope>test</scope>
+                </dependency>
+                <dependency>
+                    <groupId>org.bytedeco</groupId>
+                    <artifactId>javacpp</artifactId>
+                    <version>${bytedeco-javacpp.version}</version>
+                    <classifier>windows-x86_64</classifier>
+                    <scope>test</scope>
+                </dependency>
+            </dependencies>
+        </profile>
+    </profiles>
 </project>

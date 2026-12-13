@@ -24,6 +24,7 @@ package org.primefaces.extensions.config;
 import jakarta.faces.context.FacesContext;
 import jakarta.servlet.ServletContext;
 
+import org.primefaces.extensions.ml.OpenCvRuntime;
 import org.primefaces.util.LangUtils;
 
 /**
@@ -67,6 +68,10 @@ public class PrimeExtensionsEnvironment {
 
     public boolean isCommonmarkAvailable() {
         return commonmarkAvailable;
+    }
+
+    public boolean isOpenCvAvailable() {
+        return OpenCvRuntime.isAvailable();
     }
 
 }

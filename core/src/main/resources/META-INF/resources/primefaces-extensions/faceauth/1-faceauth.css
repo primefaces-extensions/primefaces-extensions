@@ -1,0 +1,166 @@
+.p-faceauth {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    box-sizing: border-box;
+    padding: 0.75rem;
+    background-color: var(--p-content-background, #ffffff);
+    border: 1px solid var(--p-content-border-color, #dee2e6);
+    border-radius: var(--p-content-border-radius, 6px);
+    color: var(--p-text-color, #334155);
+}
+
+.p-faceauth.p-state-disabled {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+.p-faceauth-viewport {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    border-radius: var(--p-content-border-radius, 6px);
+    background-color: light-dark(var(--p-surface-900, #0f172a), var(--p-surface-950, #020617));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.p-faceauth-video,
+.p-faceauth-preview {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.p-faceauth-video.p-faceauth-mirror {
+    transform: scaleX(-1);
+}
+
+.p-faceauth-guide {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.p-faceauth-guide-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.p-faceauth-guide-oval {
+    fill: none;
+    stroke: var(--p-primary-color, #10b981);
+    stroke-width: 2.5;
+    stroke-dasharray: 6 4;
+    opacity: 0.9;
+}
+
+.p-faceauth-placeholder {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--p-surface-300, #cbd5e1);
+    user-select: none;
+}
+
+.p-faceauth-placeholder-icon {
+    font-size: 2.5rem;
+    opacity: 0.85;
+}
+
+.p-faceauth-placeholder-text {
+    font-size: 0.95rem;
+    font-weight: 500;
+}
+
+.p-faceauth-countdown {
+    position: absolute;
+    z-index: 3;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4rem;
+    font-weight: 700;
+    color: #ffffff;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
+    pointer-events: none;
+}
+
+.p-faceauth-status {
+    position: absolute;
+    z-index: 2;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    padding: 0.45rem 0.75rem;
+    border-radius: var(--p-content-border-radius, 6px);
+    background-color: rgba(15, 23, 42, 0.82);
+    color: #f8fafc;
+    font-size: 0.875rem;
+    text-align: center;
+}
+
+.p-faceauth-status.p-faceauth-status-error {
+    background-color: rgba(185, 28, 28, 0.9);
+}
+
+.p-faceauth-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.p-faceauth-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.5rem 0.9rem;
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.25;
+    border-radius: var(--p-content-border-radius, 6px);
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.p-faceauth-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.p-faceauth-btn-primary {
+    background-color: var(--p-primary-color, #10b981);
+    border: 1px solid var(--p-primary-color, #10b981);
+    color: var(--p-primary-contrast-color, #ffffff);
+}
+
+.p-faceauth-btn-primary:hover:not(:disabled) {
+    background-color: var(--p-primary-hover-color, #059669);
+    border-color: var(--p-primary-hover-color, #059669);
+}
+
+.p-faceauth-btn-secondary {
+    background-color: var(--p-content-background, #ffffff);
+    border: 1px solid var(--p-content-border-color, #cbd5e1);
+    color: var(--p-text-color, #334155);
+}
+
+.p-faceauth-btn-secondary:hover:not(:disabled) {
+    background-color: var(--p-content-hover-background, #f1f5f9);
+}
+
+.p-faceauth-file-input,
+.p-faceauth-hidden {
+    display: none !important;
+}
