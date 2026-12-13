@@ -67,6 +67,7 @@ public class FaceAuthController implements Serializable {
     private static final String SAMPLE_BASE_PATH = "/resources/images/faceauth/";
 
     private transient FaceAuthenticator authenticator;
+    private transient boolean authenticatorInitialized;
     private transient String sampleAliceUri;
     private transient String sampleAliceBrightUri;
     private transient String sampleBobUri;
@@ -82,7 +83,10 @@ public class FaceAuthController implements Serializable {
     @PostConstruct
     public void init() {
         storeKey = "pfeFaceAuthProfiles_" + UUID.randomUUID();
-        thresholdPercent = clampThresholdPercent((int) Math.round(getAuthenticator().getRecommendedThreshold() * 100.0d));
+        final FaceAuthenticator auth = getAuthenticator();
+        if (auth != null) {
+            thresholdPercent = clampThresholdPercent((int) Math.round(auth.getRecommendedThreshold() * 100.0d));
+        }
     }
 
     @PreDestroy
@@ -141,8 +145,14 @@ public class FaceAuthController implements Serializable {
             addMessage(FacesMessage.SEVERITY_WARN, "Limit Reached", "Clear enrolled templates before adding more.");
             return;
         }
+        final FaceAuthenticator auth = getAuthenticator();
+        if (auth == null) {
+            addMessage(FacesMessage.SEVERITY_WARN, "OpenCV Unavailable",
+                        "OpenCV native libraries are not available on this platform.");
+            return;
+        }
         try {
-            final FaceTemplate template = getAuthenticator().enroll(id, imageBytes);
+            final FaceTemplate template = auth.enroll(id, imageBytes);
             store.put(id, new EnrolledProfile(template, dataUri));
             lastResult = null;
             mode = MODE_VERIFY;
@@ -161,13 +171,19 @@ public class FaceAuthController implements Serializable {
             addMessage(FacesMessage.SEVERITY_WARN, "No Enrolled Users", "Enroll at least one face first.");
             return;
         }
+        final FaceAuthenticator auth = getAuthenticator();
+        if (auth == null) {
+            addMessage(FacesMessage.SEVERITY_WARN, "OpenCV Unavailable",
+                        "OpenCV native libraries are not available on this platform.");
+            return;
+        }
         try {
             final List<FaceTemplate> templates = new ArrayList<>(store.size());
             for (final EnrolledProfile profile : store.values()) {
                 templates.add(profile.getTemplate());
             }
             final int effectiveThreshold = clampThresholdPercent(thresholdPercent);
-            lastResult = getAuthenticator().identify(imageBytes, templates, effectiveThreshold / 100.0d);
+            lastResult = auth.identify(imageBytes, templates, effectiveThreshold / 100.0d);
             if (lastResult.isMatched()) {
                 addMessage(FacesMessage.SEVERITY_INFO, "Authenticated: " + lastResult.getSubjectId(),
                             "Similarity " + lastResult.getScorePercent() + "% (threshold " + effectiveThreshold + "%).");
@@ -193,8 +209,16 @@ public class FaceAuthController implements Serializable {
     }
 
     private FaceAuthenticator getAuthenticator() {
-        if (authenticator == null) {
-            authenticator = new DefaultFaceAuthenticator(VisionEngines.createOpenCv());
+        if (!authenticatorInitialized) {
+            authenticatorInitialized = true;
+            if (VisionEngines.isOpenCvAvailable()) {
+                try {
+                    authenticator = new DefaultFaceAuthenticator(VisionEngines.createOpenCv());
+                }
+                catch (final MlException e) {
+                    authenticator = null;
+                }
+            }
         }
         return authenticator;
     }
@@ -228,11 +252,12 @@ public class FaceAuthController implements Serializable {
     }
 
     public String getProviderName() {
-        return getAuthenticator().getProviderName();
+        final FaceAuthenticator auth = getAuthenticator();
+        return auth != null ? auth.getProviderName() : "Unavailable (OpenCV missing)";
     }
 
     public boolean isOpenCvActive() {
-        return VisionEngines.isOpenCvAvailable();
+        return getAuthenticator() != null;
     }
 
     public String getMode() {
