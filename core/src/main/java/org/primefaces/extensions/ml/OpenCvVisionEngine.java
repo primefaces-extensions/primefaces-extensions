@@ -180,7 +180,7 @@ public class OpenCvVisionEngine implements VisionEngine {
                 if (detections.isEmpty()) {
                     return new FaceAnalysis(quality, detections, null, null);
                 }
-                final Mat bestRow = rawFaces.row(0);
+                final Mat bestRow = rawFaces.row(firstAcceptedYuNetRow(rawFaces, bgr.cols(), bgr.rows()));
                 try {
                     faceRecognizer.alignCrop(bgr, bestRow, aligned);
                     faceRecognizer.feature(aligned, feature);
@@ -262,16 +262,34 @@ public class OpenCvVisionEngine implements VisionEngine {
         final float[] row = new float[rawFaces.cols()];
         for (int i = 0; i < count; i++) {
             rawFaces.get(i, 0, row);
-            final int x = clampInt(Math.round(row[0]), 0, imgWidth - 1);
-            final int y = clampInt(Math.round(row[1]), 0, imgHeight - 1);
-            final int w = clampInt(Math.round(row[2]), 1, imgWidth - x);
-            final int h = clampInt(Math.round(row[3]), 1, imgHeight - y);
-            final double score = row[14];
-            if (w >= config.getMinFaceSize() && h >= config.getMinFaceSize()) {
-                detections.add(new Detection(Detection.LABEL_FACE, new BoundingBox(x, y, w, h), score));
+            final Detection detection = toYuNetDetection(row, imgWidth, imgHeight);
+            if (detection != null) {
+                detections.add(detection);
             }
         }
         return detections;
+    }
+
+    private int firstAcceptedYuNetRow(final Mat rawFaces, final int imgWidth, final int imgHeight) {
+        final float[] row = new float[rawFaces.cols()];
+        for (int i = 0; i < rawFaces.rows(); i++) {
+            rawFaces.get(i, 0, row);
+            if (toYuNetDetection(row, imgWidth, imgHeight) != null) {
+                return i;
+            }
+        }
+        throw new IllegalStateException("No accepted YuNet detection row");
+    }
+
+    private Detection toYuNetDetection(final float[] row, final int imgWidth, final int imgHeight) {
+        final int x = clampInt(Math.round(row[0]), 0, imgWidth - 1);
+        final int y = clampInt(Math.round(row[1]), 0, imgHeight - 1);
+        final int w = clampInt(Math.round(row[2]), 1, imgWidth - x);
+        final int h = clampInt(Math.round(row[3]), 1, imgHeight - y);
+        if (w < config.getMinFaceSize() || h < config.getMinFaceSize()) {
+            return null;
+        }
+        return new Detection(Detection.LABEL_FACE, new BoundingBox(x, y, w, h), row[14]);
     }
 
     private Embedding extractLbphEmbedding(final Mat bgr, final BoundingBox bounds) {
