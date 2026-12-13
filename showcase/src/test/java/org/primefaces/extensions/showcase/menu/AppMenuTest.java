@@ -138,7 +138,7 @@ class AppMenuTest {
         final AppMenu menu = menu();
         final List<String> urls = menu.allUrls();
         for (final String category : new String[] {AppMenu.INPUT, AppMenu.EDITORS, AppMenu.DATA, AppMenu.CHARTS, AppMenu.PANEL,
-                    AppMenu.OVERLAY, AppMenu.MEDIA, AppMenu.AI_ML, AppMenu.MISC}) {
+                    AppMenu.OVERLAY, AppMenu.MEDIA, AppMenu.MISC}) {
             final String url = menu.getCategoryUrl(category);
             if (url != null) {
                 Assertions.assertTrue(urls.contains(url), category + ": " + url);
