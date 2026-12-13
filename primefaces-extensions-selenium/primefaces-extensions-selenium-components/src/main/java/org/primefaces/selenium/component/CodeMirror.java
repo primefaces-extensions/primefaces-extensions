@@ -54,7 +54,8 @@ public abstract class CodeMirror extends AbstractComponent {
     }
 
     public WebElement getInputField() {
-        return getEditorContainer().findElement(By.cssSelector("textarea"));
+        waitForEditor();
+        return PrimeSelenium.executeScript("return " + editorScript() + ".getInputField();");
     }
 
     public boolean hasLineNumbers() {
