@@ -12,32 +12,34 @@
 
     <ui:define name="description">
         FaceAuth captures facial images from a webcam or photo upload and delegates enrollment and verification
-        to a pluggable server-side Vision/ML SPI. Runs out of the box with a lightweight pure-Java engine and
-        scales seamlessly to optional Bytedeco OpenCV (including YuNet/SFace ONNX models) or external biometric APIs.
+        to an OpenCV-backed server-side Vision/ML SPI. Uses OpenCV's bundled Haar cascade and LBPH recognizer
+        out of the box and scales to YuNet/SFace ONNX models or custom biometric providers.
     </ui:define>
 
     <ui:param name="tagName" value="faceAuth" />
     <ui:param name="widgetLink" value="faceauth" />
 
     <ui:define name="static-documentation">
-        <h2>Requirements &amp; Optional OpenCV Integration</h2>
+        <h2>Requirements &amp; OpenCV Integration</h2>
         <div class="card">
+            <p>
+                <strong>Required optional dependency:</strong> <code>primefaces-extensions</code> keeps its JAR lightweight
+                by declaring <code>org.bytedeco:opencv</code> as an <code>optional</code> dependency. To use
+                <code>&lt;pe:faceAuth&gt;</code>, add <code>org.bytedeco:opencv</code> plus the native classifier for your
+                target OS (for example <code>linux-x86_64</code>, <code>macosx-arm64</code>, or <code>windows-x86_64</code>)
+                along with matching <code>openblas</code> and <code>javacpp</code> classifiers.
+            </p>
             <p>
                 <strong>Camera access:</strong> Live webcam capture uses WebRTC <code>getUserMedia</code>, which requires
                 <strong>HTTPS</strong> or <code>localhost</code>. Enable <code>allowUpload="true"</code> to support photo
                 upload fallback on devices without a camera.
             </p>
-            <p>
-                <strong>Optional OpenCV engine:</strong> <code>primefaces-extensions</code> keeps its JAR lightweight by declaring
-                <code>org.bytedeco:opencv</code> as an <code>optional</code> dependency. Add the API artifact plus the single
-                native classifier for your deployment OS (for example <code>linux-x86_64</code>, <code>macosx-arm64</code>,
-                or <code>windows-x86_64</code>) to enable native OpenCV processing and ONNX-backed
-                <code>FaceDetectorYN</code> + <code>FaceRecognizerSF</code> models via <code>VisionEngineConfig</code>.
-            </p>
             <p class="mb-0">
-                <strong>Extensibility:</strong> Implement <code>VisionEngine</code> or <code>FaceAuthenticator</code>
-                to integrate cloud services (AWS Rekognition, Azure AI Face, InsightFace) or custom ONNX pipelines
-                without changing your Facelets markup.
+                <strong>Models &amp; extensibility:</strong> Out of the box, <code>OpenCvVisionEngine</code> uses OpenCV's
+                bundled <code>CascadeClassifier</code> and <code>LBPHFaceRecognizer</code>. Configure ONNX
+                <code>FaceDetectorYN</code> + <code>FaceRecognizerSF</code> paths via <code>VisionEngineConfig</code>
+                for production deep-learning accuracy, or implement <code>VisionEngine</code> / <code>FaceAuthenticator</code>
+                to integrate cloud APIs (AWS Rekognition, Azure AI Face, InsightFace).
             </p>
         </div>
     </ui:define>

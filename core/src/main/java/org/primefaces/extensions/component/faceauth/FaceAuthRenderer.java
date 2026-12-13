@@ -23,11 +23,13 @@ package org.primefaces.extensions.component.faceauth;
 
 import java.io.IOException;
 
+import jakarta.faces.FacesException;
 import jakarta.faces.context.FacesContext;
 import jakarta.faces.context.ResponseWriter;
 import jakarta.faces.render.FacesRenderer;
 
 import org.primefaces.cdk.api.FacesRendererInfo;
+import org.primefaces.extensions.config.PrimeExtensionsEnvironment;
 import org.primefaces.extensions.util.Attrs;
 import org.primefaces.renderkit.CoreRenderer;
 import org.primefaces.util.ComponentScriptBuilder;
@@ -45,6 +47,7 @@ public class FaceAuthRenderer extends CoreRenderer<FaceAuth> {
 
     @Override
     public void decode(final FacesContext context, final FaceAuth component) {
+        ensureOpenCvAvailable(context);
         if (component.isDisabled()) {
             return;
         }
@@ -53,8 +56,16 @@ public class FaceAuthRenderer extends CoreRenderer<FaceAuth> {
 
     @Override
     public void encodeEnd(final FacesContext context, final FaceAuth component) throws IOException {
+        ensureOpenCvAvailable(context);
         encodeMarkup(context, component);
         encodeScript(context, component);
+    }
+
+    protected void ensureOpenCvAvailable(final FacesContext context) {
+        final PrimeExtensionsEnvironment env = PrimeExtensionsEnvironment.getCurrentInstance(context);
+        if (env == null || !env.isOpenCvAvailable()) {
+            throw new FacesException("OpenCV is not available. Add org.bytedeco:opencv and its platform native classifier to use pe:faceAuth.");
+        }
     }
 
     protected void encodeMarkup(final FacesContext context, final FaceAuth component) throws IOException {

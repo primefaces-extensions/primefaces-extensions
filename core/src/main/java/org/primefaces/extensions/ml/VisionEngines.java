@@ -24,9 +24,8 @@ package org.primefaces.extensions.ml;
 import java.lang.reflect.InvocationTargetException;
 
 /**
- * Factory for selecting and creating built-in {@link VisionEngine} instances. {@link #createDefault()} and {@link #create(VisionEngineConfig)} use the optional
- * OpenCV engine when native libraries are available, falling back to {@link DefaultVisionEngine}. {@link #createOpenCv()} and
- * {@link #createOpenCv(VisionEngineConfig)} require OpenCV and fail closed if native libraries are unavailable.
+ * Factory for creating OpenCV-backed {@link VisionEngine} instances. Fails closed with {@link MlException.ErrorCode#ENGINE_UNAVAILABLE} if optional OpenCV
+ * native libraries are not available on the classpath.
  *
  * @since 17.0.0
  */
@@ -35,10 +34,6 @@ public final class VisionEngines {
     private static final String OPENCV_ENGINE_CLASS = "org.primefaces.extensions.ml.OpenCvVisionEngine";
 
     private VisionEngines() {
-    }
-
-    public static VisionEngine createDefault() {
-        return create(VisionEngineConfig.defaults());
     }
 
     public static VisionEngine createOpenCv() {
@@ -52,18 +47,6 @@ public final class VisionEngines {
                         "OpenCV native libraries are not available on the classpath");
         }
         return createOpenCvEngine(effective);
-    }
-
-    public static VisionEngine create(final VisionEngineConfig config) {
-        final VisionEngineConfig effective = config != null ? config : VisionEngineConfig.defaults();
-        if (OpenCvRuntime.isAvailable()) {
-            return createOpenCvEngine(effective);
-        }
-        if (effective.hasExternalModels()) {
-            throw new MlException(MlException.ErrorCode.ENGINE_UNAVAILABLE,
-                        "OpenCV model paths were configured, but OpenCV native libraries are not available");
-        }
-        return new DefaultVisionEngine(effective);
     }
 
     public static boolean isOpenCvAvailable() {

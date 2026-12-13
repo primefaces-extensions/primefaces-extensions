@@ -21,13 +21,12 @@
  */
 package org.primefaces.extensions.integrationtests;
 
-import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
-import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -77,9 +76,9 @@ public class FaceAuthController implements Serializable {
 
     @PostConstruct
     public void init() {
-        sampleAlice = renderSample(true, 0, 0, 0);
-        sampleAliceBright = renderSample(true, 16, 2, -1);
-        sampleBob = renderSample(false, 0, 0, 0);
+        sampleAlice = loadSampleDataUri("/faceauth/sample-alice.jpg");
+        sampleAliceBright = loadSampleDataUri("/faceauth/sample-alice-bright.jpg");
+        sampleBob = loadSampleDataUri("/faceauth/sample-bob.jpg");
         sampleBlank = renderBlank();
     }
 
@@ -127,7 +126,7 @@ public class FaceAuthController implements Serializable {
 
     private FaceAuthenticator getAuthenticator() {
         if (authenticator == null) {
-            authenticator = new DefaultFaceAuthenticator(VisionEngines.createDefault());
+            authenticator = new DefaultFaceAuthenticator(VisionEngines.createOpenCv());
         }
         return authenticator;
     }
@@ -184,56 +183,16 @@ public class FaceAuthController implements Serializable {
         return sampleBlank;
     }
 
-    private static String renderSample(final boolean alice, final int brightnessDelta, final int dx, final int dy) {
-        final BufferedImage img = new BufferedImage(240, 240, BufferedImage.TYPE_INT_RGB);
-        final Graphics2D g = img.createGraphics();
-        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-        g.setColor(clampColor(36 + brightnessDelta, 44 + brightnessDelta, 58 + brightnessDelta));
-        g.fillRect(0, 0, 240, 240);
-        g.translate(dx, dy);
-
-        if (alice) {
-            g.setColor(clampColor(62 + brightnessDelta, 38 + brightnessDelta, 28 + brightnessDelta));
-            g.fillOval(46, 22, 148, 178);
-            g.setColor(clampColor(225 + brightnessDelta, 184 + brightnessDelta, 152 + brightnessDelta));
-            g.fillOval(64, 44, 112, 144);
-            g.setColor(clampColor(45 + brightnessDelta, 32 + brightnessDelta, 25 + brightnessDelta));
-            g.setStroke(new BasicStroke(3.0f));
-            g.drawArc(80, 86, 30, 14, 10, 160);
-            g.drawArc(130, 86, 30, 14, 10, 160);
-            g.setColor(Color.WHITE);
-            g.fillOval(84, 98, 22, 13);
-            g.fillOval(134, 98, 22, 13);
-            g.setColor(clampColor(35 + brightnessDelta, 55 + brightnessDelta, 90 + brightnessDelta));
-            g.fillOval(91, 100, 9, 9);
-            g.fillOval(141, 100, 9, 9);
-            g.setColor(clampColor(175 + brightnessDelta, 68 + brightnessDelta, 75 + brightnessDelta));
-            g.setStroke(new BasicStroke(4.0f));
-            g.drawArc(96, 138, 48, 24, 200, 140);
+    private static String loadSampleDataUri(final String path) {
+        try (InputStream in = FacesContext.getCurrentInstance().getExternalContext().getResourceAsStream(path)) {
+            if (in == null) {
+                throw new IllegalStateException("Missing integration test sample face: " + path);
+            }
+            return "data:image/jpeg;base64," + Base64.getEncoder().encodeToString(in.readAllBytes());
         }
-        else {
-            g.setColor(clampColor(28 + brightnessDelta, 28 + brightnessDelta, 32 + brightnessDelta));
-            g.fillRect(62, 26, 116, 46);
-            g.setColor(clampColor(198 + brightnessDelta, 154 + brightnessDelta, 124 + brightnessDelta));
-            g.fillRoundRect(58, 46, 124, 152, 46, 46);
-            g.setColor(clampColor(35 + brightnessDelta, 30 + brightnessDelta, 28 + brightnessDelta));
-            g.fillArc(62, 122, 116, 78, 180, 180);
-            g.setColor(clampColor(20 + brightnessDelta, 20 + brightnessDelta, 24 + brightnessDelta));
-            g.setStroke(new BasicStroke(4.0f));
-            g.drawRect(74, 92, 38, 24);
-            g.drawRect(128, 92, 38, 24);
-            g.drawLine(112, 102, 128, 102);
-            g.setColor(Color.WHITE);
-            g.fillOval(82, 98, 20, 12);
-            g.fillOval(138, 98, 20, 12);
-            g.setColor(Color.BLACK);
-            g.fillOval(89, 100, 7, 7);
-            g.fillOval(145, 100, 7, 7);
-            g.setColor(clampColor(210 + brightnessDelta, 185 + brightnessDelta, 175 + brightnessDelta));
-            g.fillRect(98, 156, 44, 8);
+        catch (final IOException e) {
+            throw new IllegalStateException(e);
         }
-        g.dispose();
-        return toPngDataUri(img);
     }
 
     private static String renderBlank() {
@@ -242,10 +201,6 @@ public class FaceAuthController implements Serializable {
         g.setColor(Color.DARK_GRAY);
         g.fillRect(0, 0, 200, 200);
         g.dispose();
-        return toPngDataUri(img);
-    }
-
-    private static String toPngDataUri(final BufferedImage img) {
         try {
             final ByteArrayOutputStream out = new ByteArrayOutputStream();
             ImageIO.write(img, "png", out);
@@ -254,11 +209,5 @@ public class FaceAuthController implements Serializable {
         catch (final IOException e) {
             throw new IllegalStateException(e);
         }
-    }
-
-    private static Color clampColor(final int r, final int g, final int b) {
-        return new Color(Math.max(0, Math.min(255, r)),
-                    Math.max(0, Math.min(255, g)),
-                    Math.max(0, Math.min(255, b)));
     }
 }

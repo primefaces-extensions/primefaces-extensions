@@ -21,13 +21,8 @@
  */
 package org.primefaces.extensions.showcase.controller.ml;
 
-import java.awt.BasicStroke;
-import java.awt.Color;
-import java.awt.Graphics2D;
-import java.awt.RenderingHints;
-import java.awt.image.BufferedImage;
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -43,8 +38,6 @@ import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Named;
-
-import javax.imageio.ImageIO;
 
 import org.primefaces.PrimeFaces;
 import org.primefaces.extensions.event.FaceAuthErrorEvent;
@@ -71,6 +64,7 @@ public class FaceAuthController implements Serializable {
     private static final int MIN_THRESHOLD_PERCENT = 30;
     private static final int MAX_THRESHOLD_PERCENT = 98;
     private static final int MAX_PROFILES = 20;
+    private static final String SAMPLE_BASE_PATH = "/resources/images/faceauth/";
 
     private transient FaceAuthenticator authenticator;
     private transient String sampleAliceUri;
@@ -80,7 +74,7 @@ public class FaceAuthController implements Serializable {
     private String storeKey;
     private String mode = MODE_ENROLL;
     private String subjectId = "Alice";
-    private int thresholdPercent = 65;
+    private int thresholdPercent = 80;
     private FaceAuthResult lastResult;
     private int apiCaptureCount;
     private String lastApiSummary;
@@ -200,7 +194,7 @@ public class FaceAuthController implements Serializable {
 
     private FaceAuthenticator getAuthenticator() {
         if (authenticator == null) {
-            authenticator = new DefaultFaceAuthenticator(VisionEngines.createDefault());
+            authenticator = new DefaultFaceAuthenticator(VisionEngines.createOpenCv());
         }
         return authenticator;
     }
@@ -215,6 +209,22 @@ public class FaceAuthController implements Serializable {
 
     private static void addMessage(final FacesMessage.Severity severity, final String summary, final String detail) {
         FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(severity, summary, detail));
+    }
+
+    private static String loadSampleDataUri(final String fileName) {
+        final FacesContext context = FacesContext.getCurrentInstance();
+        if (context == null) {
+            return "";
+        }
+        try (InputStream in = context.getExternalContext().getResourceAsStream(SAMPLE_BASE_PATH + fileName)) {
+            if (in == null) {
+                throw new IllegalStateException("Missing showcase sample face: " + fileName);
+            }
+            return "data:image/jpeg;base64," + Base64.getEncoder().encodeToString(in.readAllBytes());
+        }
+        catch (final IOException e) {
+            throw new IllegalStateException("Failed to load showcase sample face: " + fileName, e);
+        }
     }
 
     public String getProviderName() {
@@ -267,21 +277,21 @@ public class FaceAuthController implements Serializable {
 
     public String getSampleAliceUri() {
         if (sampleAliceUri == null) {
-            sampleAliceUri = createSampleDataUri(SampleFace.ALICE, 0, 0, 0);
+            sampleAliceUri = loadSampleDataUri("sample-alice.jpg");
         }
         return sampleAliceUri;
     }
 
     public String getSampleAliceBrightUri() {
         if (sampleAliceBrightUri == null) {
-            sampleAliceBrightUri = createSampleDataUri(SampleFace.ALICE, 16, 2, -1);
+            sampleAliceBrightUri = loadSampleDataUri("sample-alice-bright.jpg");
         }
         return sampleAliceBrightUri;
     }
 
     public String getSampleBobUri() {
         if (sampleBobUri == null) {
-            sampleBobUri = createSampleDataUri(SampleFace.BOB, 0, 0, 0);
+            sampleBobUri = loadSampleDataUri("sample-bob.jpg");
         }
         return sampleBobUri;
     }
@@ -314,89 +324,5 @@ public class FaceAuthController implements Serializable {
         public String getThumbnailUri() {
             return thumbnailUri;
         }
-    }
-
-    private enum SampleFace {
-        ALICE, BOB
-    }
-
-    private static String createSampleDataUri(final SampleFace style, final int brightnessDelta, final int dx, final int dy) {
-        final BufferedImage img = new BufferedImage(240, 240, BufferedImage.TYPE_INT_RGB);
-        final Graphics2D g = img.createGraphics();
-        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-
-        g.setColor(clampColor(36 + brightnessDelta, 44 + brightnessDelta, 58 + brightnessDelta));
-        g.fillRect(0, 0, 240, 240);
-        g.translate(dx, dy);
-
-        if (style == SampleFace.ALICE) {
-            g.setColor(clampColor(62 + brightnessDelta, 38 + brightnessDelta, 28 + brightnessDelta));
-            g.fillOval(46, 22, 148, 178);
-            g.setColor(clampColor(225 + brightnessDelta, 184 + brightnessDelta, 152 + brightnessDelta));
-            g.fillOval(64, 44, 112, 144);
-            g.setColor(clampColor(210 + brightnessDelta, 162 + brightnessDelta, 134 + brightnessDelta));
-            g.fillOval(76, 120, 20, 14);
-            g.fillOval(144, 120, 20, 14);
-            g.setColor(clampColor(45 + brightnessDelta, 32 + brightnessDelta, 25 + brightnessDelta));
-            g.setStroke(new BasicStroke(3.0f));
-            g.drawArc(80, 86, 30, 14, 10, 160);
-            g.drawArc(130, 86, 30, 14, 10, 160);
-            g.setColor(Color.WHITE);
-            g.fillOval(84, 98, 22, 13);
-            g.fillOval(134, 98, 22, 13);
-            g.setColor(clampColor(35 + brightnessDelta, 55 + brightnessDelta, 90 + brightnessDelta));
-            g.fillOval(91, 100, 9, 9);
-            g.fillOval(141, 100, 9, 9);
-            g.setColor(clampColor(175 + brightnessDelta, 130 + brightnessDelta, 105 + brightnessDelta));
-            g.setStroke(new BasicStroke(2.5f));
-            g.drawLine(120, 102, 116, 132);
-            g.drawLine(116, 132, 125, 134);
-            g.setColor(clampColor(175 + brightnessDelta, 68 + brightnessDelta, 75 + brightnessDelta));
-            g.setStroke(new BasicStroke(4.0f));
-            g.drawArc(96, 138, 48, 24, 200, 140);
-        }
-        else {
-            g.setColor(clampColor(28 + brightnessDelta, 28 + brightnessDelta, 32 + brightnessDelta));
-            g.fillRect(62, 26, 116, 46);
-            g.setColor(clampColor(198 + brightnessDelta, 154 + brightnessDelta, 124 + brightnessDelta));
-            g.fillRoundRect(58, 46, 124, 152, 46, 46);
-            g.setColor(clampColor(35 + brightnessDelta, 30 + brightnessDelta, 28 + brightnessDelta));
-            g.fillArc(62, 122, 116, 78, 180, 180);
-            g.setColor(clampColor(25 + brightnessDelta, 25 + brightnessDelta, 25 + brightnessDelta));
-            g.setStroke(new BasicStroke(6.0f));
-            g.drawLine(72, 82, 108, 86);
-            g.drawLine(132, 86, 168, 82);
-            g.setColor(clampColor(20 + brightnessDelta, 20 + brightnessDelta, 24 + brightnessDelta));
-            g.setStroke(new BasicStroke(4.0f));
-            g.drawRect(74, 92, 38, 24);
-            g.drawRect(128, 92, 38, 24);
-            g.drawLine(112, 102, 128, 102);
-            g.setColor(Color.WHITE);
-            g.fillOval(82, 98, 20, 12);
-            g.fillOval(138, 98, 20, 12);
-            g.setColor(Color.BLACK);
-            g.fillOval(89, 100, 7, 7);
-            g.fillOval(145, 100, 7, 7);
-            g.setColor(clampColor(138 + brightnessDelta, 98 + brightnessDelta, 78 + brightnessDelta));
-            g.fillPolygon(new int[] {120, 108, 132}, new int[] {104, 138, 138}, 3);
-            g.setColor(clampColor(210 + brightnessDelta, 185 + brightnessDelta, 175 + brightnessDelta));
-            g.fillRect(98, 156, 44, 8);
-        }
-        g.dispose();
-
-        try {
-            final ByteArrayOutputStream out = new ByteArrayOutputStream();
-            ImageIO.write(img, "png", out);
-            return "data:image/png;base64," + Base64.getEncoder().encodeToString(out.toByteArray());
-        }
-        catch (final IOException e) {
-            throw new IllegalStateException("Failed to render showcase sample face", e);
-        }
-    }
-
-    private static Color clampColor(final int r, final int g, final int b) {
-        return new Color(Math.max(0, Math.min(255, r)),
-                    Math.max(0, Math.min(255, g)),
-                    Math.max(0, Math.min(255, b)));
     }
 }

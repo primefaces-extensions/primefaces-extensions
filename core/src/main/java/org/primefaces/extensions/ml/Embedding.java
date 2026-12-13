@@ -71,7 +71,21 @@ public final class Embedding implements Serializable {
             throw new MlException(MlException.ErrorCode.INCOMPATIBLE_MODEL,
                         "Cannot compare embeddings from incompatible models or dimensions");
         }
-        return VisionMath.cosineSimilarity(values, other.values);
+        double dot = 0.0d;
+        double normA = 0.0d;
+        double normB = 0.0d;
+        for (int i = 0; i < values.length; i++) {
+            final double a = values[i];
+            final double b = other.values[i];
+            dot += a * b;
+            normA += a * a;
+            normB += b * b;
+        }
+        if (normA <= 0.0d || normB <= 0.0d) {
+            return 0.0d;
+        }
+        final double sim = dot / (Math.sqrt(normA) * Math.sqrt(normB));
+        return Math.max(-1.0d, Math.min(1.0d, sim));
     }
 
     public double l2Distance(final Embedding other) {

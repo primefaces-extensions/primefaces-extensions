@@ -21,40 +21,39 @@
  */
 package org.primefaces.extensions.ml;
 
-import static org.bytedeco.opencv.global.opencv_core.CV_64F;
-import static org.bytedeco.opencv.global.opencv_core.meanStdDev;
-import static org.bytedeco.opencv.global.opencv_imgcodecs.IMREAD_COLOR;
-import static org.bytedeco.opencv.global.opencv_imgcodecs.imdecode;
-import static org.bytedeco.opencv.global.opencv_imgproc.COLOR_BGR2GRAY;
-import static org.bytedeco.opencv.global.opencv_imgproc.GaussianBlur;
-import static org.bytedeco.opencv.global.opencv_imgproc.INTER_AREA;
-import static org.bytedeco.opencv.global.opencv_imgproc.Laplacian;
-import static org.bytedeco.opencv.global.opencv_imgproc.createCLAHE;
-import static org.bytedeco.opencv.global.opencv_imgproc.cvtColor;
-import static org.bytedeco.opencv.global.opencv_imgproc.equalizeHist;
-import static org.bytedeco.opencv.global.opencv_imgproc.resize;
-
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Iterator;
 import java.util.List;
 
-import org.bytedeco.javacpp.PointerScope;
-import org.bytedeco.javacpp.indexer.DoubleIndexer;
-import org.bytedeco.javacpp.indexer.FloatIndexer;
-import org.bytedeco.opencv.opencv_core.Mat;
-import org.bytedeco.opencv.opencv_core.Rect;
-import org.bytedeco.opencv.opencv_core.RectVector;
-import org.bytedeco.opencv.opencv_core.Size;
-import org.bytedeco.opencv.opencv_imgproc.CLAHE;
-import org.bytedeco.opencv.opencv_objdetect.CascadeClassifier;
-import org.bytedeco.opencv.opencv_objdetect.FaceDetectorYN;
-import org.bytedeco.opencv.opencv_objdetect.FaceRecognizerSF;
+import javax.imageio.ImageIO;
+import javax.imageio.ImageReader;
+import javax.imageio.stream.ImageInputStream;
+
+import org.opencv.core.Core;
+import org.opencv.core.CvType;
+import org.opencv.core.Mat;
+import org.opencv.core.MatOfByte;
+import org.opencv.core.MatOfDouble;
+import org.opencv.core.MatOfInt;
+import org.opencv.core.MatOfRect;
+import org.opencv.core.Rect;
+import org.opencv.core.Size;
+import org.opencv.face.LBPHFaceRecognizer;
+import org.opencv.imgcodecs.Imgcodecs;
+import org.opencv.imgproc.CLAHE;
+import org.opencv.imgproc.Imgproc;
+import org.opencv.objdetect.CascadeClassifier;
+import org.opencv.objdetect.FaceDetectorYN;
+import org.opencv.objdetect.FaceRecognizerSF;
 
 /**
- * Optional Bytedeco OpenCV {@link VisionEngine} supporting zero-model CLAHE/LBPH matching, {@link CascadeClassifier} detection, and ONNX-backed
- * {@link FaceDetectorYN} + {@link FaceRecognizerSF}.
+ * OpenCV-backed {@link VisionEngine} supporting bundled {@link CascadeClassifier} + {@link LBPHFaceRecognizer} and ONNX-backed {@link FaceDetectorYN} +
+ * {@link FaceRecognizerSF}.
  *
  * @since 17.0.0
  */
@@ -63,6 +62,12 @@ public class OpenCvVisionEngine implements VisionEngine {
     public static final String FACE_MODEL_SFACE = "opencv-sface";
     public static final String FACE_MODEL_LBPH = "opencv-lbph";
     public static final double SFACE_COSINE_THRESHOLD = 0.363d;
+    public static final double LBPH_COSINE_THRESHOLD = 0.80d;
+
+    private static final int LBPH_FACE_SIZE = 160;
+    private static final double MIN_BRIGHTNESS = 30.0d;
+    private static final double MAX_BRIGHTNESS = 235.0d;
+    private static final double MIN_CONTRAST = 12.0d;
 
     private final VisionEngineConfig config;
     private final FaceDetectorYN faceDetector;
@@ -87,14 +92,23 @@ public class OpenCvVisionEngine implements VisionEngine {
 
         this.faceDetector = createDetector(this.config);
         this.faceRecognizer = createRecognizer(this.config);
-        this.cascadeClassifier = createCascade(this.config);
+        this.cascadeClassifier = this.faceDetector == null ? createCascade(this.config) : null;
     }
 
     @Override
     public String getName() {
         final String ver = OpenCvRuntime.getVersion();
-        final String mode = faceRecognizer != null ? "SFace" : (cascadeClassifier != null ? "Cascade+LBPH" : "LBPH");
-        return ver != null ? "OpenCV " + ver + " (" + mode + ")" : "OpenCV (" + mode + ")";
+        final String pipeline;
+        if (faceRecognizer != null) {
+            pipeline = "YuNet+SFace";
+        }
+        else if (faceDetector != null) {
+            pipeline = "YuNet+LBPH";
+        }
+        else {
+            pipeline = "Cascade+LBPH";
+        }
+        return ver != null ? "OpenCV " + ver + " (" + pipeline + ")" : "OpenCV (" + pipeline + ")";
     }
 
     @Override
@@ -104,335 +118,376 @@ public class OpenCvVisionEngine implements VisionEngine {
 
     @Override
     public double getRecommendedFaceThreshold() {
-        return faceRecognizer != null ? SFACE_COSINE_THRESHOLD : VisionMath.DEFAULT_LBPH_THRESHOLD;
+        return faceRecognizer != null ? SFACE_COSINE_THRESHOLD : LBPH_COSINE_THRESHOLD;
     }
 
     @Override
     public ImageQuality assessQuality(final byte[] imageBytes) {
-        try (PointerScope scope = new PointerScope()) {
-            final Mat bgr = decodeBgr(imageBytes);
+        final Mat bgr = decodeBgr(imageBytes);
+        try {
             return computeQuality(bgr);
+        }
+        finally {
+            bgr.release();
         }
     }
 
     @Override
     public List<Detection> detectFaces(final byte[] imageBytes) {
-        try (PointerScope scope = new PointerScope()) {
-            final Mat bgr = decodeBgr(imageBytes);
-            return detectFacesInternal(bgr);
+        final Mat bgr = decodeBgr(imageBytes);
+        try {
+            return detectFacesInMat(bgr);
+        }
+        finally {
+            bgr.release();
         }
     }
 
     @Override
     public FaceAnalysis analyzeFace(final byte[] imageBytes) {
-        try (PointerScope scope = new PointerScope()) {
-            final Mat bgr = decodeBgr(imageBytes);
+        final Mat bgr = decodeBgr(imageBytes);
+        try {
             final ImageQuality quality = computeQuality(bgr);
 
             if (faceDetector != null && faceRecognizer != null) {
                 return analyzeWithSface(bgr, quality);
             }
 
-            final List<Detection> faces = detectFacesInternal(bgr);
+            final List<Detection> faces = detectFacesInMat(bgr);
             if (faces.isEmpty()) {
                 return new FaceAnalysis(quality, faces, null, null);
             }
 
             final Detection primary = faces.get(0);
-            final float[] vector = extractLbphDescriptor(bgr, primary.getBounds());
-            return new FaceAnalysis(quality, faces, primary, new Embedding(vector, FACE_MODEL_LBPH));
+            final Embedding embedding = extractLbphEmbedding(bgr, primary.getBounds());
+            return new FaceAnalysis(quality, faces, primary, embedding);
+        }
+        finally {
+            bgr.release();
+        }
+    }
+
+    private FaceAnalysis analyzeWithSface(final Mat bgr, final ImageQuality quality) {
+        final Mat rawFaces = new Mat();
+        final Mat aligned = new Mat();
+        final Mat feature = new Mat();
+        try {
+            final List<Detection> detections;
+            synchronized (modelLock) {
+                faceDetector.setInputSize(new Size(bgr.cols(), bgr.rows()));
+                faceDetector.detect(bgr, rawFaces);
+                detections = parseYuNetDetections(rawFaces, bgr.cols(), bgr.rows());
+                if (detections.isEmpty()) {
+                    return new FaceAnalysis(quality, detections, null, null);
+                }
+                final Mat bestRow = rawFaces.row(0);
+                try {
+                    faceRecognizer.alignCrop(bgr, bestRow, aligned);
+                    faceRecognizer.feature(aligned, feature);
+                }
+                finally {
+                    bestRow.release();
+                }
+            }
+            final float[] vector = new float[(int) feature.total()];
+            feature.get(0, 0, vector);
+            return new FaceAnalysis(quality, detections, detections.get(0), new Embedding(vector, FACE_MODEL_SFACE));
+        }
+        finally {
+            rawFaces.release();
+            aligned.release();
+            feature.release();
+        }
+    }
+
+    private List<Detection> detectFacesInMat(final Mat bgr) {
+        if (faceDetector != null) {
+            final Mat rawFaces = new Mat();
+            try {
+                synchronized (modelLock) {
+                    faceDetector.setInputSize(new Size(bgr.cols(), bgr.rows()));
+                    faceDetector.detect(bgr, rawFaces);
+                    return parseYuNetDetections(rawFaces, bgr.cols(), bgr.rows());
+                }
+            }
+            finally {
+                rawFaces.release();
+            }
+        }
+        return detectWithCascade(bgr);
+    }
+
+    private List<Detection> detectWithCascade(final Mat bgr) {
+        final Mat gray = new Mat();
+        final Mat equalized = new Mat();
+        final MatOfRect rects = new MatOfRect();
+        try {
+            Imgproc.cvtColor(bgr, gray, Imgproc.COLOR_BGR2GRAY);
+            Imgproc.equalizeHist(gray, equalized);
+
+            final int minSize = Math.max(16, config.getMinFaceSize());
+            synchronized (modelLock) {
+                cascadeClassifier.detectMultiScale(equalized, rects, 1.1d, 4, 0,
+                            new Size(minSize, minSize), new Size());
+            }
+
+            final Rect[] found = rects.toArray();
+            if (found.length == 0) {
+                return Collections.emptyList();
+            }
+
+            final List<Detection> detections = new ArrayList<>(found.length);
+            for (int i = 0; i < found.length; i++) {
+                final Rect r = found[i];
+                detections.add(new Detection(Detection.LABEL_FACE,
+                            new BoundingBox(r.x, r.y, r.width, r.height), 0.90d));
+            }
+            detections.sort((a, b) -> Integer.compare(b.getBounds().getArea(), a.getBounds().getArea()));
+            return detections;
+        }
+        finally {
+            gray.release();
+            equalized.release();
+            rects.release();
+        }
+    }
+
+    private List<Detection> parseYuNetDetections(final Mat rawFaces, final int imgWidth, final int imgHeight) {
+        if (rawFaces == null || rawFaces.empty() || rawFaces.rows() == 0 || rawFaces.cols() < 15) {
+            return Collections.emptyList();
+        }
+
+        final int count = rawFaces.rows();
+        final List<Detection> detections = new ArrayList<>(count);
+        final float[] row = new float[rawFaces.cols()];
+        for (int i = 0; i < count; i++) {
+            rawFaces.get(i, 0, row);
+            final int x = clampInt(Math.round(row[0]), 0, imgWidth - 1);
+            final int y = clampInt(Math.round(row[1]), 0, imgHeight - 1);
+            final int w = clampInt(Math.round(row[2]), 1, imgWidth - x);
+            final int h = clampInt(Math.round(row[3]), 1, imgHeight - y);
+            final double score = row[14];
+            if (w >= config.getMinFaceSize() && h >= config.getMinFaceSize()) {
+                detections.add(new Detection(Detection.LABEL_FACE, new BoundingBox(x, y, w, h), score));
+            }
+        }
+        return detections;
+    }
+
+    private Embedding extractLbphEmbedding(final Mat bgr, final BoundingBox bounds) {
+        final int x = clampInt(bounds.getX(), 0, bgr.cols() - 1);
+        final int y = clampInt(bounds.getY(), 0, bgr.rows() - 1);
+        final int w = clampInt(bounds.getWidth(), 1, bgr.cols() - x);
+        final int h = clampInt(bounds.getHeight(), 1, bgr.rows() - y);
+
+        final Mat roi = new Mat(bgr, new Rect(x, y, w, h));
+        final Mat gray = new Mat();
+        final Mat resized = new Mat();
+        final Mat normalized = new Mat();
+        final MatOfInt labels = new MatOfInt(0);
+        try {
+            Imgproc.cvtColor(roi, gray, Imgproc.COLOR_BGR2GRAY);
+            Imgproc.resize(gray, resized, new Size(LBPH_FACE_SIZE, LBPH_FACE_SIZE), 0.0d, 0.0d, Imgproc.INTER_AREA);
+            final CLAHE clahe = Imgproc.createCLAHE(2.0d, new Size(8, 8));
+            clahe.apply(resized, normalized);
+
+            final LBPHFaceRecognizer lbph = LBPHFaceRecognizer.create(1, 8, 8, 8);
+            lbph.train(Collections.singletonList(normalized), labels);
+            final List<Mat> histograms = lbph.getHistograms();
+            if (histograms.isEmpty()) {
+                throw new MlException(MlException.ErrorCode.NO_DETECTION, "OpenCV LBPH produced no histogram");
+            }
+            final Mat hist = histograms.get(0);
+            try {
+                final float[] vector = new float[(int) hist.total()];
+                hist.get(0, 0, vector);
+                return new Embedding(vector, FACE_MODEL_LBPH);
+            }
+            finally {
+                for (int i = 0; i < histograms.size(); i++) {
+                    histograms.get(i).release();
+                }
+            }
+        }
+        finally {
+            roi.release();
+            gray.release();
+            resized.release();
+            normalized.release();
+            labels.release();
         }
     }
 
     private ImageQuality computeQuality(final Mat bgr) {
         final Mat gray = new Mat();
-        cvtColor(bgr, gray, COLOR_BGR2GRAY);
-
-        final Mat meanMat = new Mat();
-        final Mat stdMat = new Mat();
-        meanStdDev(gray, meanMat, stdMat);
-
-        final DoubleIndexer meanIdx = meanMat.createIndexer();
-        final DoubleIndexer stdIdx = stdMat.createIndexer();
-        final double brightness = meanIdx.get(0);
-        final double contrast = stdIdx.get(0);
-        meanIdx.release();
-        stdIdx.release();
-
         final Mat lap = new Mat();
-        Laplacian(gray, lap, CV_64F);
-        final Mat lapMean = new Mat();
-        final Mat lapStd = new Mat();
-        meanStdDev(lap, lapMean, lapStd);
+        final MatOfDouble grayMean = new MatOfDouble();
+        final MatOfDouble grayStd = new MatOfDouble();
+        final MatOfDouble lapMean = new MatOfDouble();
+        final MatOfDouble lapStd = new MatOfDouble();
+        try {
+            Imgproc.cvtColor(bgr, gray, Imgproc.COLOR_BGR2GRAY);
+            Core.meanStdDev(gray, grayMean, grayStd);
+            Imgproc.Laplacian(gray, lap, CvType.CV_64F);
+            Core.meanStdDev(lap, lapMean, lapStd);
 
-        final DoubleIndexer lapStdIdx = lapStd.createIndexer();
-        final double stdVal = lapStdIdx.get(0);
-        lapStdIdx.release();
+            final double brightness = grayMean.get(0, 0)[0];
+            final double contrast = grayStd.get(0, 0)[0];
+            final double lapSigma = lapStd.get(0, 0)[0];
+            final double sharpness = lapSigma * lapSigma;
 
-        return VisionMath.buildQuality(stdVal * stdVal, brightness, contrast, config.getMinSharpness());
-    }
-
-    private FaceAnalysis analyzeWithSface(final Mat bgr, final ImageQuality quality) {
-        final Mat detected = new Mat();
-        final Mat aligned = new Mat();
-        final Mat feature = new Mat();
-        final List<Detection> faces;
-        final int bestIdx;
-
-        synchronized (modelLock) {
-            faceDetector.setInputSize(new Size(bgr.cols(), bgr.rows()));
-            faceDetector.detect(bgr, detected);
-            if (detected.empty() || detected.rows() == 0) {
-                return new FaceAnalysis(quality, Collections.emptyList(), null, null);
+            final String status;
+            final boolean acceptable;
+            if (brightness < MIN_BRIGHTNESS) {
+                status = ImageQuality.STATUS_TOO_DARK;
+                acceptable = false;
             }
-            faces = readYuNetDetections(detected, bgr.cols(), bgr.rows());
-            bestIdx = selectBestYuNetRow(detected, bgr.cols(), bgr.rows());
-            final Mat bestRow = detected.row(bestIdx);
-            faceRecognizer.alignCrop(bgr, bestRow, aligned);
-            faceRecognizer.feature(aligned, feature);
-        }
-
-        final Detection primary = readYuNetDetection(detected, bestIdx, bgr.cols(), bgr.rows());
-        final int dims = (int) feature.total();
-        final float[] descriptor = new float[dims];
-        final FloatIndexer featIdx = feature.createIndexer();
-        for (int i = 0; i < dims; i++) {
-            descriptor[i] = featIdx.get(0, i);
-        }
-        featIdx.release();
-        VisionMath.l2Normalize(descriptor);
-
-        sortByAreaDescending(faces);
-        return new FaceAnalysis(quality, faces, primary, new Embedding(descriptor, FACE_MODEL_SFACE));
-    }
-
-    private List<Detection> detectFacesInternal(final Mat bgr) {
-        if (faceDetector != null) {
-            return detectWithYuNet(bgr);
-        }
-        if (cascadeClassifier != null) {
-            return detectWithCascade(bgr);
-        }
-        return detectHeuristic(bgr);
-    }
-
-    private List<Detection> detectWithYuNet(final Mat bgr) {
-        final Mat detected = new Mat();
-        synchronized (modelLock) {
-            faceDetector.setInputSize(new Size(bgr.cols(), bgr.rows()));
-            faceDetector.detect(bgr, detected);
-        }
-        if (detected.empty() || detected.rows() == 0) {
-            return Collections.emptyList();
-        }
-        final List<Detection> detections = readYuNetDetections(detected, bgr.cols(), bgr.rows());
-        sortByAreaDescending(detections);
-        return detections;
-    }
-
-    private List<Detection> detectWithCascade(final Mat bgr) {
-        final Mat gray = new Mat();
-        cvtColor(bgr, gray, COLOR_BGR2GRAY);
-        equalizeHist(gray, gray);
-
-        final RectVector rects = new RectVector();
-        final Size minSize = new Size(config.getMinFaceSize(), config.getMinFaceSize());
-        synchronized (modelLock) {
-            cascadeClassifier.detectMultiScale(gray, rects, 1.1d, 4, 0, minSize, new Size());
-        }
-
-        final long count = rects.size();
-        if (count == 0) {
-            return Collections.emptyList();
-        }
-        final List<Detection> detections = new ArrayList<>((int) count);
-        for (long i = 0; i < count; i++) {
-            final Rect r = rects.get(i);
-            if (r.width() > 0 && r.height() > 0) {
-                detections.add(new Detection(Detection.LABEL_FACE,
-                            new BoundingBox(r.x(), r.y(), r.width(), r.height()), 0.90d));
+            else if (brightness > MAX_BRIGHTNESS) {
+                status = ImageQuality.STATUS_TOO_BRIGHT;
+                acceptable = false;
             }
+            else if (contrast < MIN_CONTRAST) {
+                status = ImageQuality.STATUS_LOW_CONTRAST;
+                acceptable = false;
+            }
+            else if (sharpness < config.getMinSharpness()) {
+                status = ImageQuality.STATUS_BLURRY;
+                acceptable = false;
+            }
+            else {
+                status = ImageQuality.STATUS_OK;
+                acceptable = true;
+            }
+            return new ImageQuality(brightness, contrast, sharpness, acceptable, status);
         }
-        sortByAreaDescending(detections);
-        return detections;
-    }
-
-    private List<Detection> detectHeuristic(final Mat bgr) {
-        final Mat contiguous = bgr.isContinuous() ? bgr : bgr.clone();
-        final int width = contiguous.cols();
-        final int height = contiguous.rows();
-        final byte[] raw = new byte[width * height * 3];
-        contiguous.data().get(raw);
-
-        final int[] argb = new int[width * height];
-        for (int i = 0, p = 0; i < argb.length; i++, p += 3) {
-            final int b = raw[p] & 0xFF;
-            final int g = raw[p + 1] & 0xFF;
-            final int r = raw[p + 2] & 0xFF;
-            argb[i] = 0xFF000000 | (r << 16) | (g << 8) | b;
+        finally {
+            gray.release();
+            lap.release();
+            grayMean.release();
+            grayStd.release();
+            lapMean.release();
+            lapStd.release();
         }
-        return VisionMath.locateHeuristicFace(argb, width, height, config.getMinFaceSize());
-    }
-
-    private float[] extractLbphDescriptor(final Mat bgr, final BoundingBox box) {
-        final int x = Math.max(0, Math.min(bgr.cols() - 1, box.getX()));
-        final int y = Math.max(0, Math.min(bgr.rows() - 1, box.getY()));
-        final int w = Math.max(1, Math.min(bgr.cols() - x, box.getWidth()));
-        final int h = Math.max(1, Math.min(bgr.rows() - y, box.getHeight()));
-
-        final Mat roi = new Mat(bgr, new Rect(x, y, w, h));
-        final Mat gray = new Mat();
-        final Mat resized = new Mat();
-        final Mat equalized = new Mat();
-        final Mat blurred = new Mat();
-
-        cvtColor(roi, gray, COLOR_BGR2GRAY);
-        resize(gray, resized, new Size(VisionMath.PATCH_SIZE, VisionMath.PATCH_SIZE), 0.0d, 0.0d, INTER_AREA);
-        final CLAHE clahe = createCLAHE(2.0d, new Size(4, 4));
-        clahe.apply(resized, equalized);
-        GaussianBlur(equalized, blurred, new Size(3, 3), 0.0d);
-
-        final Mat contiguous = blurred.isContinuous() ? blurred : blurred.clone();
-        final byte[] patch = new byte[VisionMath.PATCH_SIZE * VisionMath.PATCH_SIZE];
-        contiguous.data().get(patch);
-        return VisionMath.extractDescriptor(patch);
     }
 
     private Mat decodeBgr(final byte[] imageBytes) {
-        VisionImage.readAndValidateDimensions(imageBytes, config.getMaxImageDimension(), config.getMaxImagePixels());
-        final Mat buf = new Mat(imageBytes);
-        final Mat decoded = imdecode(buf, IMREAD_COLOR);
-        if (decoded == null || decoded.empty()) {
-            throw new MlException(MlException.ErrorCode.INVALID_IMAGE, "OpenCV could not decode image");
+        if (imageBytes == null || imageBytes.length == 0) {
+            throw new MlException(MlException.ErrorCode.INVALID_IMAGE, "Image data must not be empty");
         }
-        VisionImage.checkDimensionBounds(decoded.cols(), decoded.rows(),
-                    config.getMaxImageDimension(), config.getMaxImagePixels());
-        return decoded;
+        validateHeaderDimensions(imageBytes);
+
+        final MatOfByte encoded = new MatOfByte(imageBytes);
+        try {
+            final Mat bgr = Imgcodecs.imdecode(encoded, Imgcodecs.IMREAD_COLOR);
+            if (bgr == null || bgr.empty()) {
+                if (bgr != null) {
+                    bgr.release();
+                }
+                throw new MlException(MlException.ErrorCode.INVALID_IMAGE, "OpenCV could not decode image bytes");
+            }
+            final int width = bgr.cols();
+            final int height = bgr.rows();
+            if (width > config.getMaxImageDimension() || height > config.getMaxImageDimension()
+                        || (long) width * height > config.getMaxImagePixels()) {
+                bgr.release();
+                throw new MlException(MlException.ErrorCode.INVALID_IMAGE,
+                            "Image dimensions exceed configured limits: " + width + "x" + height);
+            }
+            return bgr;
+        }
+        finally {
+            encoded.release();
+        }
     }
 
-    private static FaceDetectorYN createDetector(final VisionEngineConfig config) {
-        final String path = config.getDetectorModelPath();
+    private void validateHeaderDimensions(final byte[] imageBytes) {
+        try (ImageInputStream iis = ImageIO.createImageInputStream(new ByteArrayInputStream(imageBytes))) {
+            if (iis == null) {
+                return;
+            }
+            final Iterator<ImageReader> readers = ImageIO.getImageReaders(iis);
+            if (!readers.hasNext()) {
+                return;
+            }
+            final ImageReader reader = readers.next();
+            try {
+                reader.setInput(iis, true, true);
+                final int width = reader.getWidth(0);
+                final int height = reader.getHeight(0);
+                if (width <= 0 || height <= 0
+                            || width > config.getMaxImageDimension()
+                            || height > config.getMaxImageDimension()
+                            || (long) width * height > config.getMaxImagePixels()) {
+                    throw new MlException(MlException.ErrorCode.INVALID_IMAGE,
+                                "Image dimensions exceed configured limits: " + width + "x" + height);
+                }
+            }
+            finally {
+                reader.dispose();
+            }
+        }
+        catch (final IOException ignored) {
+            return;
+        }
+    }
+
+    private static FaceDetectorYN createDetector(final VisionEngineConfig cfg) {
+        final String path = cfg.getDetectorModelPath();
         if (path == null) {
             return null;
         }
-        validateModelFile(path, "FaceDetectorYN");
+        if (!Files.isRegularFile(Path.of(path))) {
+            throw new MlException(MlException.ErrorCode.MODEL_LOAD_ERROR, "FaceDetectorYN model not found: " + path);
+        }
         try {
             return FaceDetectorYN.create(path, "", new Size(320, 320),
-                        config.getDetectionScoreThreshold(), config.getDetectionNmsThreshold(), 5000, 0, 0);
+                        cfg.getDetectionScoreThreshold(), cfg.getDetectionNmsThreshold(), 5000, 0, 0);
         }
         catch (final RuntimeException | LinkageError e) {
-            throw new MlException(MlException.ErrorCode.MODEL_LOAD_ERROR,
-                        "Failed to initialize FaceDetectorYN model: " + path, e);
+            throw new MlException(MlException.ErrorCode.MODEL_LOAD_ERROR, "Failed to load FaceDetectorYN model: " + path, e);
         }
     }
 
-    private static FaceRecognizerSF createRecognizer(final VisionEngineConfig config) {
-        final String path = config.getRecognizerModelPath();
+    private static FaceRecognizerSF createRecognizer(final VisionEngineConfig cfg) {
+        final String path = cfg.getRecognizerModelPath();
         if (path == null) {
             return null;
         }
-        validateModelFile(path, "FaceRecognizerSF");
+        if (!Files.isRegularFile(Path.of(path))) {
+            throw new MlException(MlException.ErrorCode.MODEL_LOAD_ERROR, "FaceRecognizerSF model not found: " + path);
+        }
         try {
-            return FaceRecognizerSF.create(path, "");
+            return FaceRecognizerSF.create(path, "", 0, 0);
         }
         catch (final RuntimeException | LinkageError e) {
-            throw new MlException(MlException.ErrorCode.MODEL_LOAD_ERROR,
-                        "Failed to initialize FaceRecognizerSF model: " + path, e);
+            throw new MlException(MlException.ErrorCode.MODEL_LOAD_ERROR, "Failed to load FaceRecognizerSF model: " + path, e);
         }
     }
 
-    private static CascadeClassifier createCascade(final VisionEngineConfig config) {
-        final String path = config.getCascadeModelPath();
-        if (path == null) {
-            return null;
+    private static CascadeClassifier createCascade(final VisionEngineConfig cfg) {
+        final String path = cfg.getCascadeModelPath() != null
+                    ? cfg.getCascadeModelPath()
+                    : OpenCvRuntime.resolveBundledHaarCascade();
+        if (path == null || !Files.isRegularFile(Path.of(path))) {
+            throw new MlException(MlException.ErrorCode.MODEL_LOAD_ERROR,
+                        "OpenCV Haar cascade classifier not found" + (path != null ? ": " + path : ""));
         }
-        validateModelFile(path, "CascadeClassifier");
         try {
             final CascadeClassifier classifier = new CascadeClassifier(path);
             if (classifier.empty()) {
-                throw new MlException(MlException.ErrorCode.MODEL_LOAD_ERROR,
-                            "Failed to load OpenCV cascade classifier: " + path);
+                throw new MlException(MlException.ErrorCode.MODEL_LOAD_ERROR, "Failed to load CascadeClassifier: " + path);
             }
             return classifier;
         }
+        catch (final MlException e) {
+            throw e;
+        }
         catch (final RuntimeException | LinkageError e) {
-            if (e instanceof MlException ml) {
-                throw ml;
-            }
-            throw new MlException(MlException.ErrorCode.MODEL_LOAD_ERROR,
-                        "Failed to load OpenCV cascade classifier: " + path, e);
+            throw new MlException(MlException.ErrorCode.MODEL_LOAD_ERROR, "Failed to load CascadeClassifier: " + path, e);
         }
     }
 
-    private static void validateModelFile(final String path, final String modelType) {
-        if (!Files.isRegularFile(Path.of(path))) {
-            throw new MlException(MlException.ErrorCode.MODEL_LOAD_ERROR,
-                        modelType + " model file does not exist: " + path);
-        }
-    }
-
-    private static List<Detection> readYuNetDetections(final Mat detected, final int imgW, final int imgH) {
-        final List<Detection> list = new ArrayList<>(detected.rows());
-        final FloatIndexer idx = detected.createIndexer();
-        try {
-            for (int row = 0; row < detected.rows(); row++) {
-                final Detection d = readYuNetRow(idx, detected.cols(), row, imgW, imgH);
-                if (d != null) {
-                    list.add(d);
-                }
-            }
-        }
-        finally {
-            idx.release();
-        }
-        return list;
-    }
-
-    private static Detection readYuNetDetection(final Mat detected, final int row, final int imgW, final int imgH) {
-        final FloatIndexer idx = detected.createIndexer();
-        try {
-            return readYuNetRow(idx, detected.cols(), row, imgW, imgH);
-        }
-        finally {
-            idx.release();
-        }
-    }
-
-    private static Detection readYuNetRow(final FloatIndexer idx, final int cols, final int row, final int imgW, final int imgH) {
-        final int x = Math.max(0, Math.round(idx.get(row, 0)));
-        final int y = Math.max(0, Math.round(idx.get(row, 1)));
-        final int w = Math.min(imgW - x, Math.round(idx.get(row, 2)));
-        final int h = Math.min(imgH - y, Math.round(idx.get(row, 3)));
-        if (w <= 0 || h <= 0) {
-            return null;
-        }
-        final double conf = cols > 14 ? idx.get(row, 14) : 0.90d;
-        return new Detection(Detection.LABEL_FACE, new BoundingBox(x, y, w, h), conf);
-    }
-
-    private static int selectBestYuNetRow(final Mat detected, final int imgW, final int imgH) {
-        int bestIdx = 0;
-        double bestMetric = -1.0d;
-        final FloatIndexer idx = detected.createIndexer();
-        try {
-            for (int row = 0; row < detected.rows(); row++) {
-                final Detection d = readYuNetRow(idx, detected.cols(), row, imgW, imgH);
-                if (d != null) {
-                    final double metric = d.getConfidence() * Math.sqrt(d.getBounds().getArea());
-                    if (metric > bestMetric) {
-                        bestMetric = metric;
-                        bestIdx = row;
-                    }
-                }
-            }
-        }
-        finally {
-            idx.release();
-        }
-        return bestIdx;
-    }
-
-    private static void sortByAreaDescending(final List<Detection> detections) {
-        detections.sort((a, b) -> Integer.compare(b.getBounds().getArea(), a.getBounds().getArea()));
+    private static int clampInt(final int value, final int min, final int max) {
+        return Math.max(min, Math.min(max, value));
     }
 }

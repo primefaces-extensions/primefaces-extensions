@@ -26,6 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.awt.image.BufferedImage;
@@ -33,9 +34,11 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import jakarta.faces.FacesException;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.component.UIPanel;
 import jakarta.faces.component.behavior.AjaxBehavior;
@@ -273,17 +276,44 @@ class FaceAuthTest {
         assertEquals(VisionImage.SOURCE_UPLOAD, captureEvent.getCaptureSource());
     }
 
+    @Test
+    void rendererFailsWhenOpenCvUnavailable() {
+        final Map<String, Object> appMap = new HashMap<>();
+        appMap.put(PrimeExtensionsEnvironment.INSTANCE_KEY, new PrimeExtensionsEnvironment() {
+            @Override
+            public boolean isOpenCvAvailable() {
+                return false;
+            }
+        });
+        final FacesContext mockContext = new StubFacesContext(Map.of(), new ArrayList<>(), appMap);
+        final FaceAuthRenderer renderer = new FaceAuthRenderer();
+        final FaceAuth component = new FaceAuth();
+
+        assertThrows(FacesException.class, () -> renderer.encodeEnd(mockContext, component));
+        assertThrows(FacesException.class, () -> renderer.decode(mockContext, component));
+    }
+
     private static final class StubFacesContext extends FacesContextWrapper {
         private final ExternalContext externalContext;
         private final List<FacesMessage> messages;
 
         private StubFacesContext(final Map<String, String> params, final List<FacesMessage> messages) {
+            this(params, messages, new HashMap<>());
+        }
+
+        private StubFacesContext(final Map<String, String> params, final List<FacesMessage> messages,
+                    final Map<String, Object> applicationMap) {
             super(null);
             this.messages = messages;
             this.externalContext = new ExternalContextWrapper(null) {
                 @Override
                 public Map<String, String> getRequestParameterMap() {
                     return params;
+                }
+
+                @Override
+                public Map<String, Object> getApplicationMap() {
+                    return applicationMap;
                 }
             };
         }
