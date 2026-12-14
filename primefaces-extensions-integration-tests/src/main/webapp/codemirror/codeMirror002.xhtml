@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:p="primefaces"
+      xmlns:pe="primefaces.extensions">
+
+    <f:view contentType="text/html;charset=UTF-8" encoding="UTF-8">
+        <h:head>
+            <link rel="icon" href="data:," />
+        </h:head>
+
+        <h:body>
+            <h:form id="form">
+                <pe:codeMirror id="editor" widgetVar="completeWidget" mode="javascript" value="ab"
+                               completeMethod="#{codeMirrorController.complete}"
+                               extraKeys="{ 'Ctrl-Space': function(cm) { PF('completeWidget').complete(); }}" />
+                <h:outputText id="token" value="#{codeMirrorController.lastToken}" />
+                <p:commandButton id="refresh" value="Refresh" process="@none" update="token" />
+            </h:form>
+        </h:body>
+    </f:view>
+
+</html>
