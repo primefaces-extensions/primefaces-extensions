@@ -53,6 +53,7 @@ inputplace/googleUsage
 inputplace/mapUsage
 kanban/basicUsage
 kanban/boardDrag
+kanban/cardLinks
 kanban/clientApi
 kanban/customData
 kanban/dragHandle

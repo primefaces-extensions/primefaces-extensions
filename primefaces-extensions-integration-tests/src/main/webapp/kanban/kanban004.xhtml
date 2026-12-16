@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="primefaces"
+      xmlns:pe="primefaces.extensions">
+
+    <f:view contentType="text/html;charset=UTF-8" encoding="UTF-8">
+        <h:head>
+            <link rel="icon" href="data:," />
+            <script type="text/javascript">
+                //<![CDATA[
+                function kanbanLinkExtender() {
+                    this.boards.forEach(function(board) {
+                        (board.item || []).forEach(function(item) {
+                            if (item.url) {
+                                item.title = '<a class="item-link" href="' + item.url + '" target="_blank" rel="noopener">' + item.linkText + '</a>' + item.title;
+                            }
+                            if (item.actionButton) {
+                                item.title += '<button type="button" class="item-action" onclick="window.itemActionClicks = (window.itemActionClicks || 0) + 1;">Action</button>';
+                            }
+                        });
+                    });
+                }
+                //]]>
+            </script>
+        </h:head>
+
+        <h:body>
+            <h:form id="form">
+                <pe:kanban id="linkKanban" ref="linkWidget"
+                           value="#{kanbanController.linkColumns}"
+                           extender="kanbanLinkExtender"
+                           widthBoard="200px" gutter="10px">
+                    <p:ajax event="itemClick" listener="#{kanbanController.onItemClick}"
+                            update="clickOutput clickCount" onstart="window.itemClickStarted = true;" />
+                </pe:kanban>
+
+                <div>
+                    <h:outputText id="clickOutput" value="#{kanbanController.lastClickedItem}" />
+                    <h:outputText id="clickCount" value="#{kanbanController.clickCount}" />
+                </div>
+            </h:form>
+        </h:body>
+    </f:view>
+
+</html>
