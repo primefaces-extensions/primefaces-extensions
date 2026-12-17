@@ -42,6 +42,9 @@
             #formClientApi .kanban-board header.kanban-backlog { background-color: #6366f1; color: #fff; }
             #formClientApi .kanban-board header.kanban-inprogress { background-color: #f59e0b; color: #fff; }
             #formClientApi .kanban-board header.kanban-done { background-color: #10b981; color: #fff; }
+            #formCardLinks .kanban-board header.kanban-todo { background-color: #4f46e5; color: #fff; }
+            #formCardLinks .kanban-board header.kanban-done { background-color: #16a34a; color: #fff; }
+            #formCardLinks .kanban-item a { font-weight: 600; margin-right: 6px; }
             .api-toolbar { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 6px; padding: 12px; margin-bottom: 12px; }
             .api-toolbar .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
             .api-toolbar .row:last-child { margin-bottom: 0; }
@@ -449,6 +452,36 @@
                         $(PrimeFaces.escapeClientId('formClientApi:itemIdInput')).val(args.itemId);
                     }
                 };
+            </h:outputScript>
+        </div>
+
+        <div class="card">
+            <!-- EXAMPLE: kanban/cardLinks -->
+            <h5>Card Links</h5>
+            <p>Use the <code>extender</code> to add links to item titles. Clicking a link navigates normally and does not fire the <i>itemClick</i> event; clicking the rest of the card still does.</p>
+            <h:form id="formCardLinks">
+                <p:messages id="messages" showSummary="true" showDetail="true" />
+
+                <pe:kanban id="kanban"
+                            ref="kanbanCardLinksWidget"
+                            value="#{kanbanCardLinksController.columns}"
+                            extender="kanbanCardLinksExtender"
+                            style="height:360px">
+                    <p:ajax event="itemClick" listener="#{kanbanCardLinksController.onItemClick}" update="messages" />
+                </pe:kanban>
+            </h:form>
+            <h:outputScript>
+                //<![CDATA[
+                function kanbanCardLinksExtender() {
+                    this.boards.forEach(function(board) {
+                        (board.item || []).forEach(function(item) {
+                            if (item.url) {
+                                item.title = '<a href="' + item.url + '" target="_blank" rel="noopener">' + item.linkText + '</a>' + item.title;
+                            }
+                        });
+                    });
+                }
+                //]]>
             </h:outputScript>
         </div>
 
