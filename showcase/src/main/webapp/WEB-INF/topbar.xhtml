@@ -3,9 +3,9 @@
 
     <div class="layout-topbar">
         <div class="layout-topbar-inner">
-            <a class="menu-button" role="button" tabindex="0" aria-label="Toggle menu">
+            <button type="button" class="menu-button" aria-label="Menu">
                 <i class="pi pi-bars" aria-hidden="true"></i>
-            </a>
+            </button>
             <h:link styleClass="logo" outcome="/index.xhtml" title="Showcase Home">
                 <p:graphicImage name="images/logo.svg" library="showcase" alt="PrimeFaces Extensions" width="148" height="21" />
             </h:link>
@@ -13,10 +13,10 @@
             <h:form styleClass="topbar-form">
                 <ul class="topbar-menu">
                 <li class="topbar-submenu">
-                        <a role="button" tabindex="0" aria-haspopup="true">
+                        <button type="button" aria-haspopup="true" aria-expanded="false">
                             <i class="pi pi-cog" aria-hidden="true"></i>
                             Settings
-                        </a>
+                        </button>
                         <ul class="connected-overlay-in">
                             <li class="topbar-submenu-header">Locale</li>
                             <p>Change the locale of the datepicker, schedule and client side validation messages.</p>
@@ -39,7 +39,7 @@
                         </ul>
                     </li>
                 <li class="topbar-submenu">
-                    <a role="button" tabindex="0" aria-haspopup="true"><i class="pi pi-graduation-cap" aria-hidden="true"></i>Resources</a>
+                    <button type="button" aria-haspopup="true" aria-expanded="false"><i class="pi pi-graduation-cap" aria-hidden="true"></i>Resources</button>
                     <ul class="connected-overlay-in">
                         <li><a href="https://github.com/primefaces-extensions/primefaces-extensions" target="_blank" rel="noopener noreferrer"><i class="pi pi-github"></i><span>Source Code</span></a></li>
                         <li><a href="https://github.com/primefaces-extensions/primefaces-extensions/issues" target="_blank" rel="noopener noreferrer"><i class="pi pi-exclamation-circle"></i><span>Issues</span></a></li>

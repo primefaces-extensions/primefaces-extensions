@@ -46,6 +46,11 @@
 
     .menu-button {
         display: none;
+        // a <button>: drop the native button look
+        background: transparent;
+        border: 0 none;
+        padding: 0;
+        font: inherit;
         color: var(--text-color);
         width: 56px;
         height: var(--layout-topbar-height);
@@ -110,7 +115,13 @@
             height: var(--layout-topbar-height);
             line-height: var(--layout-topbar-height);
 
-            > a {
+            > a,
+            > button {
+                // the submenu toggles are <button>s: drop the native button look
+                background: transparent;
+                border: 0 none;
+                margin: 0;
+                font-family: inherit;
                 text-decoration: none;
                 color: var(--text-color);
                 min-width: auto;
