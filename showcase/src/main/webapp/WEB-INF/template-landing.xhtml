@@ -45,11 +45,11 @@
             <pc:themeConfigurator id="themeConfigurator" presets="#{app.presetNames}"/>
             <div class="layout-mask"></div>
 
-            <div class="layout-landing-content">
+            <main class="layout-landing-content">
                 <ui:insert name="content">
                     <ui:insert name="implementation"/>
                 </ui:insert>
-            </div>
+            </main>
 
             <ui:include src="./footer.xhtml"/>
         </div>
