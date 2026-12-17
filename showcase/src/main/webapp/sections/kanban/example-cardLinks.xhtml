@@ -1,0 +1,37 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html"
+    xmlns:ui="jakarta.faces.facelets" xmlns:p="primefaces"
+    xmlns:pe="primefaces.extensions" xmlns:f="jakarta.faces.core">
+
+    <style>
+        #formCardLinks .kanban-board header.kanban-todo { background-color: #4f46e5; color: #fff; }
+        #formCardLinks .kanban-board header.kanban-done { background-color: #16a34a; color: #fff; }
+        #formCardLinks .kanban-item a { font-weight: 600; margin-right: 6px; }
+    </style>
+
+<!-- EXAMPLE-SOURCE-START -->
+    <h:form id="formCardLinks">
+        <p:messages id="messages" showSummary="true" showDetail="true" />
+
+        <pe:kanban id="kanban"
+                    widgetVar="kanbanCardLinksWidget"
+                    value="#{kanbanCardLinksController.columns}"
+                    extender="kanbanCardLinksExtender"
+                    style="height:360px">
+            <p:ajax event="itemClick" listener="#{kanbanCardLinksController.onItemClick}" update="messages" />
+        </pe:kanban>
+    </h:form>
+    <h:outputScript>
+        //<![CDATA[
+        function kanbanCardLinksExtender() {
+            this.boards.forEach(function(board) {
+                (board.item || []).forEach(function(item) {
+                    if (item.url) {
+                        item.title = '<a href="' + item.url + '" target="_blank" rel="noopener">' + item.linkText + '</a>' + item.title;
+                    }
+                });
+            });
+        }
+        //]]>
+    </h:outputScript>
+<!-- EXAMPLE-SOURCE-END -->
+</ui:composition>
