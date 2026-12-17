@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="primefaces"
+      xmlns:pe="primefaces.extensions">
+
+    <f:view contentType="text/html;charset=UTF-8" encoding="UTF-8">
+        <h:head>
+            <link rel="icon" href="data:," />
+        </h:head>
+
+        <h:body>
+            <h:form id="form">
+                <pe:kanban id="basic" widgetVar="basicWidget"
+                           value="#{kanbanController.basicColumns}"
+                           styleClass="custom-kanban"
+                           style="min-height: 300px;"
+                           widthBoard="180px"
+                           gutter="10px"
+                           addItemButton="true"
+                           bindContextMenu="ctxMenu">
+                    <p:ajax event="drop" listener="#{kanbanController.onDrop}" update="dropOutput dropCount" />
+                    <p:ajax event="itemAdd" listener="#{kanbanController.onAddItem}" update="basic addOutput addCount" />
+                    <p:ajax event="itemClick" listener="#{kanbanController.onItemClick}" update="clickOutput clickCount" />
+                    <p:ajax event="itemRightClick" listener="#{kanbanController.onItemRightClick}" update="rightClickOutput rightClickCount" />
+                </pe:kanban>
+
+                <p:contextMenu id="ctxMenu" for="basic" widgetVar="ctxMenu" targetFilter=".kanban-item">
+                    <p:menuitem id="deleteMenuItem" value="Delete"
+                                actionListener="#{kanbanController.deleteRightClickedItem}"
+                                process="@this" update="basic" />
+                </p:contextMenu>
+
+                <div>
+                    <h:outputText id="dropOutput" value="#{kanbanController.lastDrop}" />
+                    <h:outputText id="dropCount" value="#{kanbanController.dropCount}" />
+                    <h:outputText id="addOutput" value="#{kanbanController.lastAddedColumn}" />
+                    <h:outputText id="addCount" value="#{kanbanController.addCount}" />
+                    <h:outputText id="clickOutput" value="#{kanbanController.lastClickedItem}" />
+                    <h:outputText id="clickCount" value="#{kanbanController.clickCount}" />
+                    <h:outputText id="rightClickOutput" value="#{kanbanController.lastRightClickedItem}" />
+                    <h:outputText id="rightClickCount" value="#{kanbanController.rightClickCount}" />
+                </div>
+            </h:form>
+        </h:body>
+    </f:view>
+
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="primefaces"
+      xmlns:pe="primefaces.extensions">
+
+    <f:view contentType="text/html;charset=UTF-8" encoding="UTF-8">
+        <h:head>
+            <link rel="icon" href="data:," />
+            <script type="text/javascript">
+                //<![CDATA[
+                function testKanbanExtender() {
+                    window.kanbanExtenderCalled = true;
+                    this.cfg.itemHandleOptions = {
+                        customCssHandler: 'custom_grip',
+                        customCssIconHandler: 'custom_grip_icon'
+                    };
+                    this.boards.forEach(function(board) {
+                        (board.item || []).forEach(function(item) {
+                            if (item.priority) {
+                                item.title += '<span class="ext-badge">' + item.priority + '</span>';
+                            }
+                        });
+                    });
+                }
+                //]]>
+            </script>
+        </h:head>
+
+        <h:body>
+            <h:form id="form">
+                <pe:kanban id="layoutKanban" widgetVar="layoutWidget"
+                           value="#{kanbanController.layoutColumns}"
+                           gutter="#{kanbanController.gutter}"
+                           widthBoard="#{kanbanController.widthBoard}"
+                           responsivePercentage="#{kanbanController.responsivePercentage}" />
+
+                <p:commandButton id="enableResponsive" value="Enable Responsive"
+                                 actionListener="#{kanbanController.enableResponsive}"
+                                 process="@this" update="layoutKanban" />
+
+                <pe:kanban id="extenderKanban" widgetVar="extenderWidget"
+                           value="#{kanbanController.extenderColumns}"
+                           dragHandle="true"
+                           extender="testKanbanExtender"
+                           widthBoard="180px" gutter="10px" />
+
+                <pe:kanban id="apiKanban" widgetVar="apiWidget"
+                           value="#{kanbanController.apiColumns}"
+                           widthBoard="180px" gutter="10px" />
+
+                <p:commandButton id="openDialogButton" type="button" value="Open Dialog"
+                                 onclick="PF('dlgWidget').show();" />
+
+                <p:dialog id="dlg" widgetVar="dlgWidget" header="Kanban Dialog" width="600" modal="true">
+                    <pe:kanban id="dialogKanban" widgetVar="dialogWidget"
+                               value="#{kanbanController.dialogColumns}"
+                               widthBoard="180px" gutter="10px" />
+                </p:dialog>
+            </h:form>
+        </h:body>
+    </f:view>
+
+</html>

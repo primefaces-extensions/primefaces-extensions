@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="primefaces"
+      xmlns:pe="primefaces.extensions">
+
+    <f:view contentType="text/html;charset=UTF-8" encoding="UTF-8">
+        <h:head>
+            <link rel="icon" href="data:," />
+        </h:head>
+
+        <h:body>
+            <h:form id="form">
+                <pe:kanban id="nonDraggable" widgetVar="nonDraggableWidget"
+                           value="#{kanbanController.nonDraggableColumns}"
+                           draggable="false" dragBoards="false"
+                           widthBoard="180px" gutter="10px">
+                    <p:ajax event="drop" listener="#{kanbanController.onDrop}" update="dropOutput dropCount" />
+                </pe:kanban>
+
+                <pe:kanban id="restricted" widgetVar="restrictedWidget"
+                           value="#{kanbanController.restrictedColumns}"
+                           widthBoard="180px" gutter="10px">
+                    <p:ajax event="drop" listener="#{kanbanController.onDrop}" update="dropOutput dropCount" />
+                </pe:kanban>
+
+                <pe:kanban id="boardDrag" widgetVar="boardDragWidget"
+                           value="#{kanbanController.boardDragColumns}"
+                           dragBoards="true"
+                           widthBoard="180px" gutter="10px">
+                    <p:ajax event="dragBoard" listener="#{kanbanController.onDragBoard}" update="dragBoardOutput dragBoardCount" />
+                    <p:ajax event="dragendBoard" listener="#{kanbanController.onDragendBoard}" update="dragendBoardOutput dragendBoardCount" />
+                </pe:kanban>
+
+                <pe:kanban id="lockedBoards" widgetVar="lockedBoardsWidget"
+                           value="#{kanbanController.lockedBoardColumns}"
+                           dragBoards="false"
+                           widthBoard="180px" gutter="10px" />
+
+                <pe:kanban id="handleKanban" widgetVar="handleWidget"
+                           value="#{kanbanController.handleColumns}"
+                           dragHandle="true"
+                           widthBoard="180px" gutter="10px">
+                    <p:ajax event="drop" listener="#{kanbanController.onDrop}" update="dropOutput dropCount" />
+                </pe:kanban>
+
+                <pe:kanban id="touchKanban" widgetVar="touchWidget"
+                           value="#{kanbanController.touchColumns}"
+                           touchDraggable="#{kanbanController.touchDraggable}"
+                           widthBoard="180px" gutter="10px" />
+
+                <p:commandButton id="toggleTouch" value="Toggle Touch"
+                                 actionListener="#{kanbanController.toggleTouchDraggable}"
+                                 process="@this" update="touchKanban" />
+
+                <div>
+                    <h:outputText id="dropOutput" value="#{kanbanController.lastDrop}" />
+                    <h:outputText id="dropCount" value="#{kanbanController.dropCount}" />
+                    <h:outputText id="dragBoardOutput" value="#{kanbanController.lastDraggedBoard}" />
+                    <h:outputText id="dragBoardCount" value="#{kanbanController.dragBoardCount}" />
+                    <h:outputText id="dragendBoardOutput" value="#{kanbanController.lastDragendBoard}" />
+                    <h:outputText id="dragendBoardCount" value="#{kanbanController.dragendBoardCount}" />
+                </div>
+            </h:form>
+        </h:body>
+    </f:view>
+
+</html>
