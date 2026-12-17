@@ -54,6 +54,7 @@ public class KanbanController implements Serializable {
     private List<KanbanColumn> extenderColumns;
     private List<KanbanColumn> apiColumns;
     private List<KanbanColumn> dialogColumns;
+    private List<KanbanColumn> linkColumns;
 
     private String lastDrop;
     private int dropCount;
@@ -87,6 +88,7 @@ public class KanbanController implements Serializable {
         initExtenderColumns();
         initApiColumns();
         initDialogColumns();
+        initLinkColumns();
     }
 
     private void initBasicColumns() {
@@ -236,6 +238,20 @@ public class KanbanController implements Serializable {
         dialogColumns.add(done);
     }
 
+    private void initLinkColumns() {
+        linkColumns = new ArrayList<>();
+        final KanbanColumn todo = new KanbanColumn("lk-todo", "Links To Do");
+        final KanbanItem linkItem = new KanbanItem("link1", "Linked Task");
+        linkItem.putData("url", "kanban001.xhtml");
+        linkItem.putData("linkText", "#1");
+        todo.addItem(linkItem);
+        final KanbanItem buttonItem = new KanbanItem("link2", "Button Task");
+        buttonItem.putData("actionButton", Boolean.TRUE);
+        todo.addItem(buttonItem);
+        todo.addItem(new KanbanItem("link3", "Plain Task"));
+        linkColumns.add(todo);
+    }
+
     public void onDrop(final KanbanDragEvent event) {
         dropCount++;
         lastDrop = event.getItemId() + ":" + event.getSourceColumnId() + "->" + event.getTargetColumnId() + "@" + event.getNewPosition();
@@ -340,6 +356,10 @@ public class KanbanController implements Serializable {
 
     public List<KanbanColumn> getDialogColumns() {
         return dialogColumns;
+    }
+
+    public List<KanbanColumn> getLinkColumns() {
+        return linkColumns;
     }
 
     public String getLastDrop() {

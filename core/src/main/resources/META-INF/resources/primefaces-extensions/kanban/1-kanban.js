@@ -86,6 +86,7 @@ if (PrimeFaces.widget) {
             };
 
             this.instance = new jKanban(options);
+            this._bindInteractiveItemClicks();
 
             if (this.cfg.touchDraggable === true) {
                 this._bindTouchEvents();
@@ -233,6 +234,10 @@ if (PrimeFaces.widget) {
         }
 
         _cleanup() {
+            if (this._interactiveObserver) {
+                this._interactiveObserver.disconnect();
+                this._interactiveObserver = null;
+            }
             if (this.instance) {
                 if (this.instance.drake && this.instance.drake.destroy) {
                     this.instance.drake.destroy();
@@ -259,6 +264,40 @@ if (PrimeFaces.widget) {
             }
         }
 
+        // jKanban calls preventDefault() for any click that bubbles to an item;
+        // stop clicks on interactive elements at the target so they work natively.
+        _bindInteractiveItemClicks() {
+            var container = document.getElementById(this.id);
+            if (!container) return;
+            var selector = 'a, button, input, select, textarea, label';
+            var bound = new WeakSet();
+            var bind = function(node) {
+                if (!node || node.nodeType !== 1) return;
+                var elements = node.matches && node.matches(selector) ? [node] : [];
+                if (node.querySelectorAll) {
+                    elements = elements.concat(Array.prototype.slice.call(node.querySelectorAll(selector)));
+                }
+                for (var i = 0; i < elements.length; i++) {
+                    var el = elements[i];
+                    if (bound.has(el)) continue;
+                    bound.add(el);
+                    el.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                    });
+                }
+            };
+            this._interactiveObserver = new MutationObserver(function(mutations) {
+                for (var i = 0; i < mutations.length; i++) {
+                    var added = mutations[i].addedNodes;
+                    for (var j = 0; j < added.length; j++) {
+                        bind(added[j]);
+                    }
+                }
+            });
+            this._interactiveObserver.observe(container, { childList: true, subtree: true });
+            bind(container);
+        }
+
         _bindTouchEvents() {
             var $this = this;
             var container = document.getElementById(this.id);
@@ -269,7 +308,7 @@ if (PrimeFaces.widget) {
 
             this._touchStartHandler = function(e) {
                 var item = e.target.closest('.kanban-item');
-                if (!item) return;
+                if (!item || e.target.closest('a, button, input, select, textarea, label')) return;
                 e.preventDefault();
                 $this._touchDragging = true;
                 var touch = e.touches[0];
