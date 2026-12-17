@@ -47,7 +47,7 @@ App = {
     _bindEvents: function() {
         var $this = this;
 
-        this.topbarMenu.find('> .topbar-submenu > a').off('click').on('click', function() {
+        this.topbarMenu.find('> .topbar-submenu > button').off('click').on('click', function() {
             var item = $(this).parent();
 
             item.siblings('.topbar-submenu-active').removeClass('topbar-submenu-active');
@@ -128,6 +128,7 @@ App = {
 
     hideTopbarSubmenu: function(item) {
         var submenu = item.children('ul');
+        item.children('button').attr('aria-expanded', 'false');
         submenu.addClass('connected-overlay-out');
 
         setTimeout(function () {
@@ -138,6 +139,7 @@ App = {
 
     showTopbarSubmenu: function(item) {
         item.addClass('topbar-submenu-active');
+        item.children('button').attr('aria-expanded', 'true');
     },
 
     isMenuButton: function(element) {

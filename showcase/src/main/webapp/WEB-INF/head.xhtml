@@ -1,0 +1,21 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:ui="jakarta.faces.facelets">
+
+    <!-- Shared <h:head> resources of template.xhtml and template-landing.xhtml -->
+
+    <!-- data-dark for the code highlighting, before the first paint: not moved to the bottom -->
+    <script src="#{resource['theming:scheme.js']}" data-p-no-move="true"></script>
+
+    <h:outputStylesheet name="primeflex/4.0.0/primeflex.min.css" library="webjars" />
+    <h:outputStylesheet name="css/flags/flags.css" library="showcase"/>
+    <!-- maps the variables of the showcase layout to the tokens of the theme -->
+    <h:outputStylesheet name="theming/showcase.css"/>
+    <!-- Font Awesome: used by the PrimeFaces Extensions examples -->
+    <h:outputStylesheet name="font-awesome/7.2.0/css/all.min-jsf.css" library="webjars"/>
+    <h:outputStylesheet name="font-awesome/7.2.0/css/v4-shims.min-jsf.css" library="webjars"/>
+
+    <h:outputScript name="jquery/jquery.js" library="primefaces"/>
+    <h:outputScript name="locales/locale-#{app.locale.language}.js" library="primefaces"/>
+
+</ui:composition>

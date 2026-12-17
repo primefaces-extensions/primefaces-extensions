@@ -177,7 +177,8 @@
 @media screen and (max-width: 800px) {
     .layout-topbar {
         .topbar-menu {
-            > li > a > .pi {
+            > li > a > .pi,
+            > li > button > .pi {
                 display: none;
             }
         }

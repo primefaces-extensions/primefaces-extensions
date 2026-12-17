@@ -13,26 +13,14 @@
         <f:facet name="first">
             <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
             <meta name="mobile-web-app-capable" content="yes"/>
-            <meta name="description" content="PrimeFaces Extensions Showcase"/>
+            <meta name="description" content="Live demos with source code of PrimeFaces Extensions: open source JSF components built on top of PrimeFaces."/>
             <link href="#{resource['showcase:images/favicon.svg']}" rel="icon" type="image/svg+xml"/>
             <link href="#{resource['showcase:images/favicon-32x32.png']}" rel="icon" type="image/png" sizes="32x32"/>
             <link href="#{resource['showcase:images/favicon-16x16.png']}" rel="icon" type="image/png" sizes="16x16"/>
         </f:facet>
         <title>PrimeFaces Extensions - Components for PrimeFaces</title>
 
-        <!-- data-dark for the code highlighting, before the first paint: not moved to the bottom -->
-        <script src="#{resource['theming:scheme.js']}" data-p-no-move="true"></script>
-
-        <h:outputStylesheet name="primeflex/4.0.0/primeflex.min.css" library="webjars" />
-        <h:outputStylesheet name="css/flags/flags.css" library="showcase"/>
-        <!-- maps the variables of the showcase layout to the tokens of the theme -->
-        <h:outputStylesheet name="theming/showcase.css"/>
-        <!-- Font Awesome: used by the PrimeFaces Extensions examples -->
-        <h:outputStylesheet name="font-awesome/7.2.0/css/all.min-jsf.css" library="webjars"/>
-        <h:outputStylesheet name="font-awesome/7.2.0/css/v4-shims.min-jsf.css" library="webjars"/>
-
-        <h:outputScript name="jquery/jquery.js" library="primefaces"/>
-        <h:outputScript name="locales/locale-#{app.locale.language}.js" library="primefaces"/>
+        <ui:include src="./head.xhtml"/>
 
         <ui:insert name="head"/>
     </h:head>
@@ -45,11 +33,11 @@
             <pc:themeConfigurator id="themeConfigurator" presets="#{app.presetNames}"/>
             <div class="layout-mask"></div>
 
-            <div class="layout-landing-content">
+            <main class="layout-landing-content">
                 <ui:insert name="content">
                     <ui:insert name="implementation"/>
                 </ui:insert>
-            </div>
+            </main>
 
             <ui:include src="./footer.xhtml"/>
         </div>
@@ -69,9 +57,6 @@
 
         <h:outputStylesheet name="css/layout/layout.css" library="showcase"/>
         <h:outputScript name="script/layout.js" library="showcase" />
-        <!-- kept for parity with the PF showcase markdown documentation sidebar -->
-        <h:outputScript name="script/marked.min.js" library="showcase" />
-        <h:outputScript name="script/purify.min.js" library="showcase" />
         <h:outputScript name="script/shiki-highlight.js" library="showcase" />
         </f:view>
     </h:body>

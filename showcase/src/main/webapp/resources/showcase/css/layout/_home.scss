@@ -1244,6 +1244,10 @@
         color: var(--primary-color);
         font-weight: 600;
         text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        min-height: 24px;
+        min-width: 24px;
 
         &:hover {
             text-decoration: underline;
