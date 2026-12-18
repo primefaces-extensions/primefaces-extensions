@@ -58,7 +58,7 @@
         <dependency>
             <groupId>org.glassfish.jaxb</groupId>
             <artifactId>jaxb-runtime</artifactId>
-            <version>4.0.9</version>
+            <version>4.0.10</version>
         </dependency>
         <!-- PrimeFaces -->
         <dependency>
@@ -379,7 +379,7 @@
                 <hibernate-validator.version>9.2.0.Final</hibernate-validator.version>
                 <myfaces.version>4.1.4</myfaces.version>
                 <omnifaces.version>4.7.20</omnifaces.version>
-                <resteasy.version>7.0.6.Final</resteasy.version>
+                <resteasy.version>7.0.7.Final</resteasy.version>
                 <weld.version>6.0.4.Final</weld.version>
             </properties>
         </profile>
