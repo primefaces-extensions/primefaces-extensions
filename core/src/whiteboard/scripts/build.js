@@ -10,6 +10,9 @@ const excalidrawProdDir = path.join(projectDir, 'node_modules', '@excalidraw', '
 const outputDir = process.argv[2]
     ? path.resolve(process.argv[2])
     : path.resolve(projectDir, '..', '..', 'target', 'generated-sources', 'whiteboard');
+// The esbuild meta file lists the npm packages that are really bundled, read by src/sbom/sbom.mjs for the SBOM.
+// Outside outputDir, so it is not shipped.
+const metafilePath = path.resolve(projectDir, '..', '..', 'target', 'sbom', 'whiteboard.metafile.json');
 
 const INLINE_FONT_FAMILIES = new Set([
     'Cascadia',
@@ -64,7 +67,9 @@ async function run() {
 
     const outJs = path.join(outputDir, '0-excalidraw.min.js');
 
-    await esbuild.build({
+    const result = await esbuild.build({
+        absWorkingDir: projectDir,
+        metafile: true,
         entryPoints: [entryFile],
         bundle: true,
         minify: true,
@@ -80,6 +85,9 @@ async function run() {
         outfile: outJs,
         plugins: [createInlineCanvasFontsPlugin()]
     });
+
+    fs.mkdirSync(path.dirname(metafilePath), { recursive: true });
+    fs.writeFileSync(metafilePath, JSON.stringify(result.metafile), 'utf8');
 
     const outCss = path.join(outputDir, '0-excalidraw.min.css');
     if (!fs.existsSync(outJs) || !fs.existsSync(outCss)) {

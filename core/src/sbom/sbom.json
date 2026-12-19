@@ -1,0 +1,362 @@
+{
+    "$comment": "Input of src/sbom/sbom.mjs, which writes META-INF/sbom/primefaces-extensions-frontend.cdx.json. Paths are relative to this file. When you add, upgrade or remove a library copied into META-INF/resources by hand, update 'vendored'; the build fails if a .js/.css file there is not listed. See .claude/skills/updating-third-party-libraries/SKILL.md.",
+    "component": {
+        "group": "org.primefaces.extensions",
+        "name": "primefaces-extensions"
+    },
+    "npmProjects": [
+        { "dir": "../markdowneditor", "bundles": ["easymde"] },
+        { "dir": "../orgchart", "bundles": ["orgchart", "html2canvas", "jspdf"] },
+        { "dir": "../suneditor", "bundles": ["suneditor"] },
+        { "dir": "../whiteboard", "bundles": ["@excalidraw/excalidraw", "react", "react-dom"], "metafile": "../../target/sbom/whiteboard.metafile.json" }
+    ],
+    "licenseOverrides": {
+        "khroma": "MIT"
+    },
+    "resourceRoot": "../main/resources/META-INF/resources/primefaces-extensions",
+    "ignore": [
+        "monacoeditor/node_modules/**"
+    ],
+    "firstParty": [
+        "*/*-widget.js",
+        "*/*-widget.css",
+        "calculator/3-calculator.js",
+        "clockpicker/1-pfe-component.css",
+        "codemirror/widget.js",
+        "commandpalette/commandpalette.css",
+        "core/**",
+        "dynaform/**",
+        "faceauth/1-faceauth.css",
+        "fluidgrid/fluidgrid.css",
+        "fluidgrid/fluidgrid.js",
+        "gantt/gantt.css",
+        "gchart/**",
+        "imageareaselect/1-imageareaselect.js",
+        "imagerotateandresize/**",
+        "imagezoom/1-imagezoom.css",
+        "inputplace/inputplace.css",
+        "jquery-plugins/2-jquery-ui-shim.js",
+        "kanban/1-kanban.css",
+        "kanban/1-kanban.js",
+        "keynote/widget.js",
+        "layout/1-layout.js",
+        "layout/layout.css",
+        "legend/**",
+        "lightswitch/**",
+        "mark/marktext.js",
+        "markdowneditor/1-markdowneditor.css",
+        "masterdetail/**",
+        "metergroup/**",
+        "ml/**",
+        "monacoeditor/**",
+        "orgchart/style.css",
+        "osmap/**",
+        "qrcode/1-qrcode.js",
+        "session/**",
+        "sheet/1-sheet.css",
+        "sheet/1-sheet.js",
+        "slideout/1-slideout.js",
+        "speedtest/**",
+        "timepicker/1-timepicker.css",
+        "timepicker/1-timepicker.js",
+        "timer/**",
+        "tooltip/1-tooltip.js",
+        "waypoint/1-waypoint.js"
+    ],
+    "vendored": [
+        {
+            "name": "jquery.calculator",
+            "version": "2.0.1",
+            "purl": "pkg:github/kbwood/calculator@2.0.1",
+            "license": "MIT",
+            "url": "https://github.com/kbwood/calculator",
+            "files": ["calculator/0-jquery.calculator.plugin.js", "calculator/1-jquery.calculator.js", "calculator/2-query.calculator-*.js", "calculator/jquery.calculator.css"]
+        },
+        {
+            "name": "clipboard",
+            "version": "2.0.11",
+            "purl": "pkg:npm/clipboard@2.0.11",
+            "license": "MIT",
+            "url": "https://github.com/zenorocha/clipboard.js",
+            "files": ["clipboard/0-clipboard.js"]
+        },
+        {
+            "name": "clockpicker",
+            "version": null,
+            "purl": "pkg:github/weareoutman/clockpicker",
+            "license": "MIT",
+            "url": "https://github.com/weareoutman/clockpicker",
+            "files": ["clockpicker/0-clockpicker.css", "clockpicker/0-clockpicker.js"],
+            "notes": "Upstream is abandoned; maintained and heavily modified by PrimeFaces Extensions, version unknown"
+        },
+        {
+            "name": "codemirror",
+            "version": "5.23.0",
+            "purl": "pkg:npm/codemirror@5.23.0",
+            "license": "MIT",
+            "url": "https://github.com/codemirror/codemirror5",
+            "files": ["codemirror/LICENSE", "codemirror/lib/**", "codemirror/theme/**"]
+        },
+        {
+            "group": "@zxing",
+            "name": "library",
+            "version": "0.21.3",
+            "purl": "pkg:npm/%40zxing/library@0.21.3",
+            "license": "Apache-2.0",
+            "url": "https://github.com/zxing-js/library",
+            "files": ["codescanner/zxing.min.js"]
+        },
+        {
+            "name": "countup.js",
+            "version": "2.0.7",
+            "purl": "pkg:npm/countup.js@2.0.7",
+            "license": "MIT",
+            "url": "https://github.com/inorganik/countUp.js",
+            "files": ["counter/0-counter.js", "counter/countUp.d.ts"]
+        },
+        {
+            "name": "card",
+            "version": null,
+            "purl": "pkg:github/melloware/card",
+            "license": "MIT",
+            "url": "https://github.com/melloware/card/tree/primefaces",
+            "files": ["creditcard/0-card.js", "creditcard/card.css", "creditcard/payment.ts"],
+            "notes": "Fork of the abandoned jessepollak/card (with jessepollak/payment bundled), maintained and modified by PrimeFaces Extensions, see creditcard/readme.txt"
+        },
+        {
+            "name": "echarts",
+            "version": "6.1.0",
+            "purl": "pkg:npm/echarts@6.1.0",
+            "license": "Apache-2.0",
+            "url": "https://github.com/apache/echarts",
+            "files": ["echarts/0-echarts.js", "echarts/1-dark.js", "echarts/2-light.js"],
+            "notes": "Includes zrender (BSD-3-Clause)"
+        },
+        {
+            "name": "masonry-layout",
+            "version": "4.1.1",
+            "purl": "pkg:npm/masonry-layout@4.1.1",
+            "license": "MIT",
+            "url": "https://github.com/desandro/masonry",
+            "files": ["fluidgrid/0-masonry.pkgd.js"]
+        },
+        {
+            "name": "imagesloaded",
+            "version": "4.1.1",
+            "purl": "pkg:npm/imagesloaded@4.1.1",
+            "license": "MIT",
+            "url": "https://github.com/desandro/imagesloaded",
+            "files": ["fluidgrid/1-imagesloaded.pkgd.js"]
+        },
+        {
+            "name": "fuzzysort",
+            "version": null,
+            "purl": "pkg:npm/fuzzysort",
+            "license": "MIT",
+            "url": "https://github.com/farzher/fuzzysort",
+            "files": ["fuzzysearch/0-fuzzysearch.js"],
+            "notes": "Renamed to fuzzysearch, version unknown"
+        },
+        {
+            "name": "frappe-gantt",
+            "version": null,
+            "purl": "pkg:npm/frappe-gantt",
+            "license": "MIT",
+            "url": "https://github.com/frappe/gantt",
+            "files": ["gantt/0-frappe-gantt.js", "gantt/frappe-gantt.css"],
+            "notes": "Version unknown"
+        },
+        {
+            "name": "imgareaselect",
+            "version": "1.0.0-rc.1",
+            "purl": "pkg:github/odyniec/imgareaselect@1.0.0-rc.1",
+            "license": "MIT OR GPL-2.0-only",
+            "url": "https://github.com/odyniec/imgareaselect",
+            "files": ["imageareaselect/0-jquery.imgareaselect.js", "imageareaselect/jquery.imgareaselect.css", "imageareaselect/*.gif"]
+        },
+        {
+            "name": "medium-zoom",
+            "version": "1.0.6",
+            "purl": "pkg:npm/medium-zoom@1.0.6",
+            "license": "MIT",
+            "url": "https://github.com/francoischalifour/medium-zoom",
+            "files": ["imagezoom/0-medium-zoom.js"]
+        },
+        {
+            "name": "jquery-ui",
+            "version": "1.14.1",
+            "purl": "pkg:npm/jquery-ui@1.14.1",
+            "license": "MIT",
+            "url": "https://github.com/jquery/jquery-ui",
+            "files": ["inputplace/0-jquery.autocomplete.js", "jquery-plugins/0-jquery-ui.js", "jquery-plugins/jquery-ui.LICENSE.txt"],
+            "notes": "Subsets only: Core, Widget, Position, Keycode, Focusable, Tabbable, Menu and Autocomplete"
+        },
+        {
+            "name": "jquery-mousewheel",
+            "version": "3.2.2",
+            "purl": "pkg:npm/jquery-mousewheel@3.2.2",
+            "license": "MIT",
+            "url": "https://github.com/jquery/jquery-mousewheel",
+            "files": ["jquery-plugins/1-jquery.mousewheel.js"]
+        },
+        {
+            "name": "jkanban",
+            "version": null,
+            "purl": "pkg:npm/jkanban",
+            "license": "MIT",
+            "url": "https://github.com/riktar/jkanban",
+            "files": ["kanban/0-jkanban.css", "kanban/0-jkanban.js"],
+            "notes": "Includes dragula (MIT), version unknown"
+        },
+        {
+            "name": "reveal.js",
+            "version": "5.1.0",
+            "purl": "pkg:npm/reveal.js@5.1.0",
+            "license": "MIT",
+            "url": "https://github.com/hakimel/reveal.js",
+            "files": ["keynote/LICENSE", "keynote/lib/**", "keynote/plugin/**", "keynote/theme/**"],
+            "notes": "Themes include the League Gothic and Source Sans Pro fonts (OFL-1.1)"
+        },
+        {
+            "name": "layout",
+            "version": "2.0.1",
+            "purl": "pkg:github/gedmarc/layout@2.0.1",
+            "license": "MIT OR GPL-2.0-only",
+            "url": "https://github.com/GedMarc/layout",
+            "files": ["layout/0-jquery.layout.js", "layout/*.gif"],
+            "notes": "jQuery UI Layout by Kevin Dalman, maintained fork"
+        },
+        {
+            "name": "leaflet",
+            "version": "1.9.4",
+            "purl": "pkg:npm/leaflet@1.9.4",
+            "license": "BSD-2-Clause",
+            "url": "https://github.com/Leaflet/Leaflet",
+            "files": ["leaflet/leaflet.css", "leaflet/leaflet.js", "leaflet/images/layers*.png", "leaflet/images/marker-*.png"]
+        },
+        {
+            "name": "leaflet.fullscreen",
+            "version": null,
+            "purl": "pkg:github/leaflet/leaflet.fullscreen",
+            "license": "ISC",
+            "url": "https://github.com/Leaflet/Leaflet.fullscreen",
+            "files": ["leaflet/leaflet.fullscreen.css", "leaflet/leaflet.fullscreen.min.js", "leaflet/images/fullscreen*.png"],
+            "notes": "Version unknown"
+        },
+        {
+            "name": "leaflet.loading",
+            "version": null,
+            "purl": "pkg:github/ebrelsford/leaflet.loading",
+            "license": "MIT",
+            "url": "https://github.com/ebrelsford/Leaflet.loading",
+            "files": ["leaflet/leaflet.loading.css", "leaflet/leaflet.loading.js"],
+            "notes": "Version unknown"
+        },
+        {
+            "name": "mark.js",
+            "version": "9.0.0",
+            "purl": "pkg:github/julmot/mark.js@9.0.0",
+            "license": "MIT",
+            "url": "https://github.com/julmot/mark.js",
+            "files": ["mark/mark.js"]
+        },
+        {
+            "name": "jquery-qrcode",
+            "version": "0.17.0",
+            "purl": "pkg:npm/jquery-qrcode@0.17.0",
+            "license": "MIT",
+            "url": "https://github.com/lrsjng/jquery-qrcode",
+            "files": ["qrcode/0-jquery.qrcode.js"]
+        },
+        {
+            "name": "handsontable",
+            "version": "6.2.2",
+            "purl": "pkg:npm/handsontable@6.2.2",
+            "license": "MIT",
+            "url": "https://github.com/handsontable/handsontable",
+            "files": ["sheet/0-handsontable.full.css", "sheet/0-handsontable.full.js", "sheet/0-handsontable.lang.js"],
+            "notes": "The last MIT version. The full build includes moment, numbro and pikaday, listed separately"
+        },
+        {
+            "name": "moment",
+            "version": "2.20.1",
+            "purl": "pkg:npm/moment@2.20.1",
+            "license": "MIT",
+            "url": "https://github.com/moment/moment",
+            "files": ["sheet/0-handsontable.full.js"],
+            "notes": "Bundled in the Handsontable full build",
+            "shared": true
+        },
+        {
+            "name": "pikaday",
+            "version": null,
+            "purl": "pkg:npm/pikaday",
+            "license": "MIT OR BSD-3-Clause",
+            "url": "https://github.com/Pikaday/Pikaday",
+            "files": ["sheet/0-handsontable.full.js"],
+            "notes": "Bundled in the Handsontable full build, version unknown",
+            "shared": true
+        },
+        {
+            "name": "numbro",
+            "version": "2.1.1",
+            "purl": "pkg:npm/numbro@2.1.1",
+            "license": "MIT",
+            "url": "https://github.com/BenjaminVadant/numbro",
+            "files": ["sheet/0-handsontable.numbro.lang.js"],
+            "notes": "Also bundled in the Handsontable full build"
+        },
+        {
+            "name": "jquery.tabSlideOut",
+            "version": "2.5",
+            "purl": "pkg:github/hawk-ip/jquery.tabslideout.js@2.5",
+            "license": "GPL-3.0-only",
+            "url": "https://github.com/hawk-ip/jquery.tabSlideOut.js",
+            "files": ["slideout/0-jquery.tabSlideOut.js", "slideout/jquery.tabSlideOut.css"]
+        },
+        {
+            "name": "timeago",
+            "version": "1.6.7",
+            "purl": "pkg:npm/timeago@1.6.7",
+            "license": "MIT",
+            "url": "https://github.com/rmm5t/jquery-timeago",
+            "files": ["timeago/0-jquery.timeago.js"]
+        },
+        {
+            "name": "timepicker",
+            "version": "0.3.3",
+            "purl": "pkg:github/fgelinas/timepicker@0.3.3",
+            "license": "MIT OR GPL-2.0-only",
+            "url": "https://github.com/fgelinas/timepicker",
+            "files": ["timepicker/0-jquery.ui.timepicker.css", "timepicker/0-jquery.ui.timepicker.js", "timepicker/changes.txt"],
+            "notes": "Patched by PrimeFaces Extensions, see timepicker/changes.txt"
+        },
+        {
+            "name": "qtip2",
+            "version": "3.0.3",
+            "purl": "pkg:npm/qtip2@3.0.3",
+            "license": "MIT",
+            "url": "https://github.com/qTip2/qTip2",
+            "files": ["tooltip/0-jquery.qtip.js", "tooltip/jquery.qtip.css", "tooltip/changes.txt"],
+            "notes": "Patched by PrimeFaces Extensions, see tooltip/changes.txt"
+        },
+        {
+            "name": "waypoints",
+            "version": "2.0.5",
+            "purl": "pkg:npm/waypoints@2.0.5",
+            "license": "MIT",
+            "url": "https://github.com/imakewebthings/waypoints",
+            "files": ["waypoint/0-jquery.waypoints.js"],
+            "notes": "Patched by PrimeFaces Extensions for jQuery 3"
+        },
+        {
+            "name": "pdfjs-dist",
+            "version": "6.5.438",
+            "purl": "pkg:npm/pdfjs-dist@6.5.438",
+            "license": "Apache-2.0",
+            "url": "https://github.com/mozilla/pdf.js",
+            "files": ["documentviewer/**"],
+            "notes": "Legacy build with the viewer, patched by PrimeFaces Extensions, see .claude/skills/upgrading-pdfjs. Includes CMaps, standard fonts, ICC profiles and WebAssembly decoders under their own licenses"
+        }
+    ]
+}

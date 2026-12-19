@@ -729,6 +729,18 @@
                             <arguments>run build -- ${project.build.directory}/generated-sources/whiteboard</arguments>
                         </configuration>
                     </execution>
+                    <!-- CycloneDX SBOM of the third-party JavaScript/CSS in META-INF/resources, see src/sbom/sbom.mjs -->
+                    <execution>
+                        <id>sbom-frontend</id>
+                        <phase>generate-resources</phase>
+                        <goals>
+                            <goal>npm</goal>
+                        </goals>
+                        <configuration>
+                            <workingDirectory>${main.basedir}/src/sbom</workingDirectory>
+                            <arguments>run sbom -- --config ${project.basedir}/src/sbom/sbom.json --version ${project.version} --out ${project.build.outputDirectory}/META-INF/sbom/primefaces-extensions-frontend.cdx.json</arguments>
+                        </configuration>
+                    </execution>
                     <!-- Install node -->
                     <execution>
                         <id>pfe-install-node-and-npm</id>
