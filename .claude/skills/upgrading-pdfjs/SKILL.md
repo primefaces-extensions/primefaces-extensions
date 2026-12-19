@@ -48,7 +48,8 @@ wraps `parent.PrimeFaces.resources.getFacesResource`. Every concatenation site b
    Headless option: in a scratch dir run `npm i puppeteer-core`, copy `scripts/check-showcase.mjs` into it, and run
    `node check-showcase.mjs <url> <shotDir>` (set `CHROME` to the browser path if needed). Every iframe needs `pages` > 0,
    and the `de` line must show `von`. Then read the screenshots.
-7. Update the version in the PR title or changelog. Git's LF/CRLF warnings on the SVGs are harmless.
+7. Update `version` and `purl` of the `pdfjs-dist` entry in `core/src/sbom/sbom.json` (the SBOM shipped in the jar).
+8. Update the version in the PR title or changelog. Git's LF/CRLF warnings on the SVGs are harmless.
 
 ## Common mistakes
 

@@ -99,6 +99,18 @@
                             <testFailureIgnore>true</testFailureIgnore>
                         </configuration>
                     </execution>
+                    <!-- CycloneDX SBOM of the bundled monaco-editor, see src/sbom/sbom.mjs -->
+                    <execution>
+                        <id>sbom-frontend</id>
+                        <goals>
+                            <goal>npm</goal>
+                        </goals>
+                        <phase>generate-resources</phase>
+                        <configuration>
+                            <workingDirectory>${main.basedir}/src/sbom</workingDirectory>
+                            <arguments>run sbom -- --config ${project.basedir}/src/sbom/sbom.json --version ${project.version} --out ${project.build.outputDirectory}/META-INF/sbom/resources-monacoeditor-frontend.cdx.json</arguments>
+                        </configuration>
+                    </execution>
                     <!-- Clean git cache before generating locales -->
                     <execution>
                         <id>clean-git-directory</id>

@@ -1,0 +1,10 @@
+{
+    "$comment": "Input of src/sbom/sbom.mjs, which writes META-INF/sbom/resources-monacoeditor-frontend.cdx.json. Paths are relative to this file. Only monaco-editor is bundled by webpack; the other dependencies in package.json are build tooling.",
+    "component": {
+        "group": "org.primefaces.extensions",
+        "name": "resources-monacoeditor"
+    },
+    "npmProjects": [
+        { "dir": "../main/js", "bundles": ["monaco-editor"] }
+    ]
+}
