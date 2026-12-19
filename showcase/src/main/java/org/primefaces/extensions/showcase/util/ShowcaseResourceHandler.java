@@ -26,18 +26,27 @@ import java.util.Locale;
 import jakarta.faces.application.Resource;
 import jakarta.faces.application.ResourceHandler;
 import jakarta.faces.application.ResourceHandlerWrapper;
+import jakarta.faces.application.ResourceWrapper;
 
-import org.primefaces.application.resource.PrimeResource;
 import org.primefaces.util.Constants;
 
 /**
- * Appends the resource version of PrimeFaces ({@code v=}) to the URLs of all other resources too (showcase, theming, webjars, ...), so browsers don't keep
- * serving an old layout.css from their cache after a redeploy. The primefaces* libraries (including primefaces-extensions) are versioned by PrimeFaces itself.
+ * Appends a version that changes on every start ({@code v=}) to the URLs of all other resources (showcase, theming, webjars, ...), so browsers don't keep
+ * serving an old layout.css from their cache after a redeploy. The primefaces* libraries (including primefaces-extensions) already get the build/startup
+ * version of PrimeFaces Extensions ({@code e=}). The version of PrimeFaces itself can't be used: it stays the same across deploys of the showcase.
  */
 public class ShowcaseResourceHandler extends ResourceHandlerWrapper {
 
+    /** Startup time, so every deploy gets new resource URLs. */
+    private static final String VERSION = Long.toString(System.currentTimeMillis(), Character.MAX_RADIX);
+
     public ShowcaseResourceHandler(final ResourceHandler wrapped) {
         super(wrapped);
+    }
+
+    @Override
+    public Resource createResource(final String resourceName) {
+        return wrapResource(super.createResource(resourceName), null);
     }
 
     @Override
@@ -50,10 +59,31 @@ public class ShowcaseResourceHandler extends ResourceHandlerWrapper {
         return wrapResource(super.createResource(resourceName, libraryName, contentType), libraryName);
     }
 
-    private Resource wrapResource(final Resource resource, final String libraryName) {
+    private static Resource wrapResource(final Resource resource, final String libraryName) {
         if (resource == null || (libraryName != null && libraryName.toLowerCase(Locale.ROOT).startsWith(Constants.LIBRARY))) {
             return resource;
         }
-        return new PrimeResource(resource);
+        return new VersionedResource(resource);
+    }
+
+    /**
+     * Appends {@link #VERSION} to the request path.
+     */
+    private static final class VersionedResource extends ResourceWrapper {
+
+        VersionedResource(final Resource resource) {
+            super(resource);
+        }
+
+        @Override
+        public String getRequestPath() {
+            final String path = super.getRequestPath();
+            return path + (path.contains("?") ? "&" : "?") + "v=" + VERSION;
+        }
+
+        @Override
+        public String toString() {
+            return getWrapped().toString();
+        }
     }
 }
