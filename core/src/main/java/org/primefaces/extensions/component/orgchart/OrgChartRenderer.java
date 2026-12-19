@@ -66,6 +66,10 @@ public class OrgChartRenderer extends CoreRenderer<OrgChart> {
     }
 
     private static void decodeNodeStructure(final FacesContext context, final OrgChart component) {
+        if (component.getValue() instanceof OrgChartGraph) {
+            return;
+        }
+
         final Map<String, String> params = context.getExternalContext().getRequestParameterMap();
 
         final String hierarchyStr = params.get(component.getClientId() + "_hierarchy");
@@ -141,20 +145,18 @@ public class OrgChartRenderer extends CoreRenderer<OrgChart> {
                 throws IOException {
         final ComponentScriptBuilder wb = getComponentScriptBuilder(context);
 
-        final OrgChartNode orgChartNode;
-        if (component.getValue() == null) {
-            throw new FacesException("The value attribute must be OrgChartNode");
+        final Object value = component.getValue();
+        final String data;
+        if (value instanceof OrgChartGraph) {
+            data = toJSON((OrgChartGraph) value).toString();
+        }
+        else if (value instanceof OrgChartNode) {
+            final OrgChartNode orgChartNode = (OrgChartNode) value;
+            data = toJSON(orgChartNode, orgChartNode.getChildren()).toString();
         }
         else {
-            if (!(component.getValue() instanceof OrgChartNode)) {
-                throw new FacesException("The value attribute must be OrgChartNode");
-            }
-            else {
-                orgChartNode = (OrgChartNode) component.getValue();
-            }
+            throw new FacesException("The value attribute must be OrgChartNode or OrgChartGraph");
         }
-
-        final String data = toJSON(orgChartNode, orgChartNode.getChildren()).toString();
 
         wb.init("ExtOrgChart", component);
         wb.attr("nodeId", component.getNodeId());
@@ -180,6 +182,49 @@ public class OrgChartRenderer extends CoreRenderer<OrgChart> {
 
         encodeClientBehaviors(context, component);
         wb.finish();
+    }
+
+    public static JSONObject toJSON(final OrgChartGraph orgChartGraph) {
+        final JSONObject json = new JSONObject();
+
+        final JSONArray nodes = new JSONArray();
+        final List<OrgChartNode> graphNodes = orgChartGraph.getNodes();
+        for (int i = 0; i < graphNodes.size(); i++) {
+            nodes.put(toGraphNodeJSON(graphNodes.get(i)));
+        }
+        json.put("nodes", nodes);
+
+        final JSONArray edges = new JSONArray();
+        final List<OrgChartEdge> graphEdges = orgChartGraph.getEdges();
+        for (int i = 0; i < graphEdges.size(); i++) {
+            final OrgChartEdge edge = graphEdges.get(i);
+            final JSONObject edgeJson = new JSONObject();
+            edgeJson.put("from", edge.getFrom());
+            edgeJson.put("to", edge.getTo());
+            if (edge.getKind() != null && !edge.getKind().isEmpty()) {
+                edgeJson.put("kind", edge.getKind());
+            }
+            edges.put(edgeJson);
+        }
+        json.put("edges", edges);
+
+        return json;
+    }
+
+    private static JSONObject toGraphNodeJSON(final OrgChartNode node) {
+        final JSONObject json = new JSONObject();
+
+        if (null != node.getId() && !node.getId().isEmpty()) {
+            json.put("id", node.getId());
+        }
+
+        json.put("name", node.getName());
+        json.put("title", node.getTitle());
+        if (null != node.getClassName() && !node.getClassName().isEmpty()) {
+            json.put("className", node.getClassName());
+        }
+
+        return json;
     }
 
     public static JSONObject toJSON(final OrgChartNode orgChartNode, final List<OrgChartNode> children) {

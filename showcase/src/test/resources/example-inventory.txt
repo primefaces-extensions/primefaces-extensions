@@ -113,6 +113,7 @@ orgchart/basicUsage
 orgchart/colorCoded
 orgchart/compactMode
 orgchart/filterNode
+orgchart/multiParent
 orgchart/variableWidth
 osmap/basicUsage
 osmap/draggableMarkers
