@@ -6,7 +6,6 @@ on:
       - '**/**.md'
     branches:
       - master
-      - 16.X
   workflow_dispatch:
 
 jobs:
