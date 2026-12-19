@@ -5,8 +5,7 @@ on:
     paths-ignore:
       - '**/**.md'
     branches:
-      - master
-      - 16.x
+      - 16.0.x
   workflow_dispatch:
 
 jobs:
@@ -28,15 +27,8 @@ jobs:
           path: ~/.m2
           key: ${{ runner.os }}-v3-${{ hashFiles('**/pom.xml') }}
           restore-keys: ${{ runner.os }}-v3
-      - name: Checkout PrimeFaces
-        uses: actions/checkout@v7
-        with:
-          repository: primefaces/primefaces
-          path: primefaces
-      - name: Build PrimeFaces
-        run: cd primefaces && mvn -U install -Pquick && cd ..
       - name: Build
-        run: mvn clean install -T1C -Pminify --batch-mode --show-version
+        run: mvn -U clean install -T1C -Pminify --batch-mode --show-version
       - name: Build Showcase
         run: mvn clean install -f showcase -P tomee -T1C --batch-mode --show-version
       - name: Log in to Container Registry
@@ -55,6 +47,6 @@ jobs:
         uses: digitalocean/app_action/deploy@v2
         with:
           project_id: 39fd6fe0-e781-4d85-824e-c20c56dfbdc6
-          app_name: primefaces-extensions-showcase
+          app_name: primefaces-extensions16-showcase
           token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
           
