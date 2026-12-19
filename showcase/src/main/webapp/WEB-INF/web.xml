@@ -198,15 +198,8 @@
         <url-pattern>/*</url-pattern>
     </filter-mapping>
 
-    <!-- UTF-8 Encoding filter over the default ISO-8859-1. -->
-    <filter>
-        <filter-name>CharacterEncodingFilter</filter-name>
-        <filter-class>org.omnifaces.filter.CharacterEncodingFilter</filter-class>
-    </filter>
-    <filter-mapping>
-        <filter-name>CharacterEncodingFilter</filter-name>
-        <url-pattern>/*</url-pattern>
-    </filter-mapping>
+    <!-- Decode request bodies as UTF-8 (Servlet 4.0+), set by the container before any filter runs. -->
+    <request-character-encoding>UTF-8</request-character-encoding>
 
     <!-- Apply GZIP compression on responses whenever applicable -->
     <filter>
