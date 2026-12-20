@@ -335,8 +335,16 @@ PrimeFaces.component.ExtOrgChart = class extends PrimeFaces.component.BaseCompon
     _bindEvents() {
         var $this = this;
 
-        this.jq.on('click', '.node', function () {
+        this.jq.on('click', '.node', function (event) {
+            if ($(event.target).closest('.graph-toggle').length) {
+                return;
+            }
+
             var $thisNode = $(this);
+
+            var hierarchy = $($this.orgchart.chart).hasClass('graph-chart')
+                ? $this.orgchart.getGraph()
+                : $this.orgchart.getHierarchy();
 
             var options = {
                 params: [{
@@ -344,7 +352,7 @@ PrimeFaces.component.ExtOrgChart = class extends PrimeFaces.component.BaseCompon
                     value: $thisNode[0].id
                 }, {
                     name: $this.id + '_hierarchy',
-                    value: JSON.stringify($this.orgchart.getHierarchy())
+                    value: JSON.stringify(hierarchy)
                 }]
 
             };

@@ -22,13 +22,16 @@
 package org.primefaces.extensions.orgchart;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.primefaces.extensions.component.orgchart.DefaultOrgChartNode;
+import org.primefaces.extensions.component.orgchart.OrgChartGraph;
 import org.primefaces.extensions.component.orgchart.OrgChartNode;
 import org.primefaces.extensions.component.orgchart.OrgChartRenderer;
+import org.primefaces.shaded.json.JSONObject;
 
 /**
  * <code>orgchart</code> component.
@@ -80,6 +83,52 @@ public class OrgChartRendererTest {
     void parent() {
 
         assertEquals(root, root.getChildren().get(0).getParent());
+    }
+
+    @Test
+    void graphToJSON() {
+        final OrgChartGraph graph = new OrgChartGraph();
+        final DefaultOrgChartNode rootNode = new DefaultOrgChartNode("root", "Root", "Root Title");
+        rootNode.setClassName("gold-level");
+        rootNode.setCompact(true);
+        rootNode.addChild(new DefaultOrgChartNode("ignored", "Ignored", "Ignored"));
+        graph.addNode(rootNode);
+        graph.addNode(new DefaultOrgChartNode("child", "Child", "Child Title"));
+        graph.addNode(new DefaultOrgChartNode("other", "Other", "Other Title"));
+        graph.addEdge("root", "child");
+        graph.addEdge("root", "other", "matrix");
+        graph.addEdge("child", "other", "");
+
+        final JSONObject json = OrgChartRenderer.toJSON(graph);
+
+        assertEquals(3, json.getJSONArray("nodes").length());
+        final JSONObject rootJson = json.getJSONArray("nodes").getJSONObject(0);
+        assertEquals("root", rootJson.getString("id"));
+        assertEquals("Root", rootJson.getString("name"));
+        assertEquals("Root Title", rootJson.getString("title"));
+        assertEquals("gold-level", rootJson.getString("className"));
+        assertFalse(rootJson.has("children"));
+        assertFalse(rootJson.has("compact"));
+
+        assertEquals(3, json.getJSONArray("edges").length());
+        final JSONObject edge = json.getJSONArray("edges").getJSONObject(0);
+        assertEquals("root", edge.getString("from"));
+        assertEquals("child", edge.getString("to"));
+        assertFalse(edge.has("kind"));
+        assertEquals("matrix", json.getJSONArray("edges").getJSONObject(1).getString("kind"));
+        assertFalse(json.getJSONArray("edges").getJSONObject(2).has("kind"));
+    }
+
+    @Test
+    void graphToJSONUsesConfiguredNodeId() {
+        final OrgChartGraph graph = new OrgChartGraph();
+        graph.addNode(new DefaultOrgChartNode("employee-1", "Jane", "Engineer"));
+
+        final JSONObject json = OrgChartRenderer.toJSON(graph, "employeeId");
+
+        final JSONObject nodeJson = json.getJSONArray("nodes").getJSONObject(0);
+        assertEquals("employee-1", nodeJson.getString("employeeId"));
+        assertFalse(nodeJson.has("id"));
     }
 
 }
