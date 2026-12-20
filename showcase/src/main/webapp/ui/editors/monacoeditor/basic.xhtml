@@ -90,7 +90,7 @@
                 <h:panelGroup id="basicOptionsWrapper" layout="block" styleClass="monacoSync">
 
                     <h:panelGrid id="basicOptions" rendered="#{monacoEditorController.type eq 'inline'}"
-                        columns="14" style="margin-bottom:10px" cellpadding="5"
+                        columns="4" style="margin-bottom:10px" cellpadding="5"
                     >
                         <p:outputLabel for="language" value="Code language: " />
                         <p:selectOneMenu id="language" value="#{monacoEditorController.language}" filter="true">
@@ -131,7 +131,7 @@
                     </h:panelGrid>
 
                     <h:panelGrid id="basicOptionsFramed" rendered="#{monacoEditorController.type eq 'framed'}"
-                        columns="14" style="margin-bottom:10px" cellpadding="5"
+                        columns="4" style="margin-bottom:10px" cellpadding="5"
                     >
                         <p:outputLabel for="languageFramed" value="Code language: " />
                         <p:selectOneMenu id="languageFramed" value="#{monacoEditorController.languageFramed}" filter="true">
