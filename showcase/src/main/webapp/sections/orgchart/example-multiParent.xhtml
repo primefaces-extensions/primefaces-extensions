@@ -1,0 +1,28 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html"
+    xmlns:ui="jakarta.faces.facelets" xmlns:p="primefaces"
+    xmlns:pe="primefaces.extensions" xmlns:f="jakarta.faces.core">
+
+    <h:form id="formMultiParent">
+        <p:growl id="growl" showDetail="true" showSummary="true" />
+
+<!-- EXAMPLE-SOURCE-START -->
+        <pe:orgchart id="orgChart"
+                     widgetVar="orgChartMultiParent"
+                     value="#{multiParentOrgchartController.orgChartGraph}"
+                     pan="true"
+                     zoom="true"
+                     style="height:480px">
+        </pe:orgchart>
+<!-- EXAMPLE-SOURCE-END -->
+
+        <p:panel header="How it works" style="margin-top:10px">
+            <p>Use an <code>OrgChartGraph</code> to define every node once and connect managers and reports with edges.
+            A node can report to multiple managers at different levels.</p>
+            <ul>
+                <li>Nodes are declared with <code>addNode(...)</code> and edges with <code>addEdge(from, to, kind)</code>.</li>
+                <li>The <code>value</code> can be an <code>OrgChartGraph</code> instead of an <code>OrgChartNode</code>.</li>
+                <li>The <code>nodeId</code> property sets the key name of each node in the JSON data.</li>
+            </ul>
+        </p:panel>
+    </h:form>
+</ui:composition>
