@@ -46,6 +46,8 @@ public class OrgChart002Test extends AbstractPrimeExtensionsPageTest {
         assertEquals("11", PrimeSelenium.executeScript(
                     "return String(PF('orgChartGraphWidget').orgchart.getGraph().edges.length);"));
         assertEquals("9", PrimeSelenium.executeScript(
+                    "return String(PF('orgChartGraphWidget').orgchart.getGraph().nodes.filter(node => node.employeeId != null).length);"));
+        assertEquals("9", PrimeSelenium.executeScript(
                     "return String(document.querySelectorAll('.orgchart.graph-chart .node').length);"));
         assertEquals("1", PrimeSelenium.executeScript(
                     "return String(document.querySelectorAll('.orgchart.graph-chart .node#shared').length);"));

@@ -148,7 +148,7 @@ public class OrgChartRenderer extends CoreRenderer<OrgChart> {
         final Object value = component.getValue();
         final String data;
         if (value instanceof OrgChartGraph) {
-            data = toJSON((OrgChartGraph) value).toString();
+            data = toJSON((OrgChartGraph) value, component.getNodeId()).toString();
         }
         else if (value instanceof OrgChartNode) {
             final OrgChartNode orgChartNode = (OrgChartNode) value;
@@ -185,12 +185,16 @@ public class OrgChartRenderer extends CoreRenderer<OrgChart> {
     }
 
     public static JSONObject toJSON(final OrgChartGraph orgChartGraph) {
+        return toJSON(orgChartGraph, "id");
+    }
+
+    public static JSONObject toJSON(final OrgChartGraph orgChartGraph, final String nodeId) {
         final JSONObject json = new JSONObject();
 
         final JSONArray nodes = new JSONArray();
         final List<OrgChartNode> graphNodes = orgChartGraph.getNodes();
         for (int i = 0; i < graphNodes.size(); i++) {
-            nodes.put(toGraphNodeJSON(graphNodes.get(i)));
+            nodes.put(toGraphNodeJSON(graphNodes.get(i), nodeId));
         }
         json.put("nodes", nodes);
 
@@ -211,11 +215,11 @@ public class OrgChartRenderer extends CoreRenderer<OrgChart> {
         return json;
     }
 
-    private static JSONObject toGraphNodeJSON(final OrgChartNode node) {
+    private static JSONObject toGraphNodeJSON(final OrgChartNode node, final String nodeId) {
         final JSONObject json = new JSONObject();
 
         if (null != node.getId() && !node.getId().isEmpty()) {
-            json.put("id", node.getId());
+            json.put(nodeId, node.getId());
         }
 
         json.put("name", node.getName());

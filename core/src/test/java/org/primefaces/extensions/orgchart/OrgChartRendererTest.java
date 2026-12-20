@@ -119,4 +119,16 @@ public class OrgChartRendererTest {
         assertFalse(json.getJSONArray("edges").getJSONObject(2).has("kind"));
     }
 
+    @Test
+    void graphToJSONUsesConfiguredNodeId() {
+        final OrgChartGraph graph = new OrgChartGraph();
+        graph.addNode(new DefaultOrgChartNode("employee-1", "Jane", "Engineer"));
+
+        final JSONObject json = OrgChartRenderer.toJSON(graph, "employeeId");
+
+        final JSONObject nodeJson = json.getJSONArray("nodes").getJSONObject(0);
+        assertEquals("employee-1", nodeJson.getString("employeeId"));
+        assertFalse(nodeJson.has("id"));
+    }
+
 }
