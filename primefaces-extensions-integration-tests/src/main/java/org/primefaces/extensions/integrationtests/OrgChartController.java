@@ -27,7 +27,9 @@ import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Named;
 
 import org.primefaces.extensions.component.orgchart.DefaultOrgChartNode;
+import org.primefaces.extensions.component.orgchart.OrgChartGraph;
 import org.primefaces.extensions.component.orgchart.OrgChartNode;
+import org.primefaces.extensions.event.OrgChartClickEvent;
 
 @Named
 @ViewScoped
@@ -37,12 +39,51 @@ public class OrgChartController implements Serializable {
 
     private final OrgChartNode orgChartNode;
 
+    private final OrgChartGraph orgChartGraph;
+
+    private String clickedNodeId;
+
     public OrgChartController() {
         orgChartNode = new DefaultOrgChartNode("root", "Root", "Root");
         orgChartNode.addChild(new DefaultOrgChartNode("child", "Child", "Child"));
+
+        orgChartGraph = new OrgChartGraph();
+        orgChartGraph.addNode(new DefaultOrgChartNode("ceo", "CEO", "Chief Executive Officer"));
+        orgChartGraph.addNode(new DefaultOrgChartNode("sponsor", "Sponsor", "Executive Sponsor"));
+        orgChartGraph.addNode(new DefaultOrgChartNode("cfo", "Finance Director", "Finance"));
+        orgChartGraph.addNode(new DefaultOrgChartNode("finance", "Finance Lead", "Finance"));
+        orgChartGraph.addNode(new DefaultOrgChartNode("vp", "Operations VP", "Operations"));
+        orgChartGraph.addNode(new DefaultOrgChartNode("region", "Regional Manager", "Operations"));
+        orgChartGraph.addNode(new DefaultOrgChartNode("ops", "Operations Lead", "Operations"));
+        orgChartGraph.addNode(new DefaultOrgChartNode("shared", "Shared Assistant", "Administration"));
+        orgChartGraph.addNode(new DefaultOrgChartNode("specialist", "Specialist", "Engineering"));
+
+        orgChartGraph.addEdge("ceo", "sponsor");
+        orgChartGraph.addEdge("ceo", "cfo");
+        orgChartGraph.addEdge("ceo", "vp");
+        orgChartGraph.addEdge("cfo", "finance");
+        orgChartGraph.addEdge("vp", "region");
+        orgChartGraph.addEdge("region", "ops");
+        orgChartGraph.addEdge("sponsor", "shared");
+        orgChartGraph.addEdge("finance", "shared");
+        orgChartGraph.addEdge("ops", "shared");
+        orgChartGraph.addEdge("shared", "specialist");
+        orgChartGraph.addEdge("finance", "specialist");
+    }
+
+    public void onClick(final OrgChartClickEvent event) {
+        clickedNodeId = event.getId();
     }
 
     public OrgChartNode getOrgChartNode() {
         return orgChartNode;
+    }
+
+    public OrgChartGraph getOrgChartGraph() {
+        return orgChartGraph;
+    }
+
+    public String getClickedNodeId() {
+        return clickedNodeId;
     }
 }
