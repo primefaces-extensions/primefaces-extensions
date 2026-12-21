@@ -14,8 +14,10 @@ The jars ship a CycloneDX SBOM of their third-party JavaScript/CSS, built by `sr
 | `primefaces-extensions` | `META-INF/sbom/primefaces-extensions-frontend.cdx.json` | `core/src/sbom/sbom.json` |
 | `resources-monacoeditor` | `META-INF/sbom/resources-monacoeditor-frontend.cdx.json` | `monacoeditor/src/sbom/sbom.json` |
 
-The Maven SBOM (`target/bom.json`) only covers the Java dependencies. Applications (for example Quarkus) merge these
-files into their own SBOM, and scanners use them to report CVEs. A wrong version in `sbom.json` causes missed CVEs or
+cyclonedx-maven-plugin writes the Maven SBOM (`target/bom.json`) of the Java dependencies in `prepare-package`; the
+`sbom-merge` execution then adds the frontend components to it in `package`, so the SBOM deployed to Maven Central
+(classifier `cyclonedx`, JSON only) lists both. Applications (for example Quarkus) merge the jar files into their own
+SBOM, and scanners use them to report CVEs. A wrong version in `sbom.json` causes missed CVEs or
 false alarms, so **never guess a version**: read it from the file banner, the npm package or the upstream tag. If it can't
 be found, set `"version": null` and say so in `notes`.
 
