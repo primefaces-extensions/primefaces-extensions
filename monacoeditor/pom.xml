@@ -111,6 +111,19 @@
                             <arguments>run sbom -- --config ${project.basedir}/src/sbom/sbom.json --version ${project.version} --out ${project.build.outputDirectory}/META-INF/sbom/resources-monacoeditor-frontend.cdx.json</arguments>
                         </configuration>
                     </execution>
+                    <!-- Adds the frontend components to the Maven SBOM (target/bom.json) deployed to Maven Central -->
+                    <execution>
+                        <id>sbom-merge</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>npm</goal>
+                        </goals>
+                        <configuration>
+                            <skip>${cyclonedx.skip}</skip>
+                            <workingDirectory>${main.basedir}/src/sbom</workingDirectory>
+                            <arguments>run sbom -- --merge ${project.build.outputDirectory}/META-INF/sbom/resources-monacoeditor-frontend.cdx.json --into ${project.build.directory}/bom.json</arguments>
+                        </configuration>
+                    </execution>
                     <!-- Clean git cache before generating locales -->
                     <execution>
                         <id>clean-git-directory</id>
@@ -167,6 +180,10 @@
                         </configuration>
                     </execution>
                 </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.cyclonedx</groupId>
+                <artifactId>cyclonedx-maven-plugin</artifactId>
             </plugin>
         </plugins>
         <pluginManagement>

@@ -92,6 +92,7 @@
         <maven.compiler.release>17</maven.compiler.release>
         <project.build.sourceEncoding>ISO-8859-1</project.build.sourceEncoding>
         <main.basedir>${project.basedir}</main.basedir>
+        <cyclonedx.skip>false</cyclonedx.skip>
         <jsf.stage>Development</jsf.stage>
         <apache-faces.version>4.0.3</apache-faces.version>
         <bytedeco-javacpp.version>1.5.14</bytedeco-javacpp.version>
@@ -502,6 +503,37 @@
                     <groupId>org.codehaus.mojo</groupId>
                     <artifactId>build-helper-maven-plugin</artifactId>
                     <version>3.9.0</version>
+                </plugin>
+                <!-- Maven SBOM, deployed with classifier "cyclonedx". Runs in prepare-package so that the sbom-merge
+                     execution of frontend-maven-plugin (package) can add the frontend components to target/bom.json -->
+                <plugin>
+                    <groupId>org.cyclonedx</groupId>
+                    <artifactId>cyclonedx-maven-plugin</artifactId>
+                    <version>2.9.3</version>
+                    <executions>
+                        <execution>
+                            <id>sbom-maven</id>
+                            <phase>prepare-package</phase>
+                            <goals>
+                                <goal>makeBom</goal>
+                            </goals>
+                        </execution>
+                    </executions>
+                    <configuration>
+                        <skip>${cyclonedx.skip}</skip>
+                        <projectType>library</projectType>
+                        <schemaVersion>1.6</schemaVersion>
+                        <includeBomSerialNumber>true</includeBomSerialNumber>
+                        <includeCompileScope>true</includeCompileScope>
+                        <includeProvidedScope>false</includeProvidedScope>
+                        <includeRuntimeScope>true</includeRuntimeScope>
+                        <includeSystemScope>true</includeSystemScope>
+                        <includeTestScope>false</includeTestScope>
+                        <includeLicenseText>false</includeLicenseText>
+                        <!-- JSON only: sbom.mjs merges the frontend components into bom.json, bom.xml would lack them -->
+                        <outputFormat>json</outputFormat>
+                        <verbose>false</verbose>
+                    </configuration>
                 </plugin>
             </plugins>
         </pluginManagement>
