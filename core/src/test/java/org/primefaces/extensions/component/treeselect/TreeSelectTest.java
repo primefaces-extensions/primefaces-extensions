@@ -55,6 +55,7 @@ import jakarta.faces.context.ExternalContextWrapper;
 import jakarta.faces.context.FacesContext;
 import jakarta.faces.context.ResponseStream;
 import jakarta.faces.context.ResponseWriter;
+import jakarta.faces.event.PhaseId;
 import jakarta.faces.lifecycle.Lifecycle;
 import jakarta.faces.render.RenderKit;
 import jakarta.faces.render.RenderKitWrapper;
@@ -504,6 +505,38 @@ class TreeSelectTest {
             assertTrue(treeSelect.isToggleRequest(context));
             treeSelect.processUpdates(context);
             assertFalse(written[0], "expand/collapse request must not write the selection to the model");
+        }
+        finally {
+            context.release();
+        }
+    }
+
+    @Test
+    void processColumnChildrenHandlesNullTreeNodeType() {
+        final TreeNode<String> root = new DefaultTreeNode<>("Root", null);
+        final TreeNode<String> child = new DefaultTreeNode<>(null, "Untyped", root);
+
+        final TreeSelect treeSelect = new TreeSelect();
+        treeSelect.setId("tsNullType");
+        treeSelect.setValue(root);
+        treeSelect.buildRowKeys(root);
+
+        final UITreeNode defaultTemplate = new UITreeNode();
+        defaultTemplate.setType("default");
+        final boolean[] decoded = new boolean[1];
+        defaultTemplate.getChildren().add(new UIOutput() {
+            @Override
+            public void processDecodes(final FacesContext context) {
+                decoded[0] = true;
+            }
+        });
+        treeSelect.getChildren().add(defaultTemplate);
+
+        final StubFacesContext context = new StubFacesContext(Collections.emptyMap());
+        context.activate();
+        try {
+            treeSelect.processColumnChildren(context, PhaseId.APPLY_REQUEST_VALUES, root, child.getRowKey());
+            assertTrue(decoded[0], "Null node type should fall back to default template without NPE");
         }
         finally {
             context.release();

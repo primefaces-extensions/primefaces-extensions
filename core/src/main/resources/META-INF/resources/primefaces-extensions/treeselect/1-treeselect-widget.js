@@ -430,17 +430,7 @@ PrimeFaces.component.ExtTreeSelect = class extends PrimeFaces.component.DynamicO
         }
 
         if (this.cfg.propagateDown) {
-            node.find('li.p-treenode').each((_i, childEl) => {
-                const childNode = $(childEl);
-                if (childNode.children('.p-treenode-content').hasClass('p-tree-selectable')) {
-                    if (check) {
-                        this.checkNode(childNode);
-                    }
-                    else {
-                        this.uncheckNode(childNode);
-                    }
-                }
-            });
+            this.propagateCheckboxDown(node, check);
         }
 
         if (this.cfg.propagateUp) {
@@ -457,6 +447,23 @@ PrimeFaces.component.ExtTreeSelect = class extends PrimeFaces.component.DynamicO
                 this.fireBehaviorEvent('unselect', '_instantUnselection', rowKey);
             }
             this.fireOnChange();
+        }
+    }
+
+    propagateCheckboxDown(node, check) {
+        const directChildren = node.children('.p-treenode-children').children('li.p-treenode');
+        for (let i = 0; i < directChildren.length; i++) {
+            const childNode = $(directChildren[i]);
+            if (!childNode.children('.p-treenode-content').hasClass('p-tree-selectable')) {
+                continue;
+            }
+            if (check) {
+                this.checkNode(childNode);
+            }
+            else {
+                this.uncheckNode(childNode);
+            }
+            this.propagateCheckboxDown(childNode, check);
         }
     }
 

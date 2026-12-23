@@ -345,7 +345,8 @@ public class TreeSelect extends TreeSelectBaseImpl {
             setRowKey(root, nodeKey);
         }
 
-        final String treeNodeType = treeNode.getType();
+        final String rawType = treeNode.getType();
+        final String treeNodeType = rawType != null ? rawType : "default";
         final List<UIComponent> children = getChildren();
         for (int i = 0; i < children.size(); i++) {
             final UIComponent child = children.get(i);
