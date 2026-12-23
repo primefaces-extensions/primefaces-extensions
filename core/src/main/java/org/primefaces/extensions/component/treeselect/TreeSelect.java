@@ -324,17 +324,11 @@ public class TreeSelect extends TreeSelectBaseImpl {
 
     @Override
     public void processUpdates(final FacesContext context) {
-        if (!isRendered() || isDisabled() || isReadonly()) {
+        // expand/collapse requests skip validation, so they must not write the selection to the model either
+        if (!isRendered() || isDisabled() || isReadonly() || isToggleRequest(context)) {
             return;
         }
-        if (isToggleRequest(context)) {
-            if (isSelectionEnabled()) {
-                updateSelection(context);
-            }
-        }
-        else {
-            super.processUpdates(context);
-        }
+        super.processUpdates(context);
     }
 
     @Override

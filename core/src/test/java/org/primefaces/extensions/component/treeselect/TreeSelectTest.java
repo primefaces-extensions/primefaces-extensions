@@ -435,6 +435,77 @@ class TreeSelectTest {
     }
 
     @Test
+    void processUpdatesSkipsSelectionOnToggleRequest() {
+        final TreeNode<String> root = new DefaultTreeNode<>("Root", null);
+        final TreeNode<String> child = new DefaultTreeNode<>("Child", root);
+        final TreeSelect treeSelect = new TreeSelect();
+        treeSelect.setId("tsToggle");
+        treeSelect.setValue(root);
+        treeSelect.buildRowKeys(root);
+
+        final boolean[] written = new boolean[1];
+        treeSelect.setValueExpression("selection", new ValueExpression() {
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            public Object getValue(final ELContext context) {
+                return child;
+            }
+
+            @Override
+            public void setValue(final ELContext context, final Object newValue) {
+                written[0] = true;
+            }
+
+            @Override
+            public boolean isReadOnly(final ELContext context) {
+                return false;
+            }
+
+            @Override
+            public Class<?> getType(final ELContext context) {
+                return TreeNode.class;
+            }
+
+            @Override
+            public Class<?> getExpectedType() {
+                return TreeNode.class;
+            }
+
+            @Override
+            public String getExpressionString() {
+                return "#{bean.selection}";
+            }
+
+            @Override
+            public boolean equals(final Object obj) {
+                return this == obj;
+            }
+
+            @Override
+            public int hashCode() {
+                return System.identityHashCode(this);
+            }
+
+            @Override
+            public boolean isLiteralText() {
+                return false;
+            }
+        });
+
+        final StubFacesContext context = new StubFacesContext(Map.of("tsToggle_expandNode", "0"));
+        context.activate();
+        try {
+            assertTrue(treeSelect.isToggleRequest(context));
+            treeSelect.processUpdates(context);
+            assertFalse(written[0], "expand/collapse request must not write the selection to the model");
+        }
+        finally {
+            context.release();
+        }
+    }
+
+    @Test
     void saveStateResetsCachedTreeNodes() {
         final TreeSelect treeSelect = new TreeSelect();
         final UITreeNode defaultNode = new UITreeNode();
