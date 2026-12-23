@@ -463,6 +463,11 @@ PrimeFaces.component.ExtTreeSelect = class extends PrimeFaces.component.DynamicO
     propagateCheckboxUp(node) {
         let parentNode = node.parent('.p-treenode-children').parent('li.p-treenode');
         while (parentNode.length > 0) {
+            if (!parentNode.children('.p-treenode-content').hasClass('p-tree-selectable')) {
+                parentNode = parentNode.parent('.p-treenode-children').parent('li.p-treenode');
+                continue;
+            }
+
             const directChildren = parentNode.children('.p-treenode-children').children('li.p-treenode');
             let totalSelectable = 0;
             let checkedCount = 0;
@@ -482,14 +487,16 @@ PrimeFaces.component.ExtTreeSelect = class extends PrimeFaces.component.DynamicO
                 }
             });
 
-            if (totalSelectable > 0 && checkedCount === totalSelectable) {
-                this.checkNode(parentNode);
-            }
-            else if (checkedCount > 0 || partialCount > 0) {
-                this.partialCheckNode(parentNode);
-            }
-            else {
-                this.uncheckNode(parentNode);
+            if (totalSelectable > 0) {
+                if (checkedCount === totalSelectable) {
+                    this.checkNode(parentNode);
+                }
+                else if (checkedCount > 0 || partialCount > 0) {
+                    this.partialCheckNode(parentNode);
+                }
+                else {
+                    this.uncheckNode(parentNode);
+                }
             }
 
             parentNode = parentNode.parent('.p-treenode-children').parent('li.p-treenode');
@@ -500,7 +507,7 @@ PrimeFaces.component.ExtTreeSelect = class extends PrimeFaces.component.DynamicO
         const allParents = this.treeContainer.find('li.p-treenode-parent').get().reverse();
         for (let i = 0; i < allParents.length; i++) {
             const parent = $(allParents[i]);
-            if (parent.hasClass('p-treenode-selected')) {
+            if (parent.hasClass('p-treenode-selected') || !parent.children('.p-treenode-content').hasClass('p-tree-selectable')) {
                 continue;
             }
             const descendants = parent.children('.p-treenode-children').find('li.p-treenode-selected');
