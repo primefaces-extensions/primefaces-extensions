@@ -61,6 +61,7 @@
         "timepicker/1-timepicker.js",
         "timer/**",
         "tooltip/1-tooltip.js",
+        "treeselect/**",
         "waypoint/1-waypoint.js"
     ],
     "vendored": [

@@ -1,0 +1,732 @@
+/*
+ * Copyright (c) 2011-2026 PrimeFaces Extensions
+ *
+ *  Permission is hereby granted, free of charge, to any person obtaining a copy
+ *  of this software and associated documentation files (the "Software"), to deal
+ *  in the Software without restriction, including without limitation the rights
+ *  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ *  copies of the Software, and to permit persons to whom the Software is
+ *  furnished to do so, subject to the following conditions:
+ *
+ *  The above copyright notice and this permission notice shall be included in
+ *  all copies or substantial portions of the Software.
+ *
+ *  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ *  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ *  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ *  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ *  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ *  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+ *  THE SOFTWARE.
+ */
+package org.primefaces.extensions.component.treeselect;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import jakarta.el.ELContext;
+import jakarta.el.ExpressionFactory;
+import jakarta.el.ValueExpression;
+import jakarta.faces.FacesException;
+import jakarta.faces.application.Application;
+import jakarta.faces.application.ApplicationWrapper;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.component.UIOutput;
+import jakarta.faces.component.UIViewRoot;
+import jakarta.faces.context.ExternalContext;
+import jakarta.faces.context.ExternalContextWrapper;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.context.ResponseStream;
+import jakarta.faces.context.ResponseWriter;
+import jakarta.faces.lifecycle.Lifecycle;
+import jakarta.faces.render.RenderKit;
+import jakarta.faces.render.RenderKitWrapper;
+
+import org.junit.jupiter.api.Test;
+import org.primefaces.component.api.UITree;
+import org.primefaces.component.tree.UITreeNode;
+import org.primefaces.model.DefaultTreeNode;
+import org.primefaces.model.TreeNode;
+
+class TreeSelectTest {
+
+    @Test
+    void defaultPropertyValues() {
+        final TreeSelect treeSelect = new TreeSelect();
+
+        assertEquals("single", treeSelect.getSelectionMode());
+        assertEquals("comma", treeSelect.getDisplay());
+        assertEquals(", ", treeSelect.getLabelSeparator());
+        assertEquals("lenient", treeSelect.getFilterMode());
+        assertEquals("contains", treeSelect.getFilterMatchMode());
+        assertEquals("400px", treeSelect.getScrollHeight());
+        assertEquals("@(body)", treeSelect.getAppendTo());
+        assertEquals("0", treeSelect.getTabindex());
+        assertEquals("No available options", treeSelect.getEmptyMessage());
+        assertFalse(treeSelect.isDisabled());
+        assertFalse(treeSelect.isReadonly());
+        assertFalse(treeSelect.isInvalid());
+        assertFalse(treeSelect.isShowClear());
+        assertFalse(treeSelect.isFilter());
+        assertFalse(treeSelect.isFilterCaseSensitive());
+        assertTrue(treeSelect.isFilterInputAutoFocus());
+        assertFalse(treeSelect.isResetFilterOnHide());
+        assertFalse(treeSelect.isMetaKeySelection());
+        assertTrue(treeSelect.isAutoExpandSelected());
+    }
+
+    @Test
+    void derivedClientIds() {
+        final TreeSelect treeSelect = new TreeSelect();
+        treeSelect.setId("treeSel");
+
+        final StubFacesContext context = new StubFacesContext(Collections.emptyMap());
+        context.activate();
+        try {
+            assertEquals("treeSel_focus", treeSelect.getInputClientId());
+            assertEquals("treeSel_selection", treeSelect.getValidatableInputClientId());
+            assertEquals("treeSel_panel", treeSelect.getPanelClientId());
+        }
+        finally {
+            context.release();
+        }
+    }
+
+    @Test
+    void resolveNodeLabelUsesDataNullAndItemLabel() {
+        final TreeNode<String> root = new DefaultTreeNode<>("Root", null);
+        final TreeNode<String> plain = new DefaultTreeNode<>("Documents", root);
+        final TreeNode<String> empty = new DefaultTreeNode<>(null, root);
+
+        final TreeSelect treeSelect = new TreeSelect();
+        treeSelect.buildRowKeys(root);
+        treeSelect.setVar("item");
+        final TreeSelectRenderer renderer = new TreeSelectRenderer();
+        final StubFacesContext context = new StubFacesContext(Collections.emptyMap());
+        context.activate();
+        try {
+            assertEquals("Documents", renderer.resolveNodeLabel(context, treeSelect, root, plain));
+            assertEquals("", renderer.resolveNodeLabel(context, treeSelect, root, empty));
+            assertEquals("", renderer.resolveNodeLabel(context, treeSelect, root, null));
+
+            treeSelect.setValueExpression("itemLabel", createStaticExpression("Computed Label"));
+            assertEquals("Computed Label", renderer.resolveNodeLabel(context, treeSelect, root, plain));
+            assertNull(treeSelect.getRowKey(), "rowKey should be restored or updated via EL binding");
+        }
+        finally {
+            context.release();
+        }
+    }
+
+    @Test
+    void collectSelectedNodesAndAutoExpandedKeys() {
+        final TreeNode<String> root = new DefaultTreeNode<>("Root", null);
+        final TreeNode<String> docs = new DefaultTreeNode<>("Documents", root);
+        final TreeNode<String> work = new DefaultTreeNode<>("Work", docs);
+        final TreeNode<String> report = new DefaultTreeNode<>("Report.pdf", work);
+        final TreeNode<String> movies = new DefaultTreeNode<>("Movies", root);
+        final TreeNode<String> sciFi = new DefaultTreeNode<>("Sci-Fi", movies);
+        new DefaultTreeNode<>("Dune", sciFi);
+
+        docs.setSelected(false);
+        work.setSelected(false);
+        report.setSelected(true);
+        sciFi.setSelected(true);
+
+        final TreeSelect treeSelect = new TreeSelect();
+        treeSelect.buildRowKeys(root);
+
+        final TreeSelectRenderer renderer = new TreeSelectRenderer();
+        final List<TreeNode<?>> selected = new ArrayList<>();
+        renderer.collectSelectedNodes(root, selected);
+
+        assertEquals(2, selected.size());
+        assertSame(report, selected.get(0));
+        assertSame(sciFi, selected.get(1));
+
+        final Set<String> expandedKeys = new HashSet<>();
+        renderer.collectAutoExpandedKeys(root, selected, expandedKeys);
+
+        assertEquals(3, expandedKeys.size());
+        assertTrue(expandedKeys.contains(docs.getRowKey()));
+        assertTrue(expandedKeys.contains(work.getRowKey()));
+        assertTrue(expandedKeys.contains(movies.getRowKey()));
+        assertFalse(expandedKeys.contains(root.getRowKey()));
+    }
+
+    @Test
+    void decodeSelectionSingleAndMultipleAndClear() {
+        final TreeNode<String> root = new DefaultTreeNode<>("Root", null);
+        final TreeNode<String> a = new DefaultTreeNode<>("A", root);
+        final TreeNode<String> b = new DefaultTreeNode<>("B", root);
+
+        final TreeSelect treeSelect = new TreeSelect();
+        treeSelect.setId("ts");
+        treeSelect.setValue(root);
+        treeSelect.buildRowKeys(root);
+        final TreeSelectRenderer renderer = new TreeSelectRenderer();
+
+        // Missing parameter preserves existing selection
+        treeSelect.setSelection(a);
+        runDecode(renderer, treeSelect, root, Collections.emptyMap());
+        assertSame(a, treeSelect.getSelection());
+
+        // Single selection chooses first key
+        runDecode(renderer, treeSelect, root, Map.of("ts_selection", b.getRowKey() + "," + a.getRowKey()));
+        assertSame(b, treeSelect.getSelection());
+
+        // Blank parameter clears single selection
+        runDecode(renderer, treeSelect, root, Map.of("ts_selection", ""));
+        assertNull(treeSelect.getSelection());
+
+        // Multiple selection with TreeNode[] target
+        treeSelect.setSelectionMode("multiple");
+        treeSelect.setSelection(null);
+        treeSelect.setValueExpression("selection", createTypedExpression(TreeNode[].class));
+        runDecode(renderer, treeSelect, root, Map.of("ts_selection", a.getRowKey() + "," + b.getRowKey()));
+        final TreeNode<?>[] arrayResult = (TreeNode<?>[]) treeSelect.getSelection();
+        assertEquals(2, arrayResult.length);
+        assertSame(a, arrayResult[0]);
+        assertSame(b, arrayResult[1]);
+
+        // Multiple selection with List target
+        treeSelect.setSelection(null);
+        treeSelect.setValueExpression("selection", createTypedExpression(List.class));
+        runDecode(renderer, treeSelect, root, Map.of("ts_selection", b.getRowKey()));
+        @SuppressWarnings("unchecked")
+        final List<TreeNode<?>> listResult = (List<TreeNode<?>>) treeSelect.getSelection();
+        assertEquals(1, listResult.size());
+        assertSame(b, listResult.get(0));
+
+        // Invalid selection binding type throws FacesException
+        treeSelect.setValueExpression("selection", createTypedExpression(String.class));
+        assertThrows(FacesException.class,
+                    () -> runDecode(renderer, treeSelect, root, Map.of("ts_selection", a.getRowKey())));
+    }
+
+    @Test
+    void decodeSelectedNodesWithoutVarPreservesUnselectableInCheckboxMode() {
+        final TreeNode<String> root = new DefaultTreeNode<>("Root", null);
+        final TreeNode<String> locked = new DefaultTreeNode<>("Locked", root);
+        locked.setSelectable(false);
+        final TreeNode<String> open = new DefaultTreeNode<>("Open", root);
+        final TreeNode<String> skipped = new DefaultTreeNode<>("Skipped", root);
+        skipped.setSelectable(false);
+
+        final TreeSelect treeSelect = new TreeSelect();
+        treeSelect.setSelectionMode("checkbox");
+        treeSelect.buildRowKeys(root);
+
+        final StubFacesContext context = new StubFacesContext(Collections.emptyMap());
+        context.activate();
+        try {
+            assertNotNull(treeSelect.getVar());
+            final List<TreeNode<?>> decoded = treeSelect.decodeSelectedNodes(
+                        root,
+                        new String[] {open.getRowKey(), skipped.getRowKey()},
+                        new TreeNode<?>[] {locked});
+            assertEquals(2, decoded.size());
+            assertTrue(decoded.contains(open));
+            assertTrue(decoded.contains(locked));
+            assertFalse(decoded.contains(skipped));
+        }
+        finally {
+            context.release();
+        }
+    }
+
+    @Test
+    void lifecycleWithoutExplicitVarDoesNotPassNullKeyToRequestMap() {
+        final TreeNode<String> root = new DefaultTreeNode<>("Root", null);
+        new DefaultTreeNode<>("Child", root);
+
+        final TreeSelect treeSelect = new TreeSelect();
+        treeSelect.setId("tsNoVar");
+        treeSelect.setValue(root);
+        treeSelect.buildRowKeys(root);
+        treeSelect.getFacets().put("header", new UIOutput());
+
+        final StubFacesContext context = new StubFacesContext(Collections.emptyMap());
+        context.activate();
+        try {
+            treeSelect.setRowKey(root, null);
+            treeSelect.processDecodes(context);
+            treeSelect.processValidators(context);
+            assertNotNull(treeSelect.getVar());
+        }
+        finally {
+            context.release();
+        }
+    }
+
+    @Test
+    void resolveLocalSelectedSetAndCollectSelectedNodesPreferLocalSelection() {
+        final TreeNode<String> root = new DefaultTreeNode<>("Root", null);
+        final TreeNode<String> staleSelected = new DefaultTreeNode<>("Stale", root);
+        final TreeNode<String> decodedSelected = new DefaultTreeNode<>("Decoded", root);
+        staleSelected.setSelected(true);
+        decodedSelected.setSelected(false);
+
+        final TreeSelect treeSelect = new TreeSelect();
+        treeSelect.setValue(root);
+        treeSelect.buildRowKeys(root);
+        final TreeSelectRenderer renderer = new TreeSelectRenderer();
+
+        // When no local selection is set, fall back to TreeNode.isSelected()
+        final StubFacesContext context = new StubFacesContext(Collections.emptyMap());
+        context.activate();
+        try {
+            assertNull(renderer.resolveLocalSelectedSet(treeSelect));
+            final List<TreeNode<?>> fallback = new ArrayList<>();
+            renderer.collectSelectedNodes(root, fallback, null);
+            assertEquals(1, fallback.size());
+            assertSame(staleSelected, fallback.get(0));
+
+            // When local selection is set, prefer decoded local selection over stale flags
+            treeSelect.setSelection(decodedSelected);
+            final Set<TreeNode<?>> localSet = renderer.resolveLocalSelectedSet(treeSelect);
+            assertNotNull(localSet);
+            assertEquals(1, localSet.size());
+            assertTrue(localSet.contains(decodedSelected));
+
+            final List<TreeNode<?>> preferred = new ArrayList<>();
+            renderer.collectSelectedNodes(root, preferred, localSet);
+            assertEquals(1, preferred.size());
+            assertSame(decodedSelected, preferred.get(0));
+        }
+        finally {
+            context.release();
+        }
+    }
+
+    @Test
+    void decodeSetsRootRowKeyWithoutOverwritingExistingSelection() {
+        final TreeNode<String> root = new DefaultTreeNode<>("Root", null);
+        final TreeNode<String> child = new DefaultTreeNode<>("Child", root);
+        final TreeSelect treeSelect = new TreeSelect();
+        treeSelect.setId("tsRoot");
+        treeSelect.setValue(root);
+
+        final TreeNode<?>[] holder = new TreeNode<?>[1];
+        holder[0] = child;
+        treeSelect.setValueExpression("selection", new ValueExpression() {
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            public Object getValue(final ELContext context) {
+                return holder[0];
+            }
+
+            @Override
+            public void setValue(final ELContext context, final Object newValue) {
+                holder[0] = (TreeNode<?>) newValue;
+            }
+
+            @Override
+            public boolean isReadOnly(final ELContext context) {
+                return false;
+            }
+
+            @Override
+            public Class<?> getType(final ELContext context) {
+                return TreeNode.class;
+            }
+
+            @Override
+            public Class<?> getExpectedType() {
+                return TreeNode.class;
+            }
+
+            @Override
+            public String getExpressionString() {
+                return "#{bean.selection}";
+            }
+
+            @Override
+            public boolean equals(final Object obj) {
+                return this == obj;
+            }
+
+            @Override
+            public int hashCode() {
+                return System.identityHashCode(this);
+            }
+
+            @Override
+            public boolean isLiteralText() {
+                return false;
+            }
+        });
+
+        final TreeSelectRenderer renderer = new TreeSelectRenderer();
+        final StubFacesContext context = new StubFacesContext(Collections.emptyMap());
+        context.activate();
+        try {
+            assertNull(root.getRowKey());
+            renderer.decode(context, treeSelect);
+            assertEquals(UITree.ROOT_ROW_KEY, root.getRowKey());
+            assertNotNull(child.getRowKey());
+            assertSame(child, holder[0], "decode should not clear existing selection via initPreselection");
+
+            // Calling initPreselection only when root.getRowKey() == null preserves existing selection
+            if (root.getRowKey() == null) {
+                root.setRowKey(UITree.ROOT_ROW_KEY);
+                treeSelect.buildRowKeys(root);
+                treeSelect.initPreselection();
+            }
+            assertSame(child, holder[0]);
+        }
+        finally {
+            context.release();
+        }
+    }
+
+    @Test
+    void saveStateResetsCachedTreeNodes() {
+        final TreeSelect treeSelect = new TreeSelect();
+        final UITreeNode defaultNode = new UITreeNode();
+        defaultNode.setType("default");
+        treeSelect.getChildren().add(defaultNode);
+
+        final StubFacesContext context = new StubFacesContext(Collections.emptyMap());
+        context.activate();
+        try {
+            assertSame(defaultNode, treeSelect.getUITreeNodeByType("unknown"));
+            assertNotNull(treeSelect.getTreeNodes().get("default"));
+
+            treeSelect.saveState(context);
+            treeSelect.getChildren().clear();
+
+            assertNull(treeSelect.getUITreeNodeByType("default"));
+            assertTrue(treeSelect.getTreeNodes().isEmpty());
+        }
+        finally {
+            context.release();
+        }
+    }
+
+    private static void runDecode(final TreeSelectRenderer renderer, final TreeSelect treeSelect, final TreeNode<?> root,
+                final Map<String, String> params) {
+        final StubFacesContext context = new StubFacesContext(params);
+        context.activate();
+        try {
+            renderer.decodeSelection(context, treeSelect, root);
+        }
+        finally {
+            context.release();
+        }
+    }
+
+    private static ValueExpression createStaticExpression(final String value) {
+        return new ValueExpression() {
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            public Object getValue(final ELContext context) {
+                return value;
+            }
+
+            @Override
+            public void setValue(final ELContext context, final Object newValue) {
+                // no-op
+            }
+
+            @Override
+            public boolean isReadOnly(final ELContext context) {
+                return true;
+            }
+
+            @Override
+            public Class<?> getType(final ELContext context) {
+                return String.class;
+            }
+
+            @Override
+            public Class<?> getExpectedType() {
+                return String.class;
+            }
+
+            @Override
+            public String getExpressionString() {
+                return value;
+            }
+
+            @Override
+            public boolean equals(final Object obj) {
+                return this == obj;
+            }
+
+            @Override
+            public int hashCode() {
+                return System.identityHashCode(this);
+            }
+
+            @Override
+            public boolean isLiteralText() {
+                return false;
+            }
+        };
+    }
+
+    private static ValueExpression createTypedExpression(final Class<?> type) {
+        return new ValueExpression() {
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            public Object getValue(final ELContext context) {
+                return null;
+            }
+
+            @Override
+            public void setValue(final ELContext context, final Object newValue) {
+                // no-op
+            }
+
+            @Override
+            public boolean isReadOnly(final ELContext context) {
+                return false;
+            }
+
+            @Override
+            public Class<?> getType(final ELContext context) {
+                return type;
+            }
+
+            @Override
+            public Class<?> getExpectedType() {
+                return type;
+            }
+
+            @Override
+            public String getExpressionString() {
+                return "#{bean.selection}";
+            }
+
+            @Override
+            public boolean equals(final Object obj) {
+                return this == obj;
+            }
+
+            @Override
+            public int hashCode() {
+                return System.identityHashCode(this);
+            }
+
+            @Override
+            public boolean isLiteralText() {
+                return false;
+            }
+        };
+    }
+
+    private static final class StubFacesContext extends FacesContext {
+
+        private final Map<String, Object> requestMap = new HashMap<>() {
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            public Object put(final String key, final Object value) {
+                key.toString();
+                return super.put(key, value);
+            }
+
+            @Override
+            public Object remove(final Object key) {
+                key.toString();
+                return super.remove(key);
+            }
+        };
+        private final ExternalContext externalContext;
+        private final ELContext elContext;
+
+        StubFacesContext(final Map<String, String> params) {
+            this.externalContext = new ExternalContextWrapper(null) {
+                @Override
+                public ExternalContext getWrapped() {
+                    return null;
+                }
+
+                @Override
+                public Map<String, String> getRequestParameterMap() {
+                    return params;
+                }
+
+                @Override
+                public Map<String, Object> getRequestMap() {
+                    return requestMap;
+                }
+            };
+            this.elContext = new ELContext() {
+                @Override
+                public jakarta.el.ELResolver getELResolver() {
+                    return null;
+                }
+
+                @Override
+                public jakarta.el.FunctionMapper getFunctionMapper() {
+                    return null;
+                }
+
+                @Override
+                public jakarta.el.VariableMapper getVariableMapper() {
+                    return null;
+                }
+            };
+        }
+
+        void activate() {
+            setCurrentInstance(this);
+        }
+
+        @Override
+        public Application getApplication() {
+            return new ApplicationWrapper(null) {
+                @Override
+                public Application getWrapped() {
+                    return null;
+                }
+
+                @Override
+                public ExpressionFactory getExpressionFactory() {
+                    return ExpressionFactory.newInstance();
+                }
+
+                @Override
+                public void publishEvent(final FacesContext context, final Class<? extends jakarta.faces.event.SystemEvent> systemEventClass,
+                            final Object source) {
+                    // no-op
+                }
+
+                @Override
+                public void publishEvent(final FacesContext context, final Class<? extends jakarta.faces.event.SystemEvent> systemEventClass,
+                            final Class<?> sourceBaseType, final Object source) {
+                    // no-op
+                }
+            };
+        }
+
+        @Override
+        public Lifecycle getLifecycle() {
+            return null;
+        }
+
+        @Override
+        public Iterator<String> getClientIdsWithMessages() {
+            return Collections.emptyIterator();
+        }
+
+        @Override
+        public ExternalContext getExternalContext() {
+            return externalContext;
+        }
+
+        @Override
+        public ELContext getELContext() {
+            return elContext;
+        }
+
+        @Override
+        public FacesMessage.Severity getMaximumSeverity() {
+            return null;
+        }
+
+        @Override
+        public Iterator<FacesMessage> getMessages() {
+            return Collections.emptyIterator();
+        }
+
+        @Override
+        public Iterator<FacesMessage> getMessages(final String clientId) {
+            return Collections.emptyIterator();
+        }
+
+        @Override
+        public RenderKit getRenderKit() {
+            return new RenderKitWrapper(null) {
+                @Override
+                public RenderKit getWrapped() {
+                    return null;
+                }
+
+                @Override
+                public jakarta.faces.render.Renderer getRenderer(final String family, final String rendererType) {
+                    return null;
+                }
+            };
+        }
+
+        @Override
+        public boolean getRenderResponse() {
+            return false;
+        }
+
+        @Override
+        public boolean getResponseComplete() {
+            return false;
+        }
+
+        @Override
+        public ResponseStream getResponseStream() {
+            return null;
+        }
+
+        @Override
+        public void setResponseStream(final ResponseStream responseStream) {
+            // no-op
+        }
+
+        @Override
+        public ResponseWriter getResponseWriter() {
+            return null;
+        }
+
+        @Override
+        public void setResponseWriter(final ResponseWriter responseWriter) {
+            // no-op
+        }
+
+        @Override
+        public UIViewRoot getViewRoot() {
+            return null;
+        }
+
+        @Override
+        public void setViewRoot(final UIViewRoot root) {
+            // no-op
+        }
+
+        @Override
+        public void addMessage(final String clientId, final FacesMessage message) {
+            // no-op
+        }
+
+        @Override
+        public void release() {
+            setCurrentInstance(null);
+        }
+
+        @Override
+        public void renderResponse() {
+            // no-op
+        }
+
+        @Override
+        public void responseComplete() {
+            // no-op
+        }
+    }
+}

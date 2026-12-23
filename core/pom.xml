@@ -255,6 +255,7 @@
                                 <include>timepicker/**</include>
                                 <include>timer/**</include>
                                 <include>tooltip/**</include>
+                                <include>treeselect/**</include>
                                 <include>waypoint/**</include>
                                 <include>whiteboard/1-whiteboard-widget.css</include>
                                 <include>whiteboard/1-whiteboard-widget.js</include>

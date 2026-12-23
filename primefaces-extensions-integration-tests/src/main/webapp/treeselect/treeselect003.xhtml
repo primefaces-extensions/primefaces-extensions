@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="primefaces"
+      xmlns:pe="primefaces.extensions">
+
+    <f:view contentType="text/html;charset=UTF-8" encoding="UTF-8">
+        <h:head />
+
+        <h:body>
+            <h:form id="form">
+                <pe:treeSelect id="filterLenient" ref="filterLenientRef"
+                               value="#{treeSelectController.filterLenientRoot}"
+                               selection="#{treeSelectController.selectedFilterLenient}"
+                               filter="true" filterMode="lenient"
+                               resetFilterOnHide="true"
+                               placeholder="Filter Lenient" />
+
+                <pe:treeSelect id="filterStrict" ref="filterStrictRef"
+                               value="#{treeSelectController.filterStrictRoot}"
+                               selection="#{treeSelectController.selectedFilterStrict}"
+                               filter="true" filterMode="strict"
+                               placeholder="Filter Strict" />
+
+                <pe:treeSelect id="requiredSelect" ref="requiredRef"
+                               value="#{treeSelectController.requiredRoot}"
+                               selection="#{treeSelectController.selectedRequired}"
+                               required="true" requiredMessage="Required field"
+                               placeholder="Required Select" />
+
+                <p:message id="requiredMessage" for="requiredSelect" display="text" />
+
+                <p:commandButton id="submitRequired" value="Submit Required"
+                                 actionListener="#{treeSelectController.submitRequired}"
+                                 update="requiredSelect requiredMessage submittedRequiredOutput" />
+
+                <h:outputText id="submittedRequiredOutput" value="#{treeSelectController.submittedRequired}" />
+            </h:form>
+        </h:body>
+    </f:view>
+
+</html>

@@ -39,7 +39,8 @@ class AppMenuTest {
     private static final Map<String, String> EXPECTED_BADGES = new HashMap<>();
 
     static {
-        for (final String s : new String[] {"ECharts", "OSMap", "MarkText", "Kanban", "MeterGroup", "CommandPalette", "Gantt", "Whiteboard", "FaceAuth"}) {
+        for (final String s : new String[] {"ECharts", "OSMap", "MarkText", "Kanban", "MeterGroup", "CommandPalette", "Gantt", "Whiteboard", "FaceAuth",
+                    "TreeSelect"}) {
             EXPECTED_BADGES.put(s, "New");
         }
         for (final String s : new String[] {"MonacoEditor", "OrgChart", "SunEditor", "MarkdownEditor"}) {

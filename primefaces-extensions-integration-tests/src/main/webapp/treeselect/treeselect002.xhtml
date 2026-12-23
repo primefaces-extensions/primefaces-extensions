@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="primefaces"
+      xmlns:pe="primefaces.extensions">
+
+    <f:view contentType="text/html;charset=UTF-8" encoding="UTF-8">
+        <h:head />
+
+        <h:body>
+            <h:form id="form">
+                <pe:treeSelect id="multiple" ref="multipleRef"
+                               value="#{treeSelectController.multipleRoot}"
+                               selection="#{treeSelectController.selectedMultiple}"
+                               selectionMode="multiple" display="chip"
+                               placeholder="Select Multiple" />
+
+                <pe:treeSelect id="checkbox" ref="checkboxRef"
+                               value="#{treeSelectController.checkboxRoot}"
+                               selection="#{treeSelectController.selectedCheckbox}"
+                               selectionMode="checkbox" display="chip"
+                               placeholder="Select Checkboxes" />
+
+                <p:commandButton id="submitMultiple" value="Submit Multiple"
+                                 actionListener="#{treeSelectController.submitMultiple}"
+                                 update="submittedMultipleOutput" />
+
+                <p:commandButton id="submitCheckbox" value="Submit Checkbox"
+                                 actionListener="#{treeSelectController.submitCheckbox}"
+                                 update="submittedCheckboxOutput" />
+
+                <h:outputText id="submittedMultipleOutput" value="#{treeSelectController.submittedMultiple}" />
+                <h:outputText id="submittedCheckboxOutput" value="#{treeSelectController.submittedCheckbox}" />
+            </h:form>
+        </h:body>
+    </f:view>
+
+</html>
