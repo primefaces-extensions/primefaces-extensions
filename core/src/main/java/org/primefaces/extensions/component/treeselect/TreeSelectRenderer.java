@@ -382,7 +382,7 @@ public class TreeSelectRenderer extends CoreRenderer<TreeSelect> {
             headerFacet.encodeAll(context);
             writer.endElement("div");
         }
-        else if (component.isFilter()) {
+        if (component.isFilter()) {
             encodeHeader(writer, component);
         }
 

@@ -29,6 +29,8 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.IOException;
+import java.io.Writer;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -45,6 +47,7 @@ import jakarta.faces.FacesException;
 import jakarta.faces.application.Application;
 import jakarta.faces.application.ApplicationWrapper;
 import jakarta.faces.application.FacesMessage;
+import jakarta.faces.component.UIComponent;
 import jakarta.faces.component.UIOutput;
 import jakarta.faces.component.UIViewRoot;
 import jakarta.faces.context.ExternalContext;
@@ -396,6 +399,42 @@ class TreeSelectTest {
     }
 
     @Test
+    void encodeMarkupRendersHeaderFacetAndFilterTogether() throws IOException {
+        final TreeNode<String> root = new DefaultTreeNode<>("Root", null);
+        new DefaultTreeNode<>("Child", root);
+
+        final TreeSelect treeSelect = new TreeSelect();
+        treeSelect.setId("tsHeaderFilter");
+        treeSelect.setValue(root);
+        treeSelect.setFilter(true);
+        treeSelect.buildRowKeys(root);
+
+        final UIOutput headerFacet = new UIOutput() {
+            @Override
+            public void encodeAll(final FacesContext context) throws IOException {
+                context.getResponseWriter().writeText("Custom Header", null);
+            }
+        };
+        treeSelect.getFacets().put("header", headerFacet);
+
+        final StringBuilder html = new StringBuilder();
+        final ResponseWriter writer = new RecordingResponseWriter(html);
+        final StubFacesContext context = new StubFacesContext(Collections.emptyMap(), writer);
+        context.activate();
+        try {
+            final TreeSelectRenderer renderer = new TreeSelectRenderer();
+            renderer.encodeMarkup(context, treeSelect, root, Collections.emptyList(), null, Collections.emptySet());
+        }
+        finally {
+            context.release();
+        }
+
+        final String output = html.toString();
+        assertTrue(output.contains("Custom Header"), "Header facet should be rendered");
+        assertTrue(output.contains(TreeSelect.FILTER_INPUT_CLASS), "Filter input should also be rendered when header facet is set");
+    }
+
+    @Test
     void saveStateResetsCachedTreeNodes() {
         final TreeSelect treeSelect = new TreeSelect();
         final UITreeNode defaultNode = new UITreeNode();
@@ -552,8 +591,14 @@ class TreeSelectTest {
         };
         private final ExternalContext externalContext;
         private final ELContext elContext;
+        private ResponseWriter responseWriter;
 
         StubFacesContext(final Map<String, String> params) {
+            this(params, null);
+        }
+
+        StubFacesContext(final Map<String, String> params, final ResponseWriter responseWriter) {
+            this.responseWriter = responseWriter;
             this.externalContext = new ExternalContextWrapper(null) {
                 @Override
                 public ExternalContext getWrapped() {
@@ -655,6 +700,11 @@ class TreeSelectTest {
         }
 
         @Override
+        public List<FacesMessage> getMessageList(final String clientId) {
+            return Collections.emptyList();
+        }
+
+        @Override
         public RenderKit getRenderKit() {
             return new RenderKitWrapper(null) {
                 @Override
@@ -691,12 +741,12 @@ class TreeSelectTest {
 
         @Override
         public ResponseWriter getResponseWriter() {
-            return null;
+            return responseWriter;
         }
 
         @Override
         public void setResponseWriter(final ResponseWriter responseWriter) {
-            // no-op
+            this.responseWriter = responseWriter;
         }
 
         @Override
@@ -726,6 +776,108 @@ class TreeSelectTest {
 
         @Override
         public void responseComplete() {
+            // no-op
+        }
+    }
+
+    private static final class RecordingResponseWriter extends ResponseWriter {
+
+        private final StringBuilder out;
+        private boolean openTag;
+
+        RecordingResponseWriter(final StringBuilder out) {
+            this.out = out;
+        }
+
+        private void closeOpenTag() {
+            if (openTag) {
+                out.append('>');
+                openTag = false;
+            }
+        }
+
+        @Override
+        public String getContentType() {
+            return "text/html";
+        }
+
+        @Override
+        public String getCharacterEncoding() {
+            return "UTF-8";
+        }
+
+        @Override
+        public void flush() {
+            // no-op
+        }
+
+        @Override
+        public void startDocument() {
+            // no-op
+        }
+
+        @Override
+        public void endDocument() {
+            // no-op
+        }
+
+        @Override
+        public void startElement(final String name, final UIComponent component) {
+            closeOpenTag();
+            out.append('<').append(name);
+            openTag = true;
+        }
+
+        @Override
+        public void endElement(final String name) {
+            closeOpenTag();
+            out.append("</").append(name).append('>');
+        }
+
+        @Override
+        public void writeAttribute(final String name, final Object value, final String property) {
+            if (value != null) {
+                out.append(' ').append(name).append("=\"").append(value).append('"');
+            }
+        }
+
+        @Override
+        public void writeURIAttribute(final String name, final Object value, final String property) {
+            writeAttribute(name, value, property);
+        }
+
+        @Override
+        public void writeComment(final Object comment) {
+            closeOpenTag();
+        }
+
+        @Override
+        public void writeText(final Object text, final String property) {
+            closeOpenTag();
+            if (text != null) {
+                out.append(text);
+            }
+        }
+
+        @Override
+        public void writeText(final char[] text, final int off, final int len) {
+            closeOpenTag();
+            out.append(text, off, len);
+        }
+
+        @Override
+        public ResponseWriter cloneWithWriter(final Writer writer) {
+            return this;
+        }
+
+        @Override
+        public void write(final char[] cbuf, final int off, final int len) {
+            closeOpenTag();
+            out.append(cbuf, off, len);
+        }
+
+        @Override
+        public void close() {
             // no-op
         }
     }
