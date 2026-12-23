@@ -112,7 +112,7 @@ public class TreeSelectRenderer extends CoreRenderer<TreeSelect> {
 
         final boolean multiple = component.isMultipleSelectionMode();
         final Class<?> selectionType = component.getSelectionType();
-        if (multiple && selectionType != null && !selectionType.isArray() && !List.class.isAssignableFrom(selectionType)) {
+        if (multiple && (selectionType == null || (!selectionType.isArray() && !List.class.isAssignableFrom(selectionType)))) {
             throw new FacesException("Multiple selection on TreeSelect '" + component.getClientId(context)
                         + "' requires a TreeNode[] or List<TreeNode<?>> selection binding.");
         }
@@ -125,7 +125,7 @@ public class TreeSelectRenderer extends CoreRenderer<TreeSelect> {
 
         final List<TreeNode<?>> selectedNodes = component.decodeSelectedNodes(root, keys, component.getSelection());
         if (multiple) {
-            if (selectionType == null || selectionType.isArray()) {
+            if (selectionType.isArray()) {
                 component.setSelection(selectedNodes.toArray(new TreeNode<?>[selectedNodes.size()]));
             }
             else {

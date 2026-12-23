@@ -219,6 +219,11 @@ class TreeSelectTest {
         treeSelect.setValueExpression("selection", createTypedExpression(String.class));
         assertThrows(FacesException.class,
                     () -> runDecode(renderer, treeSelect, root, Map.of("ts_selection", a.getRowKey())));
+
+        // Missing selection binding in multiple mode throws FacesException
+        treeSelect.setValueExpression("selection", null);
+        assertThrows(FacesException.class,
+                    () -> runDecode(renderer, treeSelect, root, Map.of("ts_selection", a.getRowKey())));
     }
 
     @Test
