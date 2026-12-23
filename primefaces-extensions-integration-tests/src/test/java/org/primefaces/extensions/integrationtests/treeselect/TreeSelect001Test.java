@@ -28,6 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
+import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
 import org.primefaces.extensions.integrationtests.AbstractPrimeExtensionsPageTest;
@@ -58,7 +59,7 @@ class TreeSelect001Test extends AbstractPrimeExtensionsPageTest {
 
         single.selectNode("Resume.doc");
         PrimeSelenium.waitGui().until(driver -> !single.isPanelVisible());
-        PrimeSelenium.waitGui().until(driver -> "1".equals(page.selectCountOutput.getText()));
+        PrimeSelenium.waitGui().ignoring(StaleElementReferenceException.class).until(driver -> "1".equals(page.selectCountOutput.getText()));
 
         assertEquals("Resume.doc", single.getLabel());
         assertEquals("select:Resume.doc", page.eventOutput.getText());
@@ -69,7 +70,7 @@ class TreeSelect001Test extends AbstractPrimeExtensionsPageTest {
         assertEquals("Resume.doc", page.submittedOutput.getText());
 
         single.clickClear();
-        PrimeSelenium.waitGui().until(driver -> "1".equals(page.clearCountOutput.getText()));
+        PrimeSelenium.waitGui().ignoring(StaleElementReferenceException.class).until(driver -> "1".equals(page.clearCountOutput.getText()));
         assertEquals("Select Item", single.getLabel());
         assertEquals("clear", page.eventOutput.getText());
         assertEquals("1", page.clearCountOutput.getText());
