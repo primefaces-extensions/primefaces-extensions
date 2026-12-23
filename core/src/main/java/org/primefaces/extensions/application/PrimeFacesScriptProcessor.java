@@ -122,8 +122,8 @@ public class PrimeFacesScriptProcessor implements SystemEventListener {
         // encode initialization scripts
         encodeInitScripts(context, script);
 
-        // add the scripts to the head
-        ResourceExtUtils.addScriptToHead(context, script.toString());
+        // must run after PrimeFaces core.js, which CombinedResourceHandler puts at the end of the head
+        ResourceExtUtils.addScriptToBody(context, script.toString());
     }
 
     /**
