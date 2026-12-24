@@ -1195,6 +1195,161 @@ class TreeSelectTest {
         assertTrue(output.contains("p-treenode-icon icon-Beta"), "Second node icon must evaluate against Beta");
     }
 
+    @Test
+    void initPreselectionHonorsPresetBoundSelectionOnFirstRender() throws IOException {
+        // Case 1: single mode with preset bean.selection (without calling node.setSelected(true))
+        final TreeNode<String> root = new DefaultTreeNode<>("Root", null);
+        final TreeNode<String> folder = new DefaultTreeNode<>("Folder", root);
+        final TreeNode<String> leaf = new DefaultTreeNode<>("Leaf.txt", folder);
+
+        final TreeSelect single = new TreeSelect();
+        single.setId("tsPresetSingle");
+        single.setValue(root);
+        single.setAutoExpandSelected(true);
+
+        final TreeNode<?>[] singleHolder = new TreeNode<?>[] {leaf};
+        single.setValueExpression("selection", new ValueExpression() {
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            public Object getValue(final ELContext context) {
+                return singleHolder[0];
+            }
+
+            @Override
+            public void setValue(final ELContext context, final Object newValue) {
+                singleHolder[0] = (TreeNode<?>) newValue;
+            }
+
+            @Override
+            public boolean isReadOnly(final ELContext context) {
+                return false;
+            }
+
+            @Override
+            public Class<?> getType(final ELContext context) {
+                return TreeNode.class;
+            }
+
+            @Override
+            public Class<?> getExpectedType() {
+                return TreeNode.class;
+            }
+
+            @Override
+            public String getExpressionString() {
+                return "#{bean.selected}";
+            }
+
+            @Override
+            public boolean equals(final Object obj) {
+                return this == obj;
+            }
+
+            @Override
+            public int hashCode() {
+                return System.identityHashCode(this);
+            }
+
+            @Override
+            public boolean isLiteralText() {
+                return false;
+            }
+        });
+
+        final StringBuilder singleHtml = new StringBuilder();
+        final StubFacesContext singleCtx = new StubFacesContext(Collections.emptyMap(), new RecordingResponseWriter(singleHtml));
+        singleCtx.activate();
+        try {
+            new TreeSelectRenderer().encodeMarkup(singleCtx, single);
+        }
+        finally {
+            singleCtx.release();
+        }
+
+        assertSame(leaf, singleHolder[0], "First render must not overwrite preset bound selection with null");
+        assertTrue(leaf.isSelected(), "Preset bound node should be marked selected");
+        assertTrue(folder.isExpanded(), "Ancestor of preset bound node should be auto-expanded on initial render");
+        assertTrue(singleHtml.toString().contains("<div class=\"p-treeselect-label\">Leaf.txt</div>"));
+        assertTrue(singleHtml.toString().contains("name=\"tsPresetSingle_selection\" value=\"0_0\""));
+
+        // Case 2: multiple mode with preset TreeNode[] (without calling node.setSelected(true))
+        final TreeNode<String> multiRoot = new DefaultTreeNode<>("Root", null);
+        final TreeNode<String> first = new DefaultTreeNode<>("First", multiRoot);
+        final TreeNode<String> second = new DefaultTreeNode<>("Second", multiRoot);
+
+        final TreeSelect multiple = new TreeSelect();
+        multiple.setId("tsPresetMulti");
+        multiple.setSelectionMode("multiple");
+        multiple.setValue(multiRoot);
+
+        final TreeNode<?>[][] multiHolder = new TreeNode<?>[][] {new TreeNode<?>[] {first, second}};
+        multiple.setValueExpression("selection", new ValueExpression() {
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            public Object getValue(final ELContext context) {
+                return multiHolder[0];
+            }
+
+            @Override
+            public void setValue(final ELContext context, final Object newValue) {
+                multiHolder[0] = (TreeNode<?>[]) newValue;
+            }
+
+            @Override
+            public boolean isReadOnly(final ELContext context) {
+                return false;
+            }
+
+            @Override
+            public Class<?> getType(final ELContext context) {
+                return TreeNode[].class;
+            }
+
+            @Override
+            public Class<?> getExpectedType() {
+                return TreeNode[].class;
+            }
+
+            @Override
+            public String getExpressionString() {
+                return "#{bean.selectedArray}";
+            }
+
+            @Override
+            public boolean equals(final Object obj) {
+                return this == obj;
+            }
+
+            @Override
+            public int hashCode() {
+                return System.identityHashCode(this);
+            }
+
+            @Override
+            public boolean isLiteralText() {
+                return false;
+            }
+        });
+
+        final StringBuilder multiHtml = new StringBuilder();
+        final StubFacesContext multiCtx = new StubFacesContext(Collections.emptyMap(), new RecordingResponseWriter(multiHtml));
+        multiCtx.activate();
+        try {
+            new TreeSelectRenderer().encodeMarkup(multiCtx, multiple);
+        }
+        finally {
+            multiCtx.release();
+        }
+
+        assertNotNull(multiHolder[0], "First render must not overwrite preset TreeNode[] selection with null");
+        assertEquals(2, multiHolder[0].length);
+        assertTrue(first.isSelected());
+        assertTrue(second.isSelected());
+        assertTrue(multiHtml.toString().contains("name=\"tsPresetMulti_selection\" value=\"0,1\""));
+    }
+
     private static ValueExpression createVarPrefixedExpression(final String prefix) {
         return new ValueExpression() {
             private static final long serialVersionUID = 1L;

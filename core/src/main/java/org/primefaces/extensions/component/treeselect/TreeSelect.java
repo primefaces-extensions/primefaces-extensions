@@ -31,6 +31,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import jakarta.el.ValueExpression;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.application.ResourceDependency;
 import jakarta.faces.component.FacesComponent;
@@ -48,6 +49,7 @@ import org.primefaces.event.NodeExpandEvent;
 import org.primefaces.event.NodeSelectEvent;
 import org.primefaces.event.NodeUnselectEvent;
 import org.primefaces.extensions.util.Constants;
+import org.primefaces.model.LazyTreeNode;
 import org.primefaces.model.TreeNode;
 import org.primefaces.util.ComponentUtils;
 import org.primefaces.util.MessageFactory;
@@ -212,6 +214,58 @@ public class TreeSelect extends TreeSelectBaseImpl {
             return null;
         }
         return findTreeNode(root, rowKey);
+    }
+
+    @Override
+    public void initPreselection() {
+        final ValueExpression selectionVE = getValueExpression("selection");
+        if (selectionVE != null && isSelectionEnabled()) {
+            final TreeNode<?> root = getValue();
+            if (root != null && !hasSelectedNode(root)) {
+                final Object currentSelection = selectionVE.getValue(getFacesContext().getELContext());
+                if (currentSelection != null) {
+                    applySelectionToNodes(currentSelection);
+                    return;
+                }
+            }
+        }
+        super.initPreselection();
+    }
+
+    private boolean hasSelectedNode(final TreeNode<?> node) {
+        if (node == null || (node instanceof LazyTreeNode lazyNode && !lazyNode.isLoaded())) {
+            return false;
+        }
+        final List<? extends TreeNode<?>> children = node.getChildren();
+        for (int i = 0; i < children.size(); i++) {
+            final TreeNode<?> child = children.get(i);
+            if (child.isSelected() || hasSelectedNode(child)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void applySelectionToNodes(final Object currentSelection) {
+        if (currentSelection instanceof TreeNode<?> singleNode) {
+            singleNode.setSelected(true);
+        }
+        else if (currentSelection instanceof TreeNode<?>[] arrayNodes) {
+            for (int i = 0; i < arrayNodes.length; i++) {
+                if (arrayNodes[i] != null) {
+                    arrayNodes[i].setSelected(true);
+                }
+            }
+        }
+        else if (currentSelection instanceof Collection<?> collection) {
+            final Iterator<?> it = collection.iterator();
+            while (it.hasNext()) {
+                final Object item = it.next();
+                if (item instanceof TreeNode<?> colNode) {
+                    colNode.setSelected(true);
+                }
+            }
+        }
     }
 
     @Override
