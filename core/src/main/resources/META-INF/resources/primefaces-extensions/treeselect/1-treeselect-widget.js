@@ -160,7 +160,7 @@ PrimeFaces.component.ExtTreeSelect = class extends PrimeFaces.component.DynamicO
                     this.filter($(e.currentTarget).val());
                 })
                 .on('keydown' + ns, (e) => {
-                    if (e.key === 'ArrowDown') {
+                    if (e.key === 'ArrowDown' || e.key === 'Enter') {
                         e.preventDefault();
                         this.focusFirstNode();
                     }
