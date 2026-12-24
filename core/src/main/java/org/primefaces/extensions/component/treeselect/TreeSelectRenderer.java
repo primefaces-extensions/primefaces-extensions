@@ -193,7 +193,7 @@ public class TreeSelectRenderer extends CoreRenderer<TreeSelect> {
         }
 
         encodeFocusInput(context, component, disabled, readonly, invalid);
-        encodeSelectionHolder(context, component, root);
+        encodeSelectionHolder(context, component, selectedNodes);
         encodeLabelContainer(context, component, root, selectedNodes, chipDisplay, disabled || readonly);
 
         if (showClear) {
@@ -252,16 +252,25 @@ public class TreeSelectRenderer extends CoreRenderer<TreeSelect> {
         writer.endElement("div");
     }
 
-    private void encodeSelectionHolder(final FacesContext context, final TreeSelect component, final TreeNode<?> root) throws IOException {
+    private void encodeSelectionHolder(final FacesContext context, final TreeSelect component, final List<TreeNode<?>> selectedNodes) throws IOException {
         final ResponseWriter writer = context.getResponseWriter();
         final String selectionId = component.getValidatableInputClientId();
-        final String selectedKeys = root != null ? component.getSelectedRowKeysAsString() : "";
+        final StringBuilder selectedKeys = new StringBuilder();
+        for (int i = 0; i < selectedNodes.size(); i++) {
+            final String rowKey = selectedNodes.get(i).getRowKey();
+            if (rowKey != null) {
+                if (selectedKeys.length() > 0) {
+                    selectedKeys.append(',');
+                }
+                selectedKeys.append(rowKey);
+            }
+        }
 
         writer.startElement("input", null);
         writer.writeAttribute("type", "hidden", null);
         writer.writeAttribute("id", selectionId, null);
         writer.writeAttribute("name", selectionId, null);
-        writer.writeAttribute("value", selectedKeys, null);
+        writer.writeAttribute("value", selectedKeys.toString(), null);
         writer.writeAttribute("autocomplete", "off", null);
         writer.endElement("input");
     }
@@ -498,7 +507,7 @@ public class TreeSelectRenderer extends CoreRenderer<TreeSelect> {
         final boolean isLeaf = node.isLeaf();
         final boolean expanded = node.isExpanded() || autoExpandedKeys.contains(rowKey);
         final boolean selected = localSelectedSet != null ? localSelectedSet.contains(node) : node.isSelected();
-        final boolean partialSelected = node.isPartialSelected();
+        final boolean partialSelected = !selected && (localSelectedSet == null || !localSelectedSet.isEmpty()) && node.isPartialSelected();
         final boolean checkboxMode = component.isCheckboxSelectionMode();
         final boolean selectable = node.isSelectable();
         final String label = resolveNodeLabel(context, component, root, node);
@@ -665,28 +674,36 @@ public class TreeSelectRenderer extends CoreRenderer<TreeSelect> {
     }
 
     /**
-     * Resolves the decoded local selection into a set of {@link TreeNode} instances, or {@code null} when no local selection is present.
+     * Resolves the effective selection (decoded local selection first, then the bound {@code selection} value expression when present) into a set of
+     * {@link TreeNode} instances, or {@code null} when neither exists so callers fall back to {@link TreeNode#isSelected()}.
      *
      * @param component the {@link TreeSelect} component
-     * @return set of locally selected nodes, or {@code null} to fall back to {@link TreeNode#isSelected()}
+     * @return set of selected nodes, or {@code null} to fall back to {@link TreeNode#isSelected()}
      */
     protected Set<TreeNode<?>> resolveLocalSelectedSet(final TreeSelect component) {
         final Object localSelected = component.getLocalSelectedNodes();
-        if (localSelected == null) {
+        final Object effectiveSelection;
+        if (localSelected != null) {
+            effectiveSelection = localSelected;
+        }
+        else if (component.getValueExpression("selection") != null) {
+            effectiveSelection = component.getSelection();
+        }
+        else {
             return null;
         }
         final Set<TreeNode<?>> result = new HashSet<>();
-        if (localSelected instanceof TreeNode<?> singleNode) {
+        if (effectiveSelection instanceof TreeNode<?> singleNode) {
             result.add(singleNode);
         }
-        else if (localSelected instanceof TreeNode<?>[] arrayNodes) {
+        else if (effectiveSelection instanceof TreeNode<?>[] arrayNodes) {
             for (int i = 0; i < arrayNodes.length; i++) {
                 if (arrayNodes[i] != null) {
                     result.add(arrayNodes[i]);
                 }
             }
         }
-        else if (localSelected instanceof Collection<?> collection) {
+        else if (effectiveSelection instanceof Collection<?> collection) {
             final Iterator<?> it = collection.iterator();
             while (it.hasNext()) {
                 final Object item = it.next();

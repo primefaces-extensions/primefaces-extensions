@@ -606,6 +606,115 @@ class TreeSelectTest {
     }
 
     @Test
+    void encodeMarkupDerivesLabelHighlightAndHiddenInputFromBoundSelection() throws IOException {
+        final TreeNode<String> root = new DefaultTreeNode<>("Root", null);
+        final TreeNode<String> alpha = new DefaultTreeNode<>("Alpha", root);
+        final TreeNode<String> beta = new DefaultTreeNode<>("Beta", root);
+        alpha.setSelected(true);
+        beta.setSelected(false);
+
+        final TreeSelect treeSelect = new TreeSelect();
+        treeSelect.setId("tsBound");
+        treeSelect.setPlaceholder("Choose");
+        treeSelect.setValue(root);
+        treeSelect.buildRowKeys(root);
+
+        final TreeNode<?>[] holder = new TreeNode<?>[1];
+        treeSelect.setValueExpression("selection", new ValueExpression() {
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            public Object getValue(final ELContext context) {
+                return holder[0];
+            }
+
+            @Override
+            public void setValue(final ELContext context, final Object newValue) {
+                holder[0] = (TreeNode<?>) newValue;
+            }
+
+            @Override
+            public boolean isReadOnly(final ELContext context) {
+                return false;
+            }
+
+            @Override
+            public Class<?> getType(final ELContext context) {
+                return TreeNode.class;
+            }
+
+            @Override
+            public Class<?> getExpectedType() {
+                return TreeNode.class;
+            }
+
+            @Override
+            public String getExpressionString() {
+                return "#{bean.selection}";
+            }
+
+            @Override
+            public boolean equals(final Object obj) {
+                return this == obj;
+            }
+
+            @Override
+            public int hashCode() {
+                return System.identityHashCode(this);
+            }
+
+            @Override
+            public boolean isLiteralText() {
+                return false;
+            }
+        });
+
+        final TreeSelectRenderer renderer = new TreeSelectRenderer();
+
+        // Case 1: Bean reset selection to null while alpha.isSelected() is still true
+        holder[0] = null;
+        final StringBuilder htmlReset = new StringBuilder();
+        final StubFacesContext resetCtx = new StubFacesContext(Collections.emptyMap(), new RecordingResponseWriter(htmlReset));
+        resetCtx.activate();
+        try {
+            final Set<TreeNode<?>> selectedSet = renderer.resolveLocalSelectedSet(treeSelect);
+            final List<TreeNode<?>> selectedNodes = new ArrayList<>();
+            renderer.collectSelectedNodes(root, selectedNodes, selectedSet);
+            renderer.encodeMarkup(resetCtx, treeSelect, root, selectedNodes, selectedSet, Collections.emptySet());
+        }
+        finally {
+            resetCtx.release();
+        }
+        final String resetOut = htmlReset.toString();
+        assertTrue(resetOut.contains("Choose"), "Reset selection should render placeholder, not stale node label");
+        assertFalse(resetOut.contains("p-treenode-selected"), "Reset selection must not highlight stale selected node");
+        assertTrue(resetOut.contains("name=\"tsBound_selection\" value=\"\""), "Reset selection hidden input must be empty");
+
+        // Case 2: Bean set selection to beta without toggling alpha/beta isSelected() flags
+        holder[0] = beta;
+        final StringBuilder htmlSwitched = new StringBuilder();
+        final StubFacesContext switchedCtx = new StubFacesContext(Collections.emptyMap(), new RecordingResponseWriter(htmlSwitched));
+        switchedCtx.activate();
+        try {
+            final Set<TreeNode<?>> selectedSet = renderer.resolveLocalSelectedSet(treeSelect);
+            final List<TreeNode<?>> selectedNodes = new ArrayList<>();
+            renderer.collectSelectedNodes(root, selectedNodes, selectedSet);
+            renderer.encodeMarkup(switchedCtx, treeSelect, root, selectedNodes, selectedSet, Collections.emptySet());
+        }
+        finally {
+            switchedCtx.release();
+        }
+        final String switchedOut = htmlSwitched.toString();
+        assertTrue(switchedOut.contains("<div class=\"p-treeselect-label\">Beta</div>"), "Label must show bound node Beta");
+        assertTrue(switchedOut.contains("data-rowkey=\"1\""), "Beta row must be rendered");
+        assertTrue(switchedOut.contains("name=\"tsBound_selection\" value=\"1\""), "Hidden input must contain Beta's rowKey");
+        assertTrue(switchedOut.contains("class=\"p-treenode p-treenode-leaf p-treenode-unselected\" data-rowkey=\"0\""),
+                    "Stale Alpha node must not be highlighted as selected");
+        assertTrue(switchedOut.contains("class=\"p-treenode p-treenode-leaf p-treenode-selected\" data-rowkey=\"1\""),
+                    "Bound Beta node must be highlighted as selected");
+    }
+
+    @Test
     void saveStateResetsCachedTreeNodes() {
         final TreeSelect treeSelect = new TreeSelect();
         final UITreeNode defaultNode = new UITreeNode();
