@@ -34,7 +34,6 @@ import java.io.Writer;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -1122,7 +1121,8 @@ class TreeSelectTest {
             initialCtx.release();
         }
         assertTrue(docs.isExpanded(), "Initial render should auto-expand ancestor of initially selected node");
-        assertTrue(initialHtml.toString().contains("data-rowkey=\"0\" data-nodetype=\"default\" data-label=\"Documents\" role=\"treeitem\" aria-expanded=\"true\""));
+        assertTrue(initialHtml.toString()
+                    .contains("data-rowkey=\"0\" data-nodetype=\"default\" data-label=\"Documents\" role=\"treeitem\" aria-expanded=\"true\""));
 
         // 2. User collapses Documents via AJAX collapse event
         final StubFacesContext collapseCtx = new StubFacesContext(Map.of("tsAutoExpand_collapseNode", docs.getRowKey()));
@@ -1377,11 +1377,49 @@ class TreeSelectTest {
         }
 
         final String output = html.toString();
-        assertTrue(output.contains("<div class=\"p-treeselect-token p-chip\" data-rowkey=\"0\"><span class=\"p-treeselect-token-label p-chip-text\">Locked</span></div>"),
+        assertTrue(output.contains(
+                    "<div class=\"p-treeselect-token p-chip\" data-rowkey=\"0\"><span class=\"p-treeselect-token-label p-chip-text\">Locked</span></div>"),
                     "Locked non-selectable node chip must not render a remove icon");
-        assertTrue(output.contains("<div class=\"p-treeselect-token p-chip\" data-rowkey=\"1\"><span class=\"p-treeselect-token-label p-chip-text\">Editable</span><span class=\""
-                    + TreeSelect.TOKEN_REMOVE_ICON_CLASS + "\""),
+        assertTrue(output.contains(
+                    "<div class=\"p-treeselect-token p-chip\" data-rowkey=\"1\"><span class=\"p-treeselect-token-label p-chip-text\">Editable</span><span class=\""
+                                + TreeSelect.TOKEN_REMOVE_ICON_CLASS + "\""),
                     "Selectable node chip must still render a remove icon");
+    }
+
+    @Test
+    void encodeTreeNodeSkipsNodeWhenUITreeNodeIsNotRendered() throws IOException {
+        final TreeNode<String> root = new DefaultTreeNode<>("Root", null);
+        new DefaultTreeNode<>("default", "Public", root);
+        new DefaultTreeNode<>("admin", "Secret", root);
+
+        final TreeSelect treeSelect = new TreeSelect();
+        treeSelect.setId("tsRendered");
+        treeSelect.setValue(root);
+
+        final UITreeNode defaultNode = new UITreeNode();
+        defaultNode.setType("default");
+        defaultNode.setRendered(true);
+        treeSelect.getChildren().add(defaultNode);
+
+        final UITreeNode adminNode = new UITreeNode();
+        adminNode.setType("admin");
+        adminNode.setRendered(false);
+        treeSelect.getChildren().add(adminNode);
+
+        final StringBuilder html = new StringBuilder();
+        final StubFacesContext context = new StubFacesContext(Collections.emptyMap(), new RecordingResponseWriter(html));
+        context.activate();
+        try {
+            new TreeSelectRenderer().encodeMarkup(context, treeSelect);
+        }
+        finally {
+            context.release();
+        }
+
+        final String output = html.toString();
+        assertTrue(output.contains("data-label=\"Public\""), "Rendered node type must still be encoded");
+        assertFalse(output.contains("data-nodetype=\"admin\""), "Unrendered UITreeNode must not emit a row");
+        assertFalse(output.contains("Secret"), "Unrendered UITreeNode must not expose node label in data-label");
     }
 
     private static ValueExpression createVarPrefixedExpression(final String prefix) {

@@ -523,6 +523,10 @@ public class TreeSelectRenderer extends CoreRenderer<TreeSelect> {
         final String rowKey = node.getRowKey();
         component.setRowKey(root, rowKey);
         final String nodeType = node.getType();
+        final UITreeNode uiTreeNode = component.getUITreeNodeByType(nodeType);
+        if (uiTreeNode != null && !uiTreeNode.isRendered()) {
+            return;
+        }
         final boolean isLeaf = node.isLeaf();
         final boolean expanded = node.isExpanded();
         final boolean selected = localSelectedSet != null ? localSelectedSet.contains(node) : node.isSelected();
@@ -530,7 +534,6 @@ public class TreeSelectRenderer extends CoreRenderer<TreeSelect> {
         final boolean checkboxMode = component.isCheckboxSelectionMode();
         final boolean selectable = node.isSelectable();
         final String label = resolveNodeLabel(context, component, root, node);
-        final UITreeNode uiTreeNode = component.getUITreeNodeByType(nodeType);
 
         final String liClass = getStyleClassBuilder(context)
                     .add("p-treenode")
