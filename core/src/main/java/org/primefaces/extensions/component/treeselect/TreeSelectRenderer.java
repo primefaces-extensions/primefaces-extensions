@@ -204,10 +204,6 @@ public class TreeSelectRenderer extends CoreRenderer<TreeSelect> {
         encodePanel(context, component, root, localSelectedSet, autoExpandedKeys, rtl);
 
         writer.endElement("div");
-
-        if (root != null && component.getVar() != null) {
-            component.setRowKey(root, null);
-        }
     }
 
     private void encodeFocusInput(final FacesContext context, final TreeSelect component, final boolean disabled,
@@ -410,8 +406,13 @@ public class TreeSelectRenderer extends CoreRenderer<TreeSelect> {
         final boolean hasChildren = root != null && root.getChildCount() > 0;
         if (hasChildren) {
             final List<? extends TreeNode<?>> children = root.getChildren();
-            for (int i = 0; i < children.size(); i++) {
-                encodeTreeNode(context, component, root, children.get(i), localSelectedSet, autoExpandedKeys);
+            try {
+                for (int i = 0; i < children.size(); i++) {
+                    encodeTreeNode(context, component, root, children.get(i), localSelectedSet, autoExpandedKeys);
+                }
+            }
+            finally {
+                component.setRowKey(root, null);
             }
         }
 

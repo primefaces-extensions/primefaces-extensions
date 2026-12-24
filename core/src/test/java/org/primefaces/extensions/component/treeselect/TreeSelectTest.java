@@ -544,6 +544,68 @@ class TreeSelectTest {
     }
 
     @Test
+    void encodeMarkupResetsRowKeyBeforeEmptyMessageAndFooterFacets() throws IOException {
+        final TreeNode<String> root = new DefaultTreeNode<>("Root", null);
+        new DefaultTreeNode<>("First", root);
+        new DefaultTreeNode<>("Second", root);
+
+        final TreeSelect treeSelect = new TreeSelect();
+        treeSelect.setId("ts");
+        treeSelect.setVar("item");
+        treeSelect.setValue(root);
+        treeSelect.buildRowKeys(root);
+
+        final UITreeNode template = new UITreeNode();
+        template.setType("default");
+        template.getChildren().add(new UIOutput() {
+            @Override
+            public void encodeAll(final FacesContext context) throws IOException {
+                context.getResponseWriter().writeText(String.valueOf(context.getExternalContext().getRequestMap().get("item")), null);
+            }
+        });
+        treeSelect.getChildren().add(template);
+
+        final String[] capturedEmpty = new String[2];
+        final UIOutput emptyFacet = new UIOutput() {
+            @Override
+            public void encodeAll(final FacesContext context) {
+                capturedEmpty[0] = treeSelect.getRowKey();
+                capturedEmpty[1] = getClientId(context);
+            }
+        };
+        emptyFacet.setId("emptyComp");
+        treeSelect.getFacets().put("emptyMessage", emptyFacet);
+
+        final String[] capturedFooter = new String[2];
+        final UIOutput footerFacet = new UIOutput() {
+            @Override
+            public void encodeAll(final FacesContext context) {
+                capturedFooter[0] = treeSelect.getRowKey();
+                capturedFooter[1] = getClientId(context);
+            }
+        };
+        footerFacet.setId("addBtn");
+        treeSelect.getFacets().put("footer", footerFacet);
+
+        final StringBuilder html = new StringBuilder();
+        final ResponseWriter writer = new RecordingResponseWriter(html);
+        final StubFacesContext context = new StubFacesContext(Collections.emptyMap(), writer);
+        context.activate();
+        try {
+            final TreeSelectRenderer renderer = new TreeSelectRenderer();
+            renderer.encodeMarkup(context, treeSelect, root, Collections.emptyList(), null, Collections.emptySet());
+        }
+        finally {
+            context.release();
+        }
+
+        assertNull(capturedEmpty[0], "rowKey must be null when encoding emptyMessage facet");
+        assertEquals("ts:emptyComp", capturedEmpty[1], "emptyMessage facet clientId must not contain a node rowKey");
+        assertNull(capturedFooter[0], "rowKey must be null when encoding footer facet");
+        assertEquals("ts:addBtn", capturedFooter[1], "footer facet clientId must not contain a node rowKey");
+    }
+
+    @Test
     void saveStateResetsCachedTreeNodes() {
         final TreeSelect treeSelect = new TreeSelect();
         final UITreeNode defaultNode = new UITreeNode();
@@ -722,6 +784,11 @@ class TreeSelectTest {
                 @Override
                 public Map<String, Object> getRequestMap() {
                     return requestMap;
+                }
+
+                @Override
+                public String getInitParameter(final String name) {
+                    return null;
                 }
             };
             this.elContext = new ELContext() {
