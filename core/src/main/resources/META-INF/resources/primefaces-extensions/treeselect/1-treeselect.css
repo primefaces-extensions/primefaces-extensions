@@ -1,0 +1,301 @@
+.p-treeselect {
+    display: inline-flex;
+    cursor: pointer;
+    position: relative;
+    -webkit-user-select: none;
+    user-select: none;
+    background: var(--p-select-background);
+    color: var(--p-select-color);
+    --_border-color: var(--p-select-border-color);
+    border: 1px solid var(--_border-color);
+    border-radius: var(--p-select-border-radius);
+    box-shadow: var(--p-select-shadow);
+    outline-color: transparent;
+    min-width: 12rem;
+    transition:
+        background var(--p-transition-duration),
+        color var(--p-transition-duration),
+        border-color var(--p-transition-duration),
+        outline-color var(--p-transition-duration),
+        box-shadow var(--p-transition-duration);
+}
+
+.p-treeselect:not(.p-state-disabled):hover {
+    --_border-color: var(--p-select-hover-border-color);
+}
+
+.p-treeselect:not(.p-state-disabled).p-state-focus,
+.p-treeselect:not(.p-state-disabled).p-inputwrapper-focus {
+    --_border-color: var(--p-select-focus-border-color);
+    outline: var(--p-select-focus-ring-width) var(--p-select-focus-ring-style) var(--p-select-focus-ring-color);
+    outline-offset: var(--p-select-focus-ring-offset);
+    box-shadow: var(--p-select-focus-ring-shadow);
+}
+
+.p-treeselect.p-state-error,
+.p-treeselect.p-state-error:hover,
+.p-treeselect.p-state-error.p-state-focus,
+.p-treeselect.p-state-error.p-inputwrapper-focus {
+    --_border-color: var(--p-select-invalid-border-color);
+}
+
+.p-treeselect.p-state-error .p-treeselect-label.p-placeholder {
+    color: var(--p-select-invalid-placeholder-color);
+}
+
+.p-treeselect.p-state-disabled {
+    background: var(--p-select-disabled-background);
+    cursor: default;
+    opacity: 1;
+}
+
+.p-treeselect.p-state-disabled .p-treeselect-label,
+.p-treeselect.p-state-disabled .p-treeselect-trigger {
+    color: var(--p-select-disabled-color);
+    cursor: default;
+}
+
+.p-treeselect.p-state-readonly {
+    cursor: default;
+}
+
+.p-treeselect.p-state-readonly .p-treeselect-label,
+.p-treeselect.p-state-readonly .p-treeselect-label-container,
+.p-treeselect.p-state-readonly .p-treeselect-trigger {
+    cursor: default;
+}
+
+.p-treeselect.p-treeselect-rtl {
+    direction: rtl;
+}
+
+.p-input-filled .p-treeselect {
+    background: var(--p-select-filled-background);
+}
+
+.p-input-filled .p-treeselect:not(.p-state-disabled):hover {
+    background: var(--p-select-filled-hover-background);
+}
+
+.p-input-filled .p-treeselect:not(.p-state-disabled).p-state-focus,
+.p-input-filled .p-treeselect:not(.p-state-disabled).p-inputwrapper-focus {
+    background: var(--p-select-filled-focus-background);
+}
+
+.p-fluid .p-treeselect {
+    display: flex;
+    width: 100%;
+}
+
+.p-treeselect-label-container {
+    overflow: hidden;
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+}
+
+.p-treeselect-label {
+    display: block;
+    width: 100%;
+    white-space: nowrap;
+    cursor: pointer;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding-block: var(--p-select-padding-y);
+    padding-inline: var(--p-select-padding-x);
+    font-size: var(--p-select-font-size);
+    font-weight: var(--p-select-font-weight);
+    color: var(--p-select-color);
+}
+
+.p-treeselect-label.p-placeholder {
+    color: var(--p-select-placeholder-color);
+}
+
+.p-treeselect-label-empty {
+    overflow: hidden;
+}
+
+.p-treeselect-label-empty::after {
+    content: "\00a0";
+    visibility: hidden;
+}
+
+.p-treeselect-chip .p-treeselect-label {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+    white-space: normal;
+}
+
+.p-treeselect-chip.p-inputwrapper-filled .p-treeselect-label {
+    padding-block: calc(var(--p-select-padding-y) / 2);
+}
+
+.p-treeselect-token {
+    cursor: default;
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    gap: var(--p-chip-gap);
+    padding: calc(var(--p-chip-padding-y) / 2) var(--p-chip-padding-x);
+    background: var(--p-chip-background);
+    color: var(--p-chip-color);
+    border-radius: var(--p-chip-border-radius);
+    font-size: var(--p-chip-label-font-size);
+    font-weight: var(--p-chip-label-font-weight);
+}
+
+.p-treeselect-token-icon {
+    cursor: pointer;
+    color: var(--p-chip-remove-icon-color);
+    --_icon: var(--p-chip-remove-icon);
+    font-size: var(--p-icon-size);
+    width: 0.875rem;
+    height: 0.875rem;
+    flex-shrink: 0;
+}
+
+.p-treeselect-clear-icon {
+    align-self: center;
+    flex-shrink: 0;
+    cursor: pointer;
+    color: var(--p-form-field-icon-color);
+    margin-inline-start: 0.25rem;
+    --_icon: var(--p-icon-close);
+}
+
+.p-treeselect-clear-icon:hover {
+    color: var(--p-text-color);
+}
+
+.p-treeselect-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: transparent;
+    color: var(--p-select-dropdown-color);
+    width: var(--p-select-dropdown-width);
+    border-start-end-radius: var(--p-select-border-radius);
+    border-end-end-radius: var(--p-select-border-radius);
+}
+
+.p-treeselect-trigger-icon {
+    --_icon: var(--p-select-dropdown-icon);
+}
+
+.p-treeselect-panel {
+    position: absolute;
+    background: var(--p-overlay-select-background);
+    color: var(--p-overlay-select-color);
+    border: 1px solid var(--p-overlay-select-border-color);
+    border-radius: var(--p-overlay-select-border-radius);
+    box-shadow: var(--p-overlay-select-shadow);
+    backdrop-filter: var(--p-overlay-backdrop-filter);
+}
+
+.p-treeselect-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--p-content-border-color);
+}
+
+.p-treeselect-filter-container {
+    position: relative;
+    flex: 1 1 auto;
+}
+
+.p-treeselect-filter-container .p-treeselect-filter {
+    width: 100%;
+    box-sizing: border-box;
+    padding-inline-end: calc(2 * var(--p-form-field-padding-x) + var(--p-icon-size));
+}
+
+.p-treeselect-filter-icon {
+    position: absolute;
+    top: 50%;
+    inset-inline-end: var(--p-form-field-padding-x);
+    margin-top: calc(-1 * var(--p-icon-size) / 2);
+    color: var(--p-form-field-icon-color);
+    --_icon: var(--p-icon-search);
+    pointer-events: none;
+}
+
+.p-treeselect-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 0 none;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--p-form-field-icon-color);
+    cursor: pointer;
+    transition:
+        background var(--p-transition-duration),
+        color var(--p-transition-duration);
+}
+
+.p-treeselect-close:hover {
+    background: var(--p-content-hover-background);
+    color: var(--p-text-color);
+}
+
+.p-treeselect-close-icon {
+    --_icon: var(--p-icon-close);
+}
+
+.p-treeselect-items-wrapper {
+    overflow: auto;
+    padding: 0.25rem;
+}
+
+.p-treeselect-panel .p-tree {
+    border: 0 none;
+    padding: 0.25rem;
+    background: transparent;
+}
+
+.p-treeselect-panel .p-tree .p-treenode-content.p-tree-selectable {
+    cursor: pointer;
+}
+
+.p-treeselect-empty-message {
+    padding: var(--p-select-padding-y) var(--p-select-padding-x);
+    color: var(--p-text-muted-color);
+}
+
+.p-treeselect-footer {
+    padding: 0.5rem 0.75rem;
+    border-top: 1px solid var(--p-content-border-color);
+}
+
+.p-treeselect-sm .p-treeselect-label {
+    font-size: var(--p-select-sm-font-size);
+    padding-block: var(--p-select-sm-padding-y);
+    padding-inline: var(--p-select-sm-padding-x);
+}
+
+.p-treeselect-lg .p-treeselect-label {
+    font-size: var(--p-select-lg-font-size);
+    padding-block: var(--p-select-lg-padding-y);
+    padding-inline: var(--p-select-lg-padding-x);
+}
+
+.p-float-label > .p-treeselect.p-state-focus ~ label,
+.p-float-label > .p-treeselect.p-inputwrapper-focus ~ label,
+.p-float-label > .p-treeselect.p-inputwrapper-filled ~ label {
+    top: var(--p-floatlabel-over-active-top);
+    margin-top: 0;
+    font-size: var(--p-floatlabel-active-font-size);
+    font-weight: var(--p-floatlabel-active-font-weight);
+}

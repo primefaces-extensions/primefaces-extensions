@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="primefaces"
+      xmlns:pe="primefaces.extensions">
+
+    <f:view contentType="text/html;charset=UTF-8" encoding="UTF-8">
+        <h:head />
+
+        <h:body>
+            <h:form id="form">
+                <pe:treeSelect id="single" ref="singleRef"
+                               value="#{treeSelectController.singleRoot}"
+                               selection="#{treeSelectController.selectedSingle}"
+                               placeholder="Select Item" showClear="true">
+                    <p:ajax event="select" listener="#{treeSelectController.onNodeSelect}" update=":form:eventOutput :form:selectCountOutput" />
+                    <p:ajax event="clear" listener="#{treeSelectController.onClear}" update=":form:eventOutput :form:clearCountOutput" />
+                </pe:treeSelect>
+
+                <pe:treeSelect id="disabled" ref="disabledRef"
+                               value="#{treeSelectController.singleRoot}"
+                               disabled="true" placeholder="Disabled Item" />
+
+                <p:commandButton id="submitButton" value="Submit"
+                                 actionListener="#{treeSelectController.submitSingle}"
+                                 update="submittedOutput" />
+
+                <h:outputText id="eventOutput" value="#{treeSelectController.lastEvent}" />
+                <h:outputText id="selectCountOutput" value="#{treeSelectController.selectCount}" />
+                <h:outputText id="clearCountOutput" value="#{treeSelectController.clearCount}" />
+                <h:outputText id="submittedOutput" value="#{treeSelectController.submittedSingle}" />
+            </h:form>
+        </h:body>
+    </f:view>
+
+</html>

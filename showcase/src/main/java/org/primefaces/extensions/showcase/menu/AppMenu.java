@@ -83,6 +83,7 @@ public class AppMenu {
                     new MenuItem("Azure", "/ui/input/inputplace/azure"),
                     new MenuItem("Linked Map", "/ui/input/inputplace/map"))));
         add(INPUT, new MenuItem("TimePicker", "/ui/input/timepicker"));
+        add(INPUT, new MenuItem("TreeSelect", "/ui/input/treeselect", "New"));
 
         add(EDITORS, new MenuItem("CodeMirror", "/ui/editors/codemirror"));
         add(EDITORS, new MenuItem("MarkdownEditor", "/ui/editors/markdowneditor", "Updated"));

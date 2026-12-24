@@ -1,0 +1,196 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:p="primefaces"
+                xmlns:pe="primefaces.extensions"
+                template="/WEB-INF/template.xhtml">
+
+    <ui:define name="title">
+        TreeSelect
+    </ui:define>
+
+    <ui:define name="description">
+        TreeSelect is a form component to choose one or multiple items from hierarchical tree data inside an overlay dropdown.
+    </ui:define>
+
+    <ui:param name="tagName" value="treeSelect"/>
+    <ui:param name="widgetLink" value="treeselect"/>
+
+    <ui:define name="more-source-tabs">
+        <p:tab title="/org/primefaces/extensions/showcase/controller/TreeSelectController.java" />
+    </ui:define>
+
+    <ui:define name="implementation">
+        <!-- EXAMPLE-SOURCE-START -->
+        <div class="card">
+            <h5>Basic</h5>
+            <p>Single selection with custom node icons via <code>p:treeNode</code>, dynamic <code>itemLabel</code>, and AJAX events.</p>
+            <h:form id="formBasic">
+                <p:growl id="growlBasic" showDetail="true" />
+                <pe:treeSelect id="basicSelect" ref="basicSelectRef"
+                               value="#{treeSelectController.basicRoot}"
+                               selection="#{treeSelectController.selectedBasic}"
+                               var="item" itemLabel="#{item.name}"
+                               placeholder="Select Item" style="width: 20rem;">
+                    <p:treeNode type="folder" expandedIcon="pi pi-folder-open" collapsedIcon="pi pi-folder">
+                        <h:outputText value="#{item.name}" />
+                    </p:treeNode>
+                    <p:treeNode type="document" icon="pi pi-file">
+                        <h:outputText value="#{item.name}" />
+                    </p:treeNode>
+                    <p:treeNode type="event" icon="pi pi-calendar">
+                        <h:outputText value="#{item.name}" />
+                    </p:treeNode>
+                    <p:treeNode type="movie" icon="pi pi-video">
+                        <h:outputText value="#{item.name}" />
+                    </p:treeNode>
+                    <p:ajax event="select" listener="#{treeSelectController.onNodeSelect}" update=":formBasic:growlBasic" />
+                    <p:ajax event="expand" listener="#{treeSelectController.onNodeExpand}" update=":formBasic:growlBasic" />
+                    <p:ajax event="collapse" listener="#{treeSelectController.onNodeCollapse}" update=":formBasic:growlBasic" />
+                </pe:treeSelect>
+            </h:form>
+        </div>
+
+        <div class="card">
+            <h5>Multiple Selection</h5>
+            <p>Choose multiple nodes rendered either as comma-separated labels or removable chips.</p>
+            <h:form id="formMultiple">
+                <div class="flex flex-wrap gap-4">
+                    <div>
+                        <h6 class="mt-0">Comma Display</h6>
+                        <pe:treeSelect id="multiComma" ref="multiCommaRef"
+                                       value="#{treeSelectController.multipleCommaRoot}"
+                                       selection="#{treeSelectController.selectedMultipleComma}"
+                                       selectionMode="multiple" display="comma"
+                                       placeholder="Select Items" style="width: 20rem;" />
+                    </div>
+                    <div>
+                        <h6 class="mt-0">Chip Display</h6>
+                        <pe:treeSelect id="multiChip" ref="multiChipRef"
+                                       value="#{treeSelectController.multipleChipRoot}"
+                                       selection="#{treeSelectController.selectedMultipleChip}"
+                                       selectionMode="multiple" display="chip"
+                                       placeholder="Select Items" style="width: 20rem;" />
+                    </div>
+                </div>
+            </h:form>
+        </div>
+
+        <div class="card">
+            <h5>Checkbox Selection</h5>
+            <p>Tri-state checkbox selection with automatic parent and child propagation rendered as removable chips.</p>
+            <h:form id="formCheckbox">
+                <p:growl id="growlCheckbox" showDetail="true" />
+                <pe:treeSelect id="checkboxSelect" ref="checkboxSelectRef"
+                               value="#{treeSelectController.checkboxRoot}"
+                               selection="#{treeSelectController.selectedCheckbox}"
+                               selectionMode="checkbox" display="chip" showClear="true"
+                               placeholder="Select Items" style="width: 24rem;">
+                    <p:ajax event="select" listener="#{treeSelectController.onNodeSelect}" update=":formCheckbox:growlCheckbox" />
+                    <p:ajax event="unselect" listener="#{treeSelectController.onNodeUnselect}" update=":formCheckbox:growlCheckbox" />
+                    <p:ajax event="clear" listener="#{treeSelectController.onClear}" update=":formCheckbox:growlCheckbox" />
+                </pe:treeSelect>
+            </h:form>
+        </div>
+
+        <div class="card">
+            <h5>Filter &amp; Clear</h5>
+            <p>Client-side filtering supporting <code>lenient</code> and <code>strict</code> tree filter modes along with <code>showClear</code> and <code>resetFilterOnHide</code>.</p>
+            <h:form id="formFilter">
+                <div class="flex flex-wrap gap-4">
+                    <div>
+                        <h6 class="mt-0">Lenient Mode</h6>
+                        <pe:treeSelect id="filterLenient" ref="filterLenientRef"
+                                       value="#{treeSelectController.filterLenientRoot}"
+                                       selection="#{treeSelectController.selectedFilterLenient}"
+                                       filter="true" filterMode="lenient"
+                                       filterPlaceholder="Search..." showClear="true"
+                                       resetFilterOnHide="true"
+                                       placeholder="Select Item" style="width: 20rem;" />
+                    </div>
+                    <div>
+                        <h6 class="mt-0">Strict Mode</h6>
+                        <pe:treeSelect id="filterStrict" ref="filterStrictRef"
+                                       value="#{treeSelectController.filterStrictRoot}"
+                                       selection="#{treeSelectController.selectedFilterStrict}"
+                                       filter="true" filterMode="strict"
+                                       filterPlaceholder="Search..." showClear="true"
+                                       placeholder="Select Item" style="width: 20rem;" />
+                    </div>
+                </div>
+            </h:form>
+        </div>
+
+        <div class="card">
+            <h5>Header &amp; Footer Facets</h5>
+            <p>Customize the overlay panel using <code>header</code>, <code>footer</code>, and <code>emptyMessage</code> facets.</p>
+            <h:form id="formFacets">
+                <pe:treeSelect id="facetSelect" ref="facetSelectRef"
+                               value="#{treeSelectController.facetRoot}"
+                               selection="#{treeSelectController.selectedFacet}"
+                               placeholder="Select Item" style="width: 20rem;">
+                    <f:facet name="header">
+                        <span class="font-semibold">Choose a resource</span>
+                    </f:facet>
+                    <f:facet name="footer">
+                        <div class="flex justify-content-between gap-2">
+                            <p:commandButton type="button" value="Expand All" styleClass="p-button-text p-button-sm"
+                                             onclick="PF('facetSelectRef').expandAll();" />
+                            <p:commandButton type="button" value="Collapse All" styleClass="p-button-text p-button-sm"
+                                             onclick="PF('facetSelectRef').collapseAll();" />
+                        </div>
+                    </f:facet>
+                </pe:treeSelect>
+            </h:form>
+        </div>
+
+        <div class="card">
+            <h5>Float Label, Validation &amp; Client API</h5>
+            <p>Supports floating labels, required validation, disabled/readonly states, and client-side widget methods.</p>
+            <h:form id="formValidation">
+                <p:growl id="growlValidation" showDetail="true" />
+                <div class="flex flex-wrap align-items-end gap-4 mb-3">
+                    <span class="p-float-label">
+                        <pe:treeSelect id="floatSelect" ref="floatSelectRef"
+                                       value="#{treeSelectController.floatRoot}"
+                                       selection="#{treeSelectController.selectedFloat}"
+                                       style="width: 18rem;" />
+                        <p:outputLabel for="floatSelect" value="TreeSelect" />
+                    </span>
+
+                    <div>
+                        <pe:treeSelect id="requiredSelect" ref="requiredSelectRef"
+                                       value="#{treeSelectController.validationRoot}"
+                                       selection="#{treeSelectController.selectedValidation}"
+                                       required="true" requiredMessage="Selection is required."
+                                       placeholder="Required Item" style="width: 18rem;" />
+                        <p:message for="requiredSelect" display="text" />
+                    </div>
+
+                    <pe:treeSelect id="disabledSelect" ref="disabledSelectRef"
+                                   value="#{treeSelectController.disabledRoot}"
+                                   disabled="true" placeholder="Disabled" style="width: 14rem;" />
+
+                    <pe:treeSelect id="readonlySelect" ref="readonlySelectRef"
+                                   value="#{treeSelectController.readonlyRoot}"
+                                   readonly="true" placeholder="Readonly" style="width: 14rem;" />
+                </div>
+
+                <p:commandButton id="submitValidation" value="Submit"
+                                 actionListener="#{treeSelectController.submitValidation}"
+                                 process="@form" update="@form" styleClass="mr-2" />
+                <p:commandButton type="button" value="Show" styleClass="p-button-outlined mr-2"
+                                 onclick="PF('requiredSelectRef').show();" />
+                <p:commandButton type="button" value="Clear" styleClass="p-button-outlined mr-2"
+                                 onclick="PF('requiredSelectRef').clear();" />
+                <p:commandButton type="button" value="Disable" styleClass="p-button-outlined mr-2"
+                                 onclick="PF('floatSelectRef').disable();" />
+                <p:commandButton type="button" value="Enable" styleClass="p-button-outlined"
+                                 onclick="PF('floatSelectRef').enable();" />
+            </h:form>
+        </div>
+        <!-- EXAMPLE-SOURCE-END -->
+    </ui:define>
+
+</ui:composition>
