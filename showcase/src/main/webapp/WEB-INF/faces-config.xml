@@ -34,6 +34,15 @@
         <phase-listener>org.primefaces.extensions.application.PrimeFacesResourceProcessor</phase-listener>
     </lifecycle>
 
+    <!-- replaces the HeadRenderer of PrimeFaces, its resources and settings are added by the two processors above -->
+    <render-kit>
+        <renderer>
+            <component-family>jakarta.faces.Output</component-family>
+            <renderer-type>jakarta.faces.Head</renderer-type>
+            <renderer-class>org.apache.myfaces.renderkit.html.HtmlHeadRenderer</renderer-class>
+        </renderer>
+    </render-kit>
+
     <converter>
         <converter-id>themeConverter</converter-id>
         <converter-class>org.primefaces.extensions.showcase.converter.ThemeConverter</converter-class>

@@ -94,6 +94,16 @@
     &lt;/renderer&gt;
 &lt;/render-kit&gt;
             </code></pre>
+
+            <h3>Without the PrimeFaces HeadRenderer</h3>
+            <ul>
+                <li>The facets <code>first</code>, <code>middle</code> and <code>last</code> of <code>h:head</code> are not rendered anymore: put their
+                    content directly into <code>h:head</code>.</li>
+                <li>If <code>primefaces.THEME_CONFIGURATOR</code> is enabled, add its script yourself at the top of <code>h:head</code>:</li>
+            </ul>
+            <pre class="language-xml line-numbers"><code>
+&lt;script src="#{'#'}{resource['primefaces:theme.js']}" data-p-no-move="true"&gt;&lt;/script&gt;
+            </code></pre>
         </div>
 
         <h2>MorphiaLazyDataModel</h2>

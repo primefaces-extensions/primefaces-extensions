@@ -10,14 +10,12 @@
       lang="#{p:language()}" xml:lang="#{p:language()}" data-preset="#{p:theme()}" dir="#{p:dir()}">
 
     <h:head>
-        <f:facet name="first">
-            <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-            <meta name="mobile-web-app-capable" content="yes"/>
-            <meta name="description" content="Live demos with source code of PrimeFaces Extensions: open source JSF components built on top of PrimeFaces."/>
-            <link href="#{resource['showcase:images/favicon.svg']}" rel="icon" type="image/svg+xml"/>
-            <link href="#{resource['showcase:images/favicon-32x32.png']}" rel="icon" type="image/png" sizes="32x32"/>
-            <link href="#{resource['showcase:images/favicon-16x16.png']}" rel="icon" type="image/png" sizes="16x16"/>
-        </f:facet>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+        <meta name="mobile-web-app-capable" content="yes"/>
+        <meta name="description" content="Live demos with source code of PrimeFaces Extensions: open source JSF components built on top of PrimeFaces."/>
+        <link href="#{resource['showcase:images/favicon.svg']}" rel="icon" type="image/svg+xml"/>
+        <link href="#{resource['showcase:images/favicon-32x32.png']}" rel="icon" type="image/png" sizes="32x32"/>
+        <link href="#{resource['showcase:images/favicon-16x16.png']}" rel="icon" type="image/png" sizes="16x16"/>
         <title>PrimeFaces Extensions - Components for PrimeFaces</title>
 
         <ui:include src="./head.xhtml"/>

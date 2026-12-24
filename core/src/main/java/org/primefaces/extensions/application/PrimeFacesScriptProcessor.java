@@ -269,8 +269,8 @@ public class PrimeFacesScriptProcessor implements SystemEventListener {
     }
 
     /**
-     * Encodes the error pages like the PrimeFaces {@link HeadRenderer}, whose settings are replaced by the ones of this listener. It extends the renderer to
-     * use its decision which error pages may be disclosed to the client and how their URL is resolved.
+     * Encodes the error pages like the PrimeFaces {@link HeadRenderer}, which is disabled when this listener is used. It extends the renderer to use its
+     * decision which error pages may be disclosed to the client and how their URL is resolved.
      */
     private static final class ErrorPagesEncoder extends HeadRenderer {
 
