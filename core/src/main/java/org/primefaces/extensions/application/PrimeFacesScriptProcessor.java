@@ -83,6 +83,7 @@ import org.primefaces.util.LocaleUtils;
 public class PrimeFacesScriptProcessor implements SystemEventListener {
 
     private static final Logger LOGGER = Logger.getLogger(PrimeFacesScriptProcessor.class.getName());
+    private static final String CSP_INIT = "PrimeFaces.csp.init(";
     private static final ErrorPagesEncoder ERROR_PAGES = new ErrorPagesEncoder();
 
     @Override
@@ -245,7 +246,7 @@ public class PrimeFacesScriptProcessor implements SystemEventListener {
 
     /**
      * Encodes initialization scripts that will be added to the view. The scripts can be moved to the bottom of the page based on configuration. When not moved
-     * to bottom, scripts are wrapped in a function that executes on DOM ready.
+     * to bottom, scripts are wrapped in a function that executes on DOM ready, except the one setting the CSP nonce.
      *
      * @param context The FacesContext
      * @param writer StringBuilder to append the initialization scripts to
@@ -262,16 +263,40 @@ public class PrimeFacesScriptProcessor implements SystemEventListener {
                     .isMoveScriptsToBottom();
 
         if (!moveScriptsToBottom) {
-            writer.append("(function(){const pfInit=()=>{")
-                        .append(String.join(";", scripts))
-                        .append("};if(window.$){$(pfInit)}")
-                        .append("else if(document.readyState==='complete'){pfInit()}")
-                        .append("else{document.addEventListener('DOMContentLoaded',pfInit)}")
-                        .append("})();");
+            writer.append(deferInitScripts(scripts));
         }
         else {
             writer.append(String.join(";", scripts)).append(';');
         }
+    }
+
+    /**
+     * Defers the initialization scripts until DOM ready. The CSP nonce is set immediately: this script is at the end of the body, so the widgets have already
+     * registered their DOM ready handlers and would be created first. A widget sending an AJAX request while it is created needs the nonce.
+     *
+     * @param scripts the initialization scripts
+     * @return the JavaScript to add to the view
+     */
+    static String deferInitScripts(final List<String> scripts) {
+        final StringBuilder immediate = new StringBuilder();
+        final StringJoiner deferred = new StringJoiner(";");
+        for (int i = 0; i < scripts.size(); i++) {
+            final String script = scripts.get(i);
+            if (script.contains(CSP_INIT)) {
+                immediate.append(script).append(';');
+            }
+            else {
+                deferred.add(script);
+            }
+        }
+        if (deferred.length() == 0) {
+            return immediate.toString();
+        }
+        return immediate + "(function(){const pfInit=()=>{" + deferred
+                    + "};if(window.$){$(pfInit)}"
+                    + "else if(document.readyState==='complete'){pfInit()}"
+                    + "else{document.addEventListener('DOMContentLoaded',pfInit)}"
+                    + "})();";
     }
 
     /**
