@@ -45,7 +45,7 @@ PrimeFaces.component.ExtTreeSelect = class extends PrimeFaces.component.DynamicO
         super.init(cfg, this.panel, cfg.id + '_panel');
         this.overlayRegistered = !this.cfg.disabled;
 
-        if (this.isCheckboxSelection()) {
+        if (this.isCheckboxSelection() && this.cfg.propagateUp) {
             this.preselectCheckbox();
         }
 
