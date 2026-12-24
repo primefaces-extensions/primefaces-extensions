@@ -64,6 +64,7 @@ import org.junit.jupiter.api.Test;
 import org.primefaces.component.api.UITree;
 import org.primefaces.component.tree.UITreeNode;
 import org.primefaces.model.DefaultTreeNode;
+import org.primefaces.model.LazyDefaultTreeNode;
 import org.primefaces.model.TreeNode;
 
 class TreeSelectTest {
@@ -1030,6 +1031,72 @@ class TreeSelectTest {
         finally {
             updateCtx.release();
         }
+    }
+
+    @Test
+    void lazyTreeNodeDoesNotEagerlyLoadCollapsedChildren() throws IOException {
+        final List<String> loaded = new ArrayList<>();
+        final TreeNode<String> root = new LazyDefaultTreeNode<>(
+                    "root",
+                    data -> {
+                        loaded.add(data);
+                        if (loaded.size() > 10) {
+                            throw new IllegalStateException("Unbounded eager loading detected: " + loaded);
+                        }
+                        return List.of(data + "/a", data + "/b");
+                    },
+                    data -> false);
+
+        final TreeSelect treeSelect = new TreeSelect();
+        treeSelect.setId("tsLazy");
+        treeSelect.setValue(root);
+
+        root.getChildren();
+        root.setRowKey(UITree.ROOT_ROW_KEY);
+        treeSelect.buildRowKeys(root);
+        assertEquals(List.of("root"), loaded, "Only root should be loaded initially");
+
+        final StringBuilder html = new StringBuilder();
+        final StubFacesContext context = new StubFacesContext(Collections.emptyMap(), new RecordingResponseWriter(html));
+        context.activate();
+        try {
+            final TreeSelectRenderer renderer = new TreeSelectRenderer();
+            final List<TreeNode<?>> selected = new ArrayList<>();
+            renderer.collectSelectedNodes(root, selected, null);
+            renderer.encodeMarkup(context, treeSelect, root, selected, null, Collections.emptySet());
+        }
+        finally {
+            context.release();
+        }
+
+        assertEquals(List.of("root"), loaded, "Collapsed unloaded LazyTreeNode children must not be eagerly loaded on render");
+        final String output = html.toString();
+        assertTrue(output.contains("data-label=\"root/a\""), "Top-level lazy child should be rendered");
+        assertFalse(output.contains("data-label=\"root/a/a\""), "Grandchildren of unloaded lazy node must not be loaded or rendered");
+
+        // An unloaded LazyTreeNode root must also not trigger lazy loading in encodePanel
+        final List<String> unloadedRootLoads = new ArrayList<>();
+        final TreeNode<String> unloadedRoot = new LazyDefaultTreeNode<>(
+                    "unloaded",
+                    data -> {
+                        unloadedRootLoads.add(data);
+                        return List.of("child");
+                    },
+                    data -> false);
+        final TreeSelect tsUnloaded = new TreeSelect();
+        tsUnloaded.setId("tsUnloadedRoot");
+        tsUnloaded.setValue(unloadedRoot);
+        final StringBuilder unloadedHtml = new StringBuilder();
+        final StubFacesContext unloadedCtx = new StubFacesContext(Collections.emptyMap(), new RecordingResponseWriter(unloadedHtml));
+        unloadedCtx.activate();
+        try {
+            final TreeSelectRenderer renderer = new TreeSelectRenderer();
+            renderer.encodeMarkup(unloadedCtx, tsUnloaded, unloadedRoot, Collections.emptyList(), null, Collections.emptySet());
+        }
+        finally {
+            unloadedCtx.release();
+        }
+        assertTrue(unloadedRootLoads.isEmpty(), "Unloaded LazyTreeNode root must not trigger lazy loading in encodePanel");
     }
 
     @Test

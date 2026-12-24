@@ -41,6 +41,7 @@ import org.primefaces.component.api.UITree;
 import org.primefaces.component.tree.UITreeNode;
 import org.primefaces.expression.SearchExpressionUtils;
 import org.primefaces.extensions.util.Attrs;
+import org.primefaces.model.LazyTreeNode;
 import org.primefaces.model.TreeNode;
 import org.primefaces.renderkit.CoreRenderer;
 import org.primefaces.util.ComponentScriptBuilder;
@@ -416,7 +417,9 @@ public class TreeSelectRenderer extends CoreRenderer<TreeSelect> {
         writer.writeAttribute(HTML.ARIA_ROLE, "tree", null);
         writer.writeAttribute("aria-multiselectable", String.valueOf(component.isMultipleSelectionMode()), null);
 
-        final boolean hasChildren = root != null && root.getChildCount() > 0;
+        final boolean hasChildren = root != null
+                    && (!(root instanceof LazyTreeNode lazyRoot) || lazyRoot.isLoaded())
+                    && root.getChildCount() > 0;
         if (hasChildren) {
             final List<? extends TreeNode<?>> children = root.getChildren();
             try {
@@ -593,9 +596,11 @@ public class TreeSelectRenderer extends CoreRenderer<TreeSelect> {
                 writer.writeAttribute(Attrs.STYLE, "display:none", null);
             }
 
-            final List<? extends TreeNode<?>> children = node.getChildren();
-            for (int i = 0; i < children.size(); i++) {
-                encodeTreeNode(context, component, root, children.get(i), localSelectedSet, autoExpandedKeys);
+            if (!(node instanceof LazyTreeNode lazyNode) || lazyNode.isLoaded()) {
+                final List<? extends TreeNode<?>> children = node.getChildren();
+                for (int i = 0; i < children.size(); i++) {
+                    encodeTreeNode(context, component, root, children.get(i), localSelectedSet, autoExpandedKeys);
+                }
             }
 
             writer.endElement("ul");
@@ -737,7 +742,7 @@ public class TreeSelectRenderer extends CoreRenderer<TreeSelect> {
      * @param localSelectedSet decoded local selection set, or {@code null} to read {@link TreeNode#isSelected()}
      */
     protected void collectSelectedNodes(final TreeNode<?> node, final List<TreeNode<?>> target, final Set<TreeNode<?>> localSelectedSet) {
-        if (node == null) {
+        if (node == null || (node instanceof LazyTreeNode lazyNode && !lazyNode.isLoaded())) {
             return;
         }
         final List<? extends TreeNode<?>> children = node.getChildren();

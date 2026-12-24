@@ -54,6 +54,9 @@ import org.primefaces.util.MessageFactory;
 
 /**
  * <code>TreeSelect</code> is a form component to choose from hierarchical data.
+ * <p>
+ * Note: {@code TreeSelect} renders the loaded tree structure client-side for immediate overlay display and client-side filtering; lazy on-demand node loading
+ * ({@link org.primefaces.model.LazyTreeNode}) is not supported and unloaded lazy subtrees are skipped during rendering.
  *
  * @since 17.0.0
  */
