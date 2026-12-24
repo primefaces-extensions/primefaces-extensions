@@ -163,14 +163,12 @@ class TreeSelectTest {
         assertSame(report, selected.get(0));
         assertSame(sciFi, selected.get(1));
 
-        final Set<String> expandedKeys = new HashSet<>();
-        renderer.collectAutoExpandedKeys(root, selected, expandedKeys);
+        renderer.expandSelectedAncestors(root, selected);
 
-        assertEquals(3, expandedKeys.size());
-        assertTrue(expandedKeys.contains(docs.getRowKey()));
-        assertTrue(expandedKeys.contains(work.getRowKey()));
-        assertTrue(expandedKeys.contains(movies.getRowKey()));
-        assertFalse(expandedKeys.contains(root.getRowKey()));
+        assertTrue(docs.isExpanded());
+        assertTrue(work.isExpanded());
+        assertTrue(movies.isExpanded());
+        assertFalse(root.isExpanded());
     }
 
     @Test
@@ -430,7 +428,7 @@ class TreeSelectTest {
         context.activate();
         try {
             final TreeSelectRenderer renderer = new TreeSelectRenderer();
-            renderer.encodeMarkup(context, treeSelect, root, Collections.emptyList(), null, Collections.emptySet());
+            renderer.encodeMarkup(context, treeSelect, root, Collections.emptyList(), null);
         }
         finally {
             context.release();
@@ -594,7 +592,7 @@ class TreeSelectTest {
         context.activate();
         try {
             final TreeSelectRenderer renderer = new TreeSelectRenderer();
-            renderer.encodeMarkup(context, treeSelect, root, Collections.emptyList(), null, Collections.emptySet());
+            renderer.encodeMarkup(context, treeSelect, root, Collections.emptyList(), null);
         }
         finally {
             context.release();
@@ -681,7 +679,7 @@ class TreeSelectTest {
             final Set<TreeNode<?>> selectedSet = renderer.resolveLocalSelectedSet(treeSelect);
             final List<TreeNode<?>> selectedNodes = new ArrayList<>();
             renderer.collectSelectedNodes(root, selectedNodes, selectedSet);
-            renderer.encodeMarkup(resetCtx, treeSelect, root, selectedNodes, selectedSet, Collections.emptySet());
+            renderer.encodeMarkup(resetCtx, treeSelect, root, selectedNodes, selectedSet);
         }
         finally {
             resetCtx.release();
@@ -700,7 +698,7 @@ class TreeSelectTest {
             final Set<TreeNode<?>> selectedSet = renderer.resolveLocalSelectedSet(treeSelect);
             final List<TreeNode<?>> selectedNodes = new ArrayList<>();
             renderer.collectSelectedNodes(root, selectedNodes, selectedSet);
-            renderer.encodeMarkup(switchedCtx, treeSelect, root, selectedNodes, selectedSet, Collections.emptySet());
+            renderer.encodeMarkup(switchedCtx, treeSelect, root, selectedNodes, selectedSet);
         }
         finally {
             switchedCtx.release();
@@ -918,7 +916,7 @@ class TreeSelectTest {
         context.activate();
         try {
             final TreeSelectRenderer renderer = new TreeSelectRenderer();
-            renderer.encodeMarkup(context, treeSelect, root, List.of(item), null, Collections.emptySet());
+            renderer.encodeMarkup(context, treeSelect, root, List.of(item), null);
         }
         finally {
             context.release();
@@ -1003,7 +1001,7 @@ class TreeSelectTest {
             final Set<TreeNode<?>> selectedSet = renderer.resolveLocalSelectedSet(treeSelect);
             final List<TreeNode<?>> selectedNodes = new ArrayList<>();
             renderer.collectSelectedNodes(root, selectedNodes, selectedSet);
-            renderer.encodeMarkup(failCtx, treeSelect, root, selectedNodes, selectedSet, Collections.emptySet());
+            renderer.encodeMarkup(failCtx, treeSelect, root, selectedNodes, selectedSet);
         }
         finally {
             failCtx.release();
@@ -1063,7 +1061,7 @@ class TreeSelectTest {
             final TreeSelectRenderer renderer = new TreeSelectRenderer();
             final List<TreeNode<?>> selected = new ArrayList<>();
             renderer.collectSelectedNodes(root, selected, null);
-            renderer.encodeMarkup(context, treeSelect, root, selected, null, Collections.emptySet());
+            renderer.encodeMarkup(context, treeSelect, root, selected, null);
         }
         finally {
             context.release();
@@ -1091,12 +1089,67 @@ class TreeSelectTest {
         unloadedCtx.activate();
         try {
             final TreeSelectRenderer renderer = new TreeSelectRenderer();
-            renderer.encodeMarkup(unloadedCtx, tsUnloaded, unloadedRoot, Collections.emptyList(), null, Collections.emptySet());
+            renderer.encodeMarkup(unloadedCtx, tsUnloaded, unloadedRoot, Collections.emptyList(), null);
         }
         finally {
             unloadedCtx.release();
         }
         assertTrue(unloadedRootLoads.isEmpty(), "Unloaded LazyTreeNode root must not trigger lazy loading in encodePanel");
+    }
+
+    @Test
+    void autoExpandSelectedOnlyExpandsOnInitialRenderAndRespectsUserCollapse() throws IOException {
+        final TreeNode<String> root = new DefaultTreeNode<>("Root", null);
+        final TreeNode<String> docs = new DefaultTreeNode<>("Documents", root);
+        final TreeNode<String> report = new DefaultTreeNode<>("Report.pdf", docs);
+        report.setSelected(true);
+
+        final TreeSelect treeSelect = new TreeSelect();
+        treeSelect.setId("tsAutoExpand");
+        treeSelect.setValue(root);
+        treeSelect.setAutoExpandSelected(true);
+
+        final TreeSelectRenderer renderer = new TreeSelectRenderer();
+
+        // 1. Initial render (root.getRowKey() == null) auto-expands ancestors of selected node on model
+        final StringBuilder initialHtml = new StringBuilder();
+        final StubFacesContext initialCtx = new StubFacesContext(Collections.emptyMap(), new RecordingResponseWriter(initialHtml));
+        initialCtx.activate();
+        try {
+            renderer.encodeMarkup(initialCtx, treeSelect);
+        }
+        finally {
+            initialCtx.release();
+        }
+        assertTrue(docs.isExpanded(), "Initial render should auto-expand ancestor of initially selected node");
+        assertTrue(initialHtml.toString().contains("data-rowkey=\"0\" data-nodetype=\"default\" data-label=\"Documents\" role=\"treeitem\" aria-expanded=\"true\""));
+
+        // 2. User collapses Documents via AJAX collapse event
+        final StubFacesContext collapseCtx = new StubFacesContext(Map.of("tsAutoExpand_collapseNode", docs.getRowKey()));
+        collapseCtx.activate();
+        try {
+            renderer.decode(collapseCtx, treeSelect);
+        }
+        finally {
+            collapseCtx.release();
+        }
+        assertFalse(docs.isExpanded(), "Collapse decode should collapse Documents on model");
+
+        // 3. Subsequent render must keep Documents collapsed
+        final StringBuilder rerenderHtml = new StringBuilder();
+        final StubFacesContext rerenderCtx = new StubFacesContext(Collections.emptyMap(), new RecordingResponseWriter(rerenderHtml));
+        rerenderCtx.activate();
+        try {
+            renderer.encodeMarkup(rerenderCtx, treeSelect);
+        }
+        finally {
+            rerenderCtx.release();
+        }
+
+        final String output = rerenderHtml.toString();
+        assertFalse(docs.isExpanded(), "Subsequent render must not re-expand user-collapsed ancestor");
+        assertTrue(output.contains("data-rowkey=\"0\" data-nodetype=\"default\" data-label=\"Documents\" role=\"treeitem\" aria-expanded=\"false\""),
+                    "Collapsed parent of selected node must stay collapsed on subsequent renders");
     }
 
     @Test

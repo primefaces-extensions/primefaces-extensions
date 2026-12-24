@@ -143,30 +143,34 @@ public class TreeSelectRenderer extends CoreRenderer<TreeSelect> {
 
     @Override
     public void encodeEnd(final FacesContext context, final TreeSelect component) throws IOException {
+        encodeMarkup(context, component);
+        encodeScript(context, component);
+    }
+
+    protected void encodeMarkup(final FacesContext context, final TreeSelect component) throws IOException {
         final TreeNode<?> root = component.getValue();
         final List<TreeNode<?>> selectedNodes = new ArrayList<>();
-        final Set<String> autoExpandedKeys = new HashSet<>();
         Set<TreeNode<?>> localSelectedSet = null;
 
         if (root != null) {
-            if (root.getRowKey() == null) {
+            final boolean initialRender = root.getRowKey() == null;
+            if (initialRender) {
                 root.setRowKey(UITree.ROOT_ROW_KEY);
                 component.buildRowKeys(root);
                 component.initPreselection();
             }
             localSelectedSet = resolveLocalSelectedSet(component);
             collectSelectedNodes(root, selectedNodes, localSelectedSet);
-            if (component.isAutoExpandSelected()) {
-                collectAutoExpandedKeys(root, selectedNodes, autoExpandedKeys);
+            if (initialRender && component.isAutoExpandSelected()) {
+                expandSelectedAncestors(root, selectedNodes);
             }
         }
 
-        encodeMarkup(context, component, root, selectedNodes, localSelectedSet, autoExpandedKeys);
-        encodeScript(context, component);
+        encodeMarkup(context, component, root, selectedNodes, localSelectedSet);
     }
 
     protected void encodeMarkup(final FacesContext context, final TreeSelect component, final TreeNode<?> root,
-                final List<TreeNode<?>> selectedNodes, final Set<TreeNode<?>> localSelectedSet, final Set<String> autoExpandedKeys) throws IOException {
+                final List<TreeNode<?>> selectedNodes, final Set<TreeNode<?>> localSelectedSet) throws IOException {
         final ResponseWriter writer = context.getResponseWriter();
         final String clientId = component.getClientId(context);
         final boolean disabled = component.isDisabled();
@@ -206,7 +210,7 @@ public class TreeSelectRenderer extends CoreRenderer<TreeSelect> {
         }
 
         encodeTrigger(writer);
-        encodePanel(context, component, root, localSelectedSet, autoExpandedKeys, rtl);
+        encodePanel(context, component, root, localSelectedSet, rtl);
 
         writer.endElement("div");
     }
@@ -370,7 +374,7 @@ public class TreeSelectRenderer extends CoreRenderer<TreeSelect> {
     }
 
     private void encodePanel(final FacesContext context, final TreeSelect component, final TreeNode<?> root,
-                final Set<TreeNode<?>> localSelectedSet, final Set<String> autoExpandedKeys, final boolean rtl) throws IOException {
+                final Set<TreeNode<?>> localSelectedSet, final boolean rtl) throws IOException {
         final ResponseWriter writer = context.getResponseWriter();
         final String clientId = component.getClientId(context);
         final String panelClass = getStyleClassBuilder(context)
@@ -424,7 +428,7 @@ public class TreeSelectRenderer extends CoreRenderer<TreeSelect> {
             final List<? extends TreeNode<?>> children = root.getChildren();
             try {
                 for (int i = 0; i < children.size(); i++) {
-                    encodeTreeNode(context, component, root, children.get(i), localSelectedSet, autoExpandedKeys);
+                    encodeTreeNode(context, component, root, children.get(i), localSelectedSet);
                 }
             }
             finally {
@@ -507,12 +511,12 @@ public class TreeSelectRenderer extends CoreRenderer<TreeSelect> {
     }
 
     private void encodeTreeNode(final FacesContext context, final TreeSelect component, final TreeNode<?> root,
-                final TreeNode<?> node, final Set<TreeNode<?>> localSelectedSet, final Set<String> autoExpandedKeys) throws IOException {
+                final TreeNode<?> node, final Set<TreeNode<?>> localSelectedSet) throws IOException {
         final ResponseWriter writer = context.getResponseWriter();
         final String rowKey = node.getRowKey();
         final String nodeType = node.getType();
         final boolean isLeaf = node.isLeaf();
-        final boolean expanded = node.isExpanded() || autoExpandedKeys.contains(rowKey);
+        final boolean expanded = node.isExpanded();
         final boolean selected = localSelectedSet != null ? localSelectedSet.contains(node) : node.isSelected();
         final boolean partialSelected = !selected && (localSelectedSet == null || !localSelectedSet.isEmpty()) && node.isPartialSelected();
         final boolean checkboxMode = component.isCheckboxSelectionMode();
@@ -599,7 +603,7 @@ public class TreeSelectRenderer extends CoreRenderer<TreeSelect> {
             if (!(node instanceof LazyTreeNode lazyNode) || lazyNode.isLoaded()) {
                 final List<? extends TreeNode<?>> children = node.getChildren();
                 for (int i = 0; i < children.size(); i++) {
-                    encodeTreeNode(context, component, root, children.get(i), localSelectedSet, autoExpandedKeys);
+                    encodeTreeNode(context, component, root, children.get(i), localSelectedSet);
                 }
             }
 
@@ -757,23 +761,22 @@ public class TreeSelectRenderer extends CoreRenderer<TreeSelect> {
     }
 
     /**
-     * Collects row keys of ancestor nodes (excluding the root) that should be expanded to reveal selected nodes.
+     * Marks ancestor nodes (excluding the root) of the given selected nodes as expanded on the model.
      *
      * @param root the root {@link TreeNode}
-     * @param selectedNodes the currently selected nodes
-     * @param target accumulator set for ancestor row keys
+     * @param selectedNodes the initially selected nodes
      */
-    protected void collectAutoExpandedKeys(final TreeNode<?> root, final List<TreeNode<?>> selectedNodes, final Set<String> target) {
+    protected void expandSelectedAncestors(final TreeNode<?> root, final List<TreeNode<?>> selectedNodes) {
         for (int i = 0; i < selectedNodes.size(); i++) {
             TreeNode<?> parent = selectedNodes.get(i).getParent();
-            while (parent != null && parent != root && parent.getRowKey() != null) {
-                target.add(parent.getRowKey());
+            while (parent != null && parent != root) {
+                parent.setExpanded(true);
                 parent = parent.getParent();
             }
         }
     }
 
-    private void encodeScript(final FacesContext context, final TreeSelect component) throws IOException {
+    protected void encodeScript(final FacesContext context, final TreeSelect component) throws IOException {
         final ComponentScriptBuilder wb = getComponentScriptBuilder(context);
         wb.init("ExtTreeSelect", component);
         wb.attr("selectionMode", component.getSelectionMode(), "single");
