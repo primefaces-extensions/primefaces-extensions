@@ -1,0 +1,11 @@
+{
+  "name": "primefaces-extensions-sbom",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Writes the CycloneDX SBOM of the third-party JavaScript/CSS shipped in the jars (META-INF/sbom).",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "sbom": "node sbom.mjs"
+  }
+}
