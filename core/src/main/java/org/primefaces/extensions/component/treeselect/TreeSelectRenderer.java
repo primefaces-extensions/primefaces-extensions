@@ -181,6 +181,13 @@ public class TreeSelectRenderer extends CoreRenderer<TreeSelect> {
         final boolean rtl = component.isRTL();
         final boolean showClear = component.isShowClear();
         final boolean clearable = showClear && !disabled && !readonly;
+        boolean hasClearableValue = false;
+        for (int i = 0; i < selectedNodes.size(); i++) {
+            if (selectedNodes.get(i).isSelectable()) {
+                hasClearableValue = true;
+                break;
+            }
+        }
 
         final String styleClass = getStyleClassBuilder(context)
                     .add(TreeSelect.CONTAINER_CLASS)
@@ -206,7 +213,7 @@ public class TreeSelectRenderer extends CoreRenderer<TreeSelect> {
         encodeLabelContainer(context, component, root, selectedNodes, chipDisplay, disabled || readonly);
 
         if (showClear) {
-            encodeClearIcon(writer, hasValue && clearable);
+            encodeClearIcon(writer, hasClearableValue && clearable);
         }
 
         encodeTrigger(writer);
@@ -321,7 +328,7 @@ public class TreeSelectRenderer extends CoreRenderer<TreeSelect> {
                 writer.writeText(nodeLabel, null);
                 writer.endElement("span");
 
-                if (!readOnlyOrDisabled) {
+                if (!readOnlyOrDisabled && node.isSelectable()) {
                     writer.startElement("span", null);
                     writer.writeAttribute(Attrs.CLASS, TreeSelect.TOKEN_REMOVE_ICON_CLASS, null);
                     writer.writeAttribute(HTML.ARIA_ROLE, "button", null);

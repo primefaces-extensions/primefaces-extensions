@@ -1350,6 +1350,40 @@ class TreeSelectTest {
         assertTrue(multiHtml.toString().contains("name=\"tsPresetMulti_selection\" value=\"0,1\""));
     }
 
+    @Test
+    void encodeMarkupOmitsChipRemoveIconAndClearIconForLockedNonSelectableNodes() throws IOException {
+        final TreeNode<String> root = new DefaultTreeNode<>("Root", null);
+        final TreeNode<String> locked = new DefaultTreeNode<>("Locked", root);
+        locked.setSelectable(false);
+        locked.setSelected(true);
+        final TreeNode<String> editable = new DefaultTreeNode<>("Editable", root);
+        editable.setSelected(true);
+
+        final TreeSelect treeSelect = new TreeSelect();
+        treeSelect.setId("tsLockedChips");
+        treeSelect.setSelectionMode("checkbox");
+        treeSelect.setDisplay("chip");
+        treeSelect.setShowClear(true);
+        treeSelect.setValue(root);
+
+        final StringBuilder html = new StringBuilder();
+        final StubFacesContext context = new StubFacesContext(Collections.emptyMap(), new RecordingResponseWriter(html));
+        context.activate();
+        try {
+            new TreeSelectRenderer().encodeMarkup(context, treeSelect);
+        }
+        finally {
+            context.release();
+        }
+
+        final String output = html.toString();
+        assertTrue(output.contains("<div class=\"p-treeselect-token p-chip\" data-rowkey=\"0\"><span class=\"p-treeselect-token-label p-chip-text\">Locked</span></div>"),
+                    "Locked non-selectable node chip must not render a remove icon");
+        assertTrue(output.contains("<div class=\"p-treeselect-token p-chip\" data-rowkey=\"1\"><span class=\"p-treeselect-token-label p-chip-text\">Editable</span><span class=\""
+                    + TreeSelect.TOKEN_REMOVE_ICON_CLASS + "\""),
+                    "Selectable node chip must still render a remove icon");
+    }
+
     private static ValueExpression createVarPrefixedExpression(final String prefix) {
         return new ValueExpression() {
             private static final long serialVersionUID = 1L;

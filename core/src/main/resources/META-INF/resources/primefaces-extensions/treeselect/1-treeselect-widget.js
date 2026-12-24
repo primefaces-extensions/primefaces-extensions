@@ -416,6 +416,10 @@ PrimeFaces.component.ExtTreeSelect = class extends PrimeFaces.component.DynamicO
             return;
         }
 
+        if (!node.children('.p-treenode-content').hasClass('p-tree-selectable')) {
+            return;
+        }
+
         if (this.isCheckboxSelection()) {
             this.toggleCheckboxNode(node, false, true);
         }
@@ -617,11 +621,18 @@ PrimeFaces.component.ExtTreeSelect = class extends PrimeFaces.component.DynamicO
     updateLabel() {
         const selectedNodes = this.getSelectedNodeElements();
         const empty = selectedNodes.length === 0;
+        let hasSelectableSelection = false;
+        for (let i = 0; i < selectedNodes.length; i++) {
+            if ($(selectedNodes[i]).children('.p-treenode-content').hasClass('p-tree-selectable')) {
+                hasSelectableSelection = true;
+                break;
+            }
+        }
 
         this.selectionHolder.val(this.selections.join(','));
         this.jq.toggleClass('p-inputwrapper-filled', !empty);
         if (this.clearIcon.length) {
-            this.clearIcon.toggleClass('p-hidden', empty || this.isDisabledOrReadonly());
+            this.clearIcon.toggleClass('p-hidden', !hasSelectableSelection || this.isDisabledOrReadonly());
         }
 
         if (empty) {
@@ -643,10 +654,11 @@ PrimeFaces.component.ExtTreeSelect = class extends PrimeFaces.component.DynamicO
                 const node = $(selectedNodes[i]);
                 const rowKey = node.attr('data-rowkey');
                 const nodeLabel = node.attr('data-label') || '';
+                const isSelectable = node.children('.p-treenode-content').hasClass('p-tree-selectable');
                 const token = $('<div class="p-treeselect-token p-chip"></div>').attr('data-rowkey', rowKey);
                 const tokenLabel = $('<span class="p-treeselect-token-label p-chip-text"></span>').text(nodeLabel);
                 token.append(tokenLabel);
-                if (showRemove) {
+                if (showRemove && isSelectable) {
                     token.append('<span class="p-treeselect-token-icon p-chip-remove-icon p-icon p-close-icon" role="button" tabindex="-1" aria-label="Remove"></span>');
                 }
                 this.label.append(token);
@@ -666,8 +678,32 @@ PrimeFaces.component.ExtTreeSelect = class extends PrimeFaces.component.DynamicO
     }
 
     clear() {
-        this.unselectAllVisual();
-        this.selections = [];
+        const keptKeys = [];
+        const nodes = this.treeContainer.find('li.p-treenode');
+        nodes.each((_i, el) => {
+            const node = $(el);
+            const content = node.children('.p-treenode-content');
+            const isSelectable = content.hasClass('p-tree-selectable');
+            if (!isSelectable && node.hasClass('p-treenode-selected')) {
+                const rowKey = node.attr('data-rowkey');
+                if (rowKey !== undefined) {
+                    keptKeys.push(rowKey);
+                }
+                return;
+            }
+            if (isSelectable) {
+                if (this.isCheckboxSelection()) {
+                    this.uncheckNode(node);
+                }
+                else {
+                    this.markNodeUnselected(node);
+                }
+            }
+        });
+        this.selections = keptKeys;
+        if (this.isCheckboxSelection() && this.cfg.propagateUp) {
+            this.preselectCheckbox();
+        }
         this.updateLabel();
         if (this.hasBehavior && this.hasBehavior('clear')) {
             this.callBehavior('clear');
@@ -999,7 +1035,7 @@ PrimeFaces.component.ExtTreeSelect = class extends PrimeFaces.component.DynamicO
 
     unselectNode(rowKey) {
         const node = this.findNodeElement(rowKey);
-        if (!node.length) {
+        if (!node.length || !node.children('.p-treenode-content').hasClass('p-tree-selectable')) {
             return;
         }
         if (this.isCheckboxSelection()) {
