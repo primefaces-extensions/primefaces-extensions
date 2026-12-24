@@ -182,7 +182,7 @@ PrimeFaces.component.ExtTreeSelect = class extends PrimeFaces.component.DynamicO
                 this.toggleNodeElement(node);
             })
             .on('click' + ns, '.p-treenode-content', (e) => {
-                if ($(e.target).closest('.p-tree-toggler').length > 0) {
+                if ($(e.target).closest('.p-tree-toggler').length > 0 || this.isInteractiveTarget(e.target)) {
                     return;
                 }
                 if (this.isDisabledOrReadonly()) {
@@ -196,6 +196,9 @@ PrimeFaces.component.ExtTreeSelect = class extends PrimeFaces.component.DynamicO
                 this.handleNodeClick(node, e);
             })
             .on('keydown' + ns, '.p-treenode-label', (e) => {
+                if (this.isInteractiveTarget(e.target)) {
+                    return;
+                }
                 this.handleNodeKeyDown($(e.currentTarget).closest('li.p-treenode'), e);
             })
             .on('keydown' + ns, (e) => {
@@ -335,6 +338,10 @@ PrimeFaces.component.ExtTreeSelect = class extends PrimeFaces.component.DynamicO
 
     isDisabledOrReadonly() {
         return Boolean(this.cfg.disabled || this.cfg.readonly || this.jq.hasClass('p-state-disabled') || this.jq.hasClass('p-state-readonly'));
+    }
+
+    isInteractiveTarget(target) {
+        return $(target).closest('input, textarea, select, button, a, [contenteditable="true"]').length > 0;
     }
 
     isSingleSelection() {
