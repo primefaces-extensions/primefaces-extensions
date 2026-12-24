@@ -853,6 +853,53 @@ class TreeSelectTest {
     }
 
     @Test
+    void processColumnChildrenFallsBackToDefaultTemplateForCustomNodeType() {
+        final TreeNode<String> root = new DefaultTreeNode<>("Root", null);
+        final TreeNode<String> folder = new DefaultTreeNode<>("folder", "Docs", root);
+
+        final TreeSelect treeSelect = new TreeSelect();
+        treeSelect.setId("tsFallbackTemplate");
+        treeSelect.setValue(root);
+        treeSelect.buildRowKeys(root);
+
+        final UITreeNode defaultTemplate = new UITreeNode();
+        defaultTemplate.setType("default");
+        final boolean[] phases = new boolean[3];
+        defaultTemplate.getChildren().add(new UIOutput() {
+            @Override
+            public void processDecodes(final FacesContext context) {
+                phases[0] = true;
+            }
+
+            @Override
+            public void processValidators(final FacesContext context) {
+                phases[1] = true;
+            }
+
+            @Override
+            public void processUpdates(final FacesContext context) {
+                phases[2] = true;
+            }
+        });
+        treeSelect.getChildren().add(defaultTemplate);
+
+        final StubFacesContext context = new StubFacesContext(Collections.emptyMap());
+        context.activate();
+        try {
+            treeSelect.processColumnChildren(context, PhaseId.APPLY_REQUEST_VALUES, root, folder.getRowKey());
+            treeSelect.processColumnChildren(context, PhaseId.PROCESS_VALIDATIONS, root, folder.getRowKey());
+            treeSelect.processColumnChildren(context, PhaseId.UPDATE_MODEL_VALUES, root, folder.getRowKey());
+
+            assertTrue(phases[0], "Nested child must be decoded via default fallback template");
+            assertTrue(phases[1], "Nested child must be validated via default fallback template");
+            assertTrue(phases[2], "Nested child must be updated via default fallback template");
+        }
+        finally {
+            context.release();
+        }
+    }
+
+    @Test
     void saveStateResetsCachedTreeNodes() {
         final TreeSelect treeSelect = new TreeSelect();
         final UITreeNode defaultNode = new UITreeNode();

@@ -388,34 +388,29 @@ public class TreeSelect extends TreeSelectBaseImpl {
 
         final String rawType = treeNode.getType();
         final String treeNodeType = rawType != null ? rawType : "default";
-        final List<UIComponent> children = getChildren();
-        for (int i = 0; i < children.size(); i++) {
-            final UIComponent child = children.get(i);
-            if (child instanceof UITreeNode uiTreeNode && child.isRendered()) {
-                if (!treeNodeType.equals(uiTreeNode.getType())) {
-                    continue;
-                }
+        final UITreeNode uiTreeNode = getUITreeNodeByType(treeNodeType);
+        if (uiTreeNode == null || !uiTreeNode.isRendered()) {
+            return;
+        }
 
-                final List<UIComponent> grandKids = child.getChildren();
-                for (int j = 0; j < grandKids.size(); j++) {
-                    final UIComponent grandKid = grandKids.get(j);
-                    if (!grandKid.isRendered()) {
-                        continue;
-                    }
+        final List<UIComponent> grandKids = uiTreeNode.getChildren();
+        for (int j = 0; j < grandKids.size(); j++) {
+            final UIComponent grandKid = grandKids.get(j);
+            if (!grandKid.isRendered()) {
+                continue;
+            }
 
-                    if (phaseId == PhaseId.APPLY_REQUEST_VALUES) {
-                        grandKid.processDecodes(context);
-                    }
-                    else if (phaseId == PhaseId.PROCESS_VALIDATIONS) {
-                        grandKid.processValidators(context);
-                    }
-                    else if (phaseId == PhaseId.UPDATE_MODEL_VALUES) {
-                        grandKid.processUpdates(context);
-                    }
-                    else {
-                        throw new IllegalArgumentException();
-                    }
-                }
+            if (phaseId == PhaseId.APPLY_REQUEST_VALUES) {
+                grandKid.processDecodes(context);
+            }
+            else if (phaseId == PhaseId.PROCESS_VALIDATIONS) {
+                grandKid.processValidators(context);
+            }
+            else if (phaseId == PhaseId.UPDATE_MODEL_VALUES) {
+                grandKid.processUpdates(context);
+            }
+            else {
+                throw new IllegalArgumentException();
             }
         }
     }
