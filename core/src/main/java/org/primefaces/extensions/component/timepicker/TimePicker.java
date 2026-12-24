@@ -62,7 +62,7 @@ public class TimePicker extends TimePickerBaseImpl {
     public static final String UP_ICON_CLASS = "p-icon p-up-icon p-spinner-increment-icon p-c";
     public static final String DOWN_ICON_CLASS = "p-icon p-down-icon p-spinner-decrement-icon p-c";
     public static final String BUTTON_TRIGGER_CLASS = "pe-timepicker-trigger p-button p-component p-state-default p-button-icon-only";
-    public static final String BUTTON_TRIGGER_ICON_CLASS = "p-button-icon-left pi pi-clock";
+    public static final String BUTTON_TRIGGER_ICON_CLASS = "p-button-icon-left p-icon p-timepicker-trigger-icon";
     public static final String BUTTON_TRIGGER_TEXT_CLASS = "p-button-text";
 
     public static final String TIME_MESSAGE_KEY = "jakarta.faces.converter.DateTimeConverter.TIME";

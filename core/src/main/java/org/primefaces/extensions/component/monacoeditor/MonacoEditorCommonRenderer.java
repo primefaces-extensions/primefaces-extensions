@@ -22,7 +22,10 @@
 package org.primefaces.extensions.component.monacoeditor;
 
 import java.io.IOException;
+import java.util.Locale;
+import java.util.function.Predicate;
 
+import jakarta.faces.application.ResourceHandler;
 import jakarta.faces.context.FacesContext;
 import jakarta.faces.context.ResponseWriter;
 
@@ -32,6 +35,7 @@ import org.primefaces.shaded.json.JSONWriter;
 import org.primefaces.shaded.owasp.encoder.Encode;
 import org.primefaces.util.ComponentScriptBuilder;
 import org.primefaces.util.Constants;
+import org.primefaces.util.LangUtils;
 
 /**
  * Base renderer for both the {@link MonacoEditorFramed framed} and {@link MonacoEditorInline inline} monaco editor as well as the diff editor.
@@ -41,6 +45,8 @@ import org.primefaces.util.Constants;
 abstract class MonacoEditorCommonRenderer<TEditor extends MonacoEditorCommon<TEditorOpts>, TEditorOpts> extends InputRenderer<TEditor> {
 
     protected static final String CALLBACK_SIGNATURE = "function()";
+
+    private static final String DEFAULT_LOCALE = "en";
 
     protected final Class<TEditor> componentClass;
 
@@ -134,7 +140,7 @@ abstract class MonacoEditorCommonRenderer<TEditor extends MonacoEditorCommon<TEd
         wb.attr("editorOptions", monacoEditor.getEditorOptions().toString());
         wb.attr("extension", monacoEditor.getExtension(), MonacoEditorCommon.DEFAULT_EXTENSION);
         wb.attr("language", getLanguage(monacoEditor), MonacoEditorCommon.DEFAULT_LANGUAGE);
-        wb.attr("locale", monacoEditor.calculateLocale().toString());
+        wb.attr("locale", getEditorLocale(context, monacoEditor));
         wb.attr("localeUrl", monacoEditor.getLocaleUrl());
         wb.attr("readonly", monacoEditor.isReadonly(), MonacoEditorCommon.DEFAULT_READONLY);
         wb.attr("placeholder", monacoEditor.getPlaceholder(), MonacoEditorCommon.DEFAULT_PLACEHOLDER);
@@ -158,6 +164,37 @@ abstract class MonacoEditorCommonRenderer<TEditor extends MonacoEditorCommon<TEd
 
         encodeClientBehaviors(context, monacoEditor);
         wb.finish();
+    }
+
+    private String getEditorLocale(final FacesContext context, final TEditor monacoEditor) {
+        final Locale locale = monacoEditor.calculateLocale();
+        if (LangUtils.isNotBlank(monacoEditor.getLocaleUrl())) {
+            // the application loads its own translation
+            return locale.toString();
+        }
+        final ResourceHandler resourceHandler = context.getApplication().getResourceHandler();
+        return resolveEditorLocale(locale,
+                    name -> resourceHandler.createResource("monacoeditor/locale/" + name + ".js", org.primefaces.extensions.util.Constants.LIBRARY) != null);
+    }
+
+    /**
+     * Finds the translation of the editor for a locale: the one of the language and country (e.g. {@code pt_BR}), otherwise the one of the language (e.g.
+     * {@code de} for {@code de_DE}), otherwise English, which is built into the editor and needs no translation.
+     *
+     * @param locale the locale of the component
+     * @param available whether there is a translation with the given name
+     * @return the name of the translation, {@code en} if there is none
+     */
+    static String resolveEditorLocale(final Locale locale, final Predicate<String> available) {
+        final String language = locale.getLanguage();
+        if (language.isEmpty() || DEFAULT_LOCALE.equals(language)) {
+            return DEFAULT_LOCALE;
+        }
+        final String languageAndCountry = language + "_" + locale.getCountry();
+        if (!locale.getCountry().isEmpty() && available.test(languageAndCountry)) {
+            return languageAndCountry;
+        }
+        return available.test(language) ? language : DEFAULT_LOCALE;
     }
 
     protected abstract String getLanguage(TEditor monacoEditor);

@@ -127,10 +127,10 @@
 &lt;/h:head&gt;
 &lt;h:body&gt;
     &lt;h:form&gt;
-        &lt;p:inputText value="\#{bean.amount}"&gt;
+        &lt;p:inputText value="<h:outputText value="#"/>{bean.amount}"&gt;
             &lt;pe:calculator /&gt;
         &lt;/p:inputText&gt;
-        &lt;pe:qrCode renderMethod="canvas" text="\#{bean.url}" /&gt;
+        &lt;pe:qrCode renderMethod="canvas" text="<h:outputText value="#"/>{bean.url}" /&gt;
     &lt;/h:form&gt;
 &lt;/h:body&gt;
 &lt;/html&gt;</code></pre>

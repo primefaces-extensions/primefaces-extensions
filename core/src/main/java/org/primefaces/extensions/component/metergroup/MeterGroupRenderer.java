@@ -31,6 +31,7 @@ import jakarta.faces.render.FacesRenderer;
 import org.primefaces.cdk.api.FacesRendererInfo;
 import org.primefaces.extensions.model.metergroup.MeterGroupItem;
 import org.primefaces.renderkit.CoreRenderer;
+import org.primefaces.util.HTML;
 
 @FacesRenderer(rendererType = MeterGroup.DEFAULT_RENDERER, componentFamily = MeterGroup.COMPONENT_FAMILY)
 @FacesRendererInfo
@@ -146,7 +147,7 @@ public class MeterGroupRenderer extends CoreRenderer<MeterGroup> {
 
             if (item.getIcon() != null) {
                 writer.startElement("i", null);
-                writer.writeAttribute("class", "p-metergroup-label-icon " + item.getIcon(), null);
+                writer.writeAttribute("class", HTML.CUSTOM_ICON_CLASS + " p-metergroup-label-icon " + item.getIcon(), null);
                 if (item.getColor() != null) {
                     writer.writeAttribute("style", "color: " + item.getColor() + ";", null);
                 }

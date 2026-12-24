@@ -122,7 +122,7 @@ public class FaceAuthRenderer extends CoreRenderer<FaceAuth> {
         writer.startElement("div", null);
         writer.writeAttribute(Attrs.CLASS, "p-faceauth-placeholder", null);
         writer.startElement("i", null);
-        writer.writeAttribute(Attrs.CLASS, "pi pi-camera p-faceauth-placeholder-icon", null);
+        writer.writeAttribute(Attrs.CLASS, "p-icon p-faceauth-camera-icon p-faceauth-placeholder-icon", null);
         writer.writeAttribute("aria-hidden", "true", null);
         writer.endElement("i");
         writer.startElement("span", null);
@@ -197,19 +197,19 @@ public class FaceAuthRenderer extends CoreRenderer<FaceAuth> {
         writer.writeAttribute(Attrs.CLASS, "p-faceauth-controls", null);
 
         encodeButton(writer, "p-faceauth-btn p-faceauth-btn-primary p-faceauth-btn-start",
-                    "pi pi-video", component.getStartLabel(), disabled);
+                    "p-icon p-faceauth-video-icon", component.getStartLabel(), disabled);
         encodeButton(writer, "p-faceauth-btn p-faceauth-btn-primary p-faceauth-btn-capture p-faceauth-hidden",
-                    "pi pi-camera", component.resolveCaptureLabel(), disabled);
+                    "p-icon p-faceauth-camera-icon", component.resolveCaptureLabel(), disabled);
         encodeButton(writer, "p-faceauth-btn p-faceauth-btn-secondary p-faceauth-btn-retake p-faceauth-hidden",
-                    "pi pi-refresh", component.getRetakeLabel(), disabled);
+                    "p-icon p-reset-icon", component.getRetakeLabel(), disabled);
         encodeButton(writer, "p-faceauth-btn p-faceauth-btn-secondary p-faceauth-btn-switch p-faceauth-hidden",
-                    "pi pi-sync", "Switch Camera", disabled);
+                    "p-icon p-faceauth-switch-icon", "Switch Camera", disabled);
         encodeButton(writer, "p-faceauth-btn p-faceauth-btn-secondary p-faceauth-btn-stop p-faceauth-hidden",
-                    "pi pi-stop-circle", component.getStopLabel(), disabled);
+                    "p-icon p-faceauth-stop-icon", component.getStopLabel(), disabled);
 
         if (component.isAllowUpload()) {
             encodeButton(writer, "p-faceauth-btn p-faceauth-btn-secondary p-faceauth-btn-upload",
-                        "pi pi-upload", component.getUploadLabel(), disabled);
+                        "p-icon p-upload-icon", component.getUploadLabel(), disabled);
         }
 
         writer.endElement("div");

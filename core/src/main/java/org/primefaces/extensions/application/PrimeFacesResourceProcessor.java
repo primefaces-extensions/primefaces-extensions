@@ -28,8 +28,6 @@ import jakarta.faces.event.PhaseEvent;
 import jakarta.faces.event.PhaseId;
 import jakarta.faces.event.PhaseListener;
 
-import org.primefaces.config.PrimeConfiguration;
-import org.primefaces.context.PrimeApplicationContext;
 import org.primefaces.context.PrimeRequestContext;
 import org.primefaces.extensions.util.ResourceExtUtils;
 import org.primefaces.util.LangUtils;
@@ -66,8 +64,6 @@ public class PrimeFacesResourceProcessor implements PhaseListener {
     public void beforePhase(final PhaseEvent event) {
         final FacesContext context = event.getFacesContext();
         final PrimeRequestContext requestContext = PrimeRequestContext.getCurrentInstance(context);
-        final PrimeApplicationContext applicationContext = requestContext.getApplicationContext();
-        final PrimeConfiguration configuration = applicationContext.getConfig();
 
         // the preset of this request, like the PrimeFaces HeadRenderer: chosen by the user (primefaces.THEME_CONFIGURATOR cookie),
         // otherwise primefaces.THEME or aura; blank for none
@@ -76,11 +72,6 @@ public class PrimeFacesResourceProcessor implements PhaseListener {
         // the tokens of the theme (aura, lara, nora, material, metal, glass or a custom primefaces-<name>/theme.css)
         if (LangUtils.isNotBlank(theme) && !"none".equals(theme)) {
             ResourceExtUtils.addCssResource(context, LIBRARY + "-" + theme, "theme.css");
-        }
-
-        // Icons
-        if (configuration.isPrimeIconsEnabled()) {
-            ResourceExtUtils.addCssResource(context, LIBRARY, "primeicons/primeicons.css");
         }
     }
 

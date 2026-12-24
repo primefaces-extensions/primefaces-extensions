@@ -657,7 +657,7 @@ public class TreeSelectRenderer extends CoreRenderer<TreeSelect> {
         }
         if (icon != null) {
             writer.startElement("span", null);
-            writer.writeAttribute(Attrs.CLASS, "p-treenode-icon " + icon, null);
+            writer.writeAttribute(Attrs.CLASS, HTML.CUSTOM_ICON_CLASS + " p-treenode-icon " + icon, null);
             writer.endElement("span");
         }
     }
