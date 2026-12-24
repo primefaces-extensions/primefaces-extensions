@@ -94,6 +94,7 @@ public class TreeSelect extends TreeSelectBaseImpl {
     private static final String DEFAULT_VAR = "org.primefaces.extensions.TreeSelect.node";
 
     private transient Map<String, UITreeNode> nodes;
+    private transient boolean localSelectionSet;
 
     /**
      * Returns the iteration variable name, falling back to an internal default so {@code UITree.setRowKey} never passes a {@code null} key to the request map
@@ -360,6 +361,33 @@ public class TreeSelect extends TreeSelectBaseImpl {
             context.addMessage(getClientId(context), message);
             context.validationFailed();
             context.renderResponse();
+        }
+    }
+
+    /**
+     * Returns whether a selection value was decoded for this component during the current request, allowing an explicitly cleared single selection
+     * ({@code null}) to be distinguished from "not submitted".
+     *
+     * @return {@code true} if a local selection was decoded during this request
+     */
+    public boolean isLocalSelectionSet() {
+        return localSelectionSet;
+    }
+
+    /**
+     * Marks whether a local selection value was decoded during the current request.
+     *
+     * @param localSelectionSet {@code true} when a selection parameter was decoded
+     */
+    public void setLocalSelectionSet(final boolean localSelectionSet) {
+        this.localSelectionSet = localSelectionSet;
+    }
+
+    @Override
+    public void updateSelection(final FacesContext context) {
+        super.updateSelection(context);
+        if (getValueExpression("selection") != null) {
+            localSelectionSet = false;
         }
     }
 

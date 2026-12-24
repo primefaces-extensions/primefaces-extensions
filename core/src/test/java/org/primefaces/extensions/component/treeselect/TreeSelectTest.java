@@ -929,6 +929,110 @@ class TreeSelectTest {
     }
 
     @Test
+    void clearedSingleSelectionPreservedWhenValidationFailsElsewhere() throws IOException {
+        final TreeNode<String> root = new DefaultTreeNode<>("Root", null);
+        final TreeNode<String> nodeA = new DefaultTreeNode<>("Alpha", root);
+        final TreeNode<String> nodeB = new DefaultTreeNode<>("Beta", root);
+        nodeA.setSelected(true);
+
+        final TreeSelect treeSelect = new TreeSelect();
+        treeSelect.setId("tsClearedSingle");
+        treeSelect.setPlaceholder("Pick one");
+        treeSelect.setValue(root);
+        treeSelect.buildRowKeys(root);
+
+        final TreeNode<?>[] holder = new TreeNode<?>[] {nodeA};
+        treeSelect.setValueExpression("selection", new ValueExpression() {
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            public Object getValue(final ELContext context) {
+                return holder[0];
+            }
+
+            @Override
+            public void setValue(final ELContext context, final Object newValue) {
+                holder[0] = (TreeNode<?>) newValue;
+            }
+
+            @Override
+            public boolean isReadOnly(final ELContext context) {
+                return false;
+            }
+
+            @Override
+            public Class<?> getType(final ELContext context) {
+                return TreeNode.class;
+            }
+
+            @Override
+            public Class<?> getExpectedType() {
+                return TreeNode.class;
+            }
+
+            @Override
+            public String getExpressionString() {
+                return "#{bean.selection}";
+            }
+
+            @Override
+            public boolean equals(final Object obj) {
+                return this == obj;
+            }
+
+            @Override
+            public int hashCode() {
+                return System.identityHashCode(this);
+            }
+
+            @Override
+            public boolean isLiteralText() {
+                return false;
+            }
+        });
+
+        final TreeSelectRenderer renderer = new TreeSelectRenderer();
+        final StringBuilder htmlAfterFailure = new StringBuilder();
+        final StubFacesContext failCtx = new StubFacesContext(Map.of("tsClearedSingle_selection", ""),
+                    new RecordingResponseWriter(htmlAfterFailure));
+        failCtx.activate();
+        try {
+            // User submits cleared single selection, then another field fails validation (so processUpdates is skipped)
+            renderer.decode(failCtx, treeSelect);
+            final Set<TreeNode<?>> selectedSet = renderer.resolveLocalSelectedSet(treeSelect);
+            final List<TreeNode<?>> selectedNodes = new ArrayList<>();
+            renderer.collectSelectedNodes(root, selectedNodes, selectedSet);
+            renderer.encodeMarkup(failCtx, treeSelect, root, selectedNodes, selectedSet, Collections.emptySet());
+        }
+        finally {
+            failCtx.release();
+        }
+
+        final String outAfterFailure = htmlAfterFailure.toString();
+        assertTrue(outAfterFailure.contains("Pick one"), "Cleared single selection must keep placeholder after validation failure");
+        assertFalse(outAfterFailure.contains("p-treenode-selected"), "Cleared single selection must not revert to old highlighted node");
+        assertTrue(outAfterFailure.contains("name=\"tsClearedSingle_selection\" value=\"\""),
+                    "Cleared single selection hidden input must stay empty after validation failure");
+
+        // When processUpdates runs normally and a bean action sets a new selection, render reflects the new selection
+        final StubFacesContext updateCtx = new StubFacesContext(Map.of("tsClearedSingle_selection", ""));
+        updateCtx.activate();
+        try {
+            renderer.decode(updateCtx, treeSelect);
+            treeSelect.processUpdates(updateCtx);
+            assertNull(holder[0], "Model should be updated to null");
+
+            holder[0] = nodeB;
+            final Set<TreeNode<?>> afterAction = renderer.resolveLocalSelectedSet(treeSelect);
+            assertNotNull(afterAction);
+            assertTrue(afterAction.contains(nodeB), "Post-update bean change should be reflected on render");
+        }
+        finally {
+            updateCtx.release();
+        }
+    }
+
+    @Test
     void saveStateResetsCachedTreeNodes() {
         final TreeSelect treeSelect = new TreeSelect();
         final UITreeNode defaultNode = new UITreeNode();

@@ -137,6 +137,7 @@ public class TreeSelectRenderer extends CoreRenderer<TreeSelect> {
         else {
             component.setSelection(selectedNodes.isEmpty() ? null : selectedNodes.get(0));
         }
+        component.setLocalSelectionSet(true);
     }
 
     @Override
@@ -686,7 +687,7 @@ public class TreeSelectRenderer extends CoreRenderer<TreeSelect> {
     protected Set<TreeNode<?>> resolveLocalSelectedSet(final TreeSelect component) {
         final Object localSelected = component.getLocalSelectedNodes();
         final Object effectiveSelection;
-        if (localSelected != null) {
+        if (localSelected != null || component.isLocalSelectionSet()) {
             effectiveSelection = localSelected;
         }
         else if (component.getValueExpression("selection") != null) {
