@@ -900,6 +900,35 @@ class TreeSelectTest {
     }
 
     @Test
+    void encodeMarkupRendersHiddenClearIconWhenInitiallyDisabled() throws IOException {
+        final TreeNode<String> root = new DefaultTreeNode<>("Root", null);
+        final TreeNode<String> item = new DefaultTreeNode<>("Item", root);
+        item.setSelected(true);
+
+        final TreeSelect treeSelect = new TreeSelect();
+        treeSelect.setId("tsDisabledClear");
+        treeSelect.setValue(root);
+        treeSelect.setShowClear(true);
+        treeSelect.setDisabled(true);
+        treeSelect.buildRowKeys(root);
+
+        final StringBuilder html = new StringBuilder();
+        final StubFacesContext context = new StubFacesContext(Collections.emptyMap(), new RecordingResponseWriter(html));
+        context.activate();
+        try {
+            final TreeSelectRenderer renderer = new TreeSelectRenderer();
+            renderer.encodeMarkup(context, treeSelect, root, List.of(item), null, Collections.emptySet());
+        }
+        finally {
+            context.release();
+        }
+
+        final String output = html.toString();
+        assertTrue(output.contains(TreeSelect.CLEAR_ICON_CLASS + " p-hidden"),
+                    "Clear icon must be rendered hidden when showClear=true and disabled=true so client enable() can reveal it");
+    }
+
+    @Test
     void saveStateResetsCachedTreeNodes() {
         final TreeSelect treeSelect = new TreeSelect();
         final UITreeNode defaultNode = new UITreeNode();

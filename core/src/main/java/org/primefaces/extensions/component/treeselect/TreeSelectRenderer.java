@@ -173,12 +173,13 @@ public class TreeSelectRenderer extends CoreRenderer<TreeSelect> {
         final boolean hasValue = !selectedNodes.isEmpty();
         final boolean chipDisplay = "chip".equals(component.getDisplay());
         final boolean rtl = component.isRTL();
-        final boolean showClear = component.isShowClear() && !disabled && !readonly;
+        final boolean showClear = component.isShowClear();
+        final boolean clearable = showClear && !disabled && !readonly;
 
         final String styleClass = getStyleClassBuilder(context)
                     .add(TreeSelect.CONTAINER_CLASS)
                     .add(chipDisplay, "p-treeselect-chip")
-                    .add(showClear, "p-treeselect-clearable")
+                    .add(clearable, "p-treeselect-clearable")
                     .add(rtl, "p-treeselect-rtl")
                     .add(disabled, "p-state-disabled")
                     .add(readonly, "p-state-readonly")
@@ -199,7 +200,7 @@ public class TreeSelectRenderer extends CoreRenderer<TreeSelect> {
         encodeLabelContainer(context, component, root, selectedNodes, chipDisplay, disabled || readonly);
 
         if (showClear) {
-            encodeClearIcon(writer, hasValue);
+            encodeClearIcon(writer, hasValue && clearable);
         }
 
         encodeTrigger(writer);

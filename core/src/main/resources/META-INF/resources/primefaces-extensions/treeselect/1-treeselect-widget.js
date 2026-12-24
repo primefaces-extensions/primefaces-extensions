@@ -43,6 +43,7 @@ PrimeFaces.component.ExtTreeSelect = class extends PrimeFaces.component.DynamicO
         this.scrollHandler = null;
 
         super.init(cfg, this.panel, cfg.id + '_panel');
+        this.overlayRegistered = !this.cfg.disabled;
 
         if (this.isCheckboxSelection()) {
             this.preselectCheckbox();
@@ -613,7 +614,7 @@ PrimeFaces.component.ExtTreeSelect = class extends PrimeFaces.component.DynamicO
         this.selectionHolder.val(this.selections.join(','));
         this.jq.toggleClass('p-inputwrapper-filled', !empty);
         if (this.clearIcon.length) {
-            this.clearIcon.toggleClass('p-hidden', empty);
+            this.clearIcon.toggleClass('p-hidden', empty || this.isDisabledOrReadonly());
         }
 
         if (empty) {
@@ -1033,15 +1034,29 @@ PrimeFaces.component.ExtTreeSelect = class extends PrimeFaces.component.DynamicO
     disable() {
         this.hide();
         this.cfg.disabled = true;
-        this.jq.addClass('p-state-disabled');
+        this.jq.addClass('p-state-disabled').removeClass('p-treeselect-clearable');
         this.focusInput.prop('disabled', true).attr('tabindex', '-1').attr('aria-disabled', 'true');
+        if (this.filterInput.length) {
+            this.filterInput.prop('disabled', true);
+        }
         this.updateLabel();
     }
 
     enable() {
         this.cfg.disabled = false;
         this.jq.removeClass('p-state-disabled');
+        if (this.cfg.showClear && !this.cfg.readonly) {
+            this.jq.addClass('p-treeselect-clearable');
+        }
         this.focusInput.prop('disabled', false).attr('tabindex', this.cfg.tabindex || '0').removeAttr('aria-disabled');
+        if (this.filterInput.length) {
+            this.filterInput.prop('disabled', false);
+        }
+        if (!this.overlayRegistered) {
+            this.cfg.appendTo = PrimeFaces.utils.resolveAppendTo(this, this.jq, this.panel);
+            PrimeFaces.utils.registerDynamicOverlay(this, this.panel, this.id + '_panel');
+            this.overlayRegistered = true;
+        }
         this.updateLabel();
     }
 
