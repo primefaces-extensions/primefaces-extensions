@@ -146,7 +146,7 @@ public class SlideOutRenderer extends CoreRenderer<SlideOut> {
 
         final ResponseWriter writer = context.getResponseWriter();
         writer.startElement("span", null);
-        writer.writeAttribute(Attrs.CLASS, icon, null);
+        writer.writeAttribute(Attrs.CLASS, HTML.CUSTOM_ICON_CLASS + " " + icon, null);
         writer.endElement("span");
         writer.write(" ");
     }

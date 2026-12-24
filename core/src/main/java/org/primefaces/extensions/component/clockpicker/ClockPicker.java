@@ -48,7 +48,7 @@ public class ClockPicker extends ClockPickerBaseImpl {
 
     public static final String CONTAINER_CLASS = "pe-clockpicker p-component clockpicker";
     public static final String BUTTON_TRIGGER_CLASS = "pe-clockpicker-trigger p-button p-component p-state-default p-button-icon-only input-group-addon";
-    public static final String BUTTON_TRIGGER_ICON_CLASS = "p-button-icon-left pi pi-clock";
+    public static final String BUTTON_TRIGGER_ICON_CLASS = "p-button-icon-left p-icon p-clockpicker-trigger-icon";
     public static final String BUTTON_TRIGGER_TEXT_CLASS = "p-button-text";
 
     public static final String TIME_MESSAGE_KEY = "jakarta.faces.converter.DateTimeConverter.TIME";
