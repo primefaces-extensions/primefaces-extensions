@@ -24,6 +24,8 @@ package org.primefaces.extensions.application;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.StringJoiner;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -45,7 +47,9 @@ import org.primefaces.config.PrimeConfiguration;
 import org.primefaces.context.PrimeApplicationContext;
 import org.primefaces.context.PrimeRequestContext;
 import org.primefaces.extensions.util.ResourceExtUtils;
+import org.primefaces.renderkit.HeadRenderer;
 import org.primefaces.util.Constants;
+import org.primefaces.util.EscapeUtils;
 import org.primefaces.util.LocaleUtils;
 
 /**
@@ -79,6 +83,8 @@ import org.primefaces.util.LocaleUtils;
 public class PrimeFacesScriptProcessor implements SystemEventListener {
 
     private static final Logger LOGGER = Logger.getLogger(PrimeFacesScriptProcessor.class.getName());
+    private static final String CSP_INIT = "PrimeFaces.csp.init(";
+    private static final ErrorPagesEncoder ERROR_PAGES = new ErrorPagesEncoder();
 
     @Override
     public boolean isListenerForSource(final Object source) {
@@ -122,8 +128,14 @@ public class PrimeFacesScriptProcessor implements SystemEventListener {
         // encode initialization scripts
         encodeInitScripts(context, script);
 
-        // must run after PrimeFaces core.js, which CombinedResourceHandler puts at the end of the head
-        ResourceExtUtils.addScriptToBody(context, script.toString());
+        if (configuration.isMoveScriptsToBottom()) {
+            // all inline scripts are merged in document order after the script files: the settings must come before the widgets of the body
+            ResourceExtUtils.addScriptToHead(context, script.toString());
+        }
+        else {
+            // must run after PrimeFaces core.js, which CombinedResourceHandler puts at the end of the head
+            ResourceExtUtils.addScriptToBody(context, script.toString());
+        }
     }
 
     /**
@@ -181,9 +193,9 @@ public class PrimeFacesScriptProcessor implements SystemEventListener {
 
         // Build settings object
         writer.append("PrimeFaces.settings={")
-                    .append("locale:'").append(LocaleUtils.getCurrentLocale(context)).append("',")
-                    .append("viewId:'").append(context.getViewRoot().getViewId()).append("',")
-                    .append("contextPath:'").append(externalContext.getRequestContextPath()).append("',")
+                    .append("locale:'").append(EscapeUtils.forJavaScript(LocaleUtils.getCurrentLocale(context).toString())).append("',")
+                    .append("viewId:'").append(EscapeUtils.forJavaScript(context.getViewRoot().getViewId())).append("',")
+                    .append("contextPath:'").append(EscapeUtils.forJavaScript(externalContext.getRequestContextPath())).append("',")
                     .append("cookiesSecure:").append(requestContext.isSecure() && configuration.isCookiesSecure());
 
         String cookiesSameSite = configuration.getCookiesSameSite();
@@ -191,11 +203,9 @@ public class PrimeFacesScriptProcessor implements SystemEventListener {
             writer.append(",cookiesSameSite:'").append(cookiesSameSite).append("'");
         }
 
-        // Client side validation settings
-        if (configuration.isClientSideValidationEnabled()) {
-            writer.append(",validateEmptyFields:").append(configuration.isValidateEmptyFields())
-                        .append(",considerEmptyStringNull:").append(configuration.isInterpretEmptyStringAsNull());
-        }
+        // Validation settings
+        writer.append(",validateEmptyFields:").append(configuration.isValidateEmptyFields())
+                    .append(",considerEmptyStringNull:").append(configuration.isInterpretEmptyStringAsNull());
 
         // Feature flags
         if (configuration.isEarlyPostParamEvaluation()) {
@@ -209,6 +219,8 @@ public class PrimeFacesScriptProcessor implements SystemEventListener {
         if (projectStage != ProjectStage.Production) {
             writer.append(",projectStage:'").append(projectStage.toString()).append("'");
         }
+
+        ERROR_PAGES.encode(context, configuration, writer);
 
         writer.append("};");
 
@@ -235,7 +247,7 @@ public class PrimeFacesScriptProcessor implements SystemEventListener {
 
     /**
      * Encodes initialization scripts that will be added to the view. The scripts can be moved to the bottom of the page based on configuration. When not moved
-     * to bottom, scripts are wrapped in a function that executes on DOM ready.
+     * to bottom, scripts are wrapped in a function that executes on DOM ready, except the one setting the CSP nonce.
      *
      * @param context The FacesContext
      * @param writer StringBuilder to append the initialization scripts to
@@ -252,15 +264,61 @@ public class PrimeFacesScriptProcessor implements SystemEventListener {
                     .isMoveScriptsToBottom();
 
         if (!moveScriptsToBottom) {
-            writer.append("(function(){const pfInit=()=>{")
-                        .append(String.join(";", scripts))
-                        .append("};if(window.$){$(pfInit)}")
-                        .append("else if(document.readyState==='complete'){pfInit()}")
-                        .append("else{document.addEventListener('DOMContentLoaded',pfInit)}")
-                        .append("})();");
+            writer.append(deferInitScripts(scripts));
         }
         else {
             writer.append(String.join(";", scripts)).append(';');
+        }
+    }
+
+    /**
+     * Defers the initialization scripts until DOM ready. The CSP nonce is set immediately: this script is at the end of the body, so the widgets have already
+     * registered their DOM ready handlers and would be created first. A widget sending an AJAX request while it is created needs the nonce.
+     *
+     * @param scripts the initialization scripts
+     * @return the JavaScript to add to the view
+     */
+    static String deferInitScripts(final List<String> scripts) {
+        final StringBuilder immediate = new StringBuilder();
+        final StringJoiner deferred = new StringJoiner(";");
+        for (int i = 0; i < scripts.size(); i++) {
+            final String script = scripts.get(i);
+            if (script.contains(CSP_INIT)) {
+                immediate.append(script).append(';');
+            }
+            else {
+                deferred.add(script);
+            }
+        }
+        if (deferred.length() == 0) {
+            return immediate.toString();
+        }
+        return immediate + "(function(){const pfInit=()=>{" + deferred
+                    + "};if(window.$){$(pfInit)}"
+                    + "else if(document.readyState==='complete'){pfInit()}"
+                    + "else{document.addEventListener('DOMContentLoaded',pfInit)}"
+                    + "})();";
+    }
+
+    /**
+     * Encodes the error pages like the PrimeFaces {@link HeadRenderer}, whose settings are replaced by the ones of this listener. It extends the renderer to
+     * use its decision which error pages may be disclosed to the client and how their URL is resolved.
+     */
+    private static final class ErrorPagesEncoder extends HeadRenderer {
+
+        void encode(final FacesContext context, final PrimeConfiguration configuration, final StringBuilder writer) {
+            final Map<String, String> errorPages = getClientErrorPages(context, configuration.getErrorPages());
+            if (errorPages.isEmpty()) {
+                return;
+            }
+
+            final StringJoiner entries = new StringJoiner(",", ",errorPages:{", "}");
+            for (final Map.Entry<String, String> entry : errorPages.entrySet()) {
+                final String key = entry.getKey() == null ? "" : entry.getKey();
+                final String url = context.getExternalContext().encodeActionURL(getErrorPageUrl(context, entry.getValue()));
+                entries.add("'" + EscapeUtils.forJavaScript(key) + "':'" + EscapeUtils.forJavaScript(url) + "'");
+            }
+            writer.append(entries);
         }
     }
 
