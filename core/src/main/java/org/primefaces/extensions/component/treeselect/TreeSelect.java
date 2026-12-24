@@ -31,6 +31,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import jakarta.faces.application.FacesMessage;
 import jakarta.faces.application.ResourceDependency;
 import jakarta.faces.component.FacesComponent;
 import jakarta.faces.component.UIComponent;
@@ -40,6 +41,7 @@ import jakarta.faces.event.FacesEvent;
 import jakarta.faces.event.PhaseId;
 
 import org.primefaces.cdk.api.FacesComponentInfo;
+import org.primefaces.component.api.UITree;
 import org.primefaces.component.tree.UITreeNode;
 import org.primefaces.event.NodeCollapseEvent;
 import org.primefaces.event.NodeExpandEvent;
@@ -48,6 +50,7 @@ import org.primefaces.event.NodeUnselectEvent;
 import org.primefaces.extensions.util.Constants;
 import org.primefaces.model.TreeNode;
 import org.primefaces.util.ComponentUtils;
+import org.primefaces.util.MessageFactory;
 
 /**
  * <code>TreeSelect</code> is a form component to choose from hierarchical data.
@@ -320,6 +323,44 @@ public class TreeSelect extends TreeSelectBaseImpl {
             return;
         }
         super.processValidators(context);
+    }
+
+    @Override
+    protected void validateSelection(final FacesContext context) {
+        if (!isSelectionEnabled() || !isRequired()) {
+            return;
+        }
+
+        final Object localSelection = getLocalSelectedNodes();
+        final boolean valid;
+        if (isMultipleSelectionMode()) {
+            if (localSelection instanceof TreeNode<?>[] arrayNodes) {
+                valid = arrayNodes.length > 0;
+            }
+            else if (localSelection instanceof Collection<?> collection) {
+                valid = !collection.isEmpty();
+            }
+            else {
+                valid = false;
+            }
+        }
+        else {
+            valid = localSelection != null;
+        }
+
+        if (!valid) {
+            final String requiredMessageStr = getRequiredMessage();
+            final FacesMessage message;
+            if (requiredMessageStr != null) {
+                message = new FacesMessage(FacesMessage.SEVERITY_ERROR, requiredMessageStr, requiredMessageStr);
+            }
+            else {
+                message = MessageFactory.getFacesMessage(context, UITree.REQUIRED_MESSAGE_ID, FacesMessage.SEVERITY_ERROR, getClientId(context));
+            }
+            context.addMessage(getClientId(context), message);
+            context.validationFailed();
+            context.renderResponse();
+        }
     }
 
     @Override

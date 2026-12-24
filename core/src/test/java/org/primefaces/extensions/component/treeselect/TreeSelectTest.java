@@ -715,6 +715,57 @@ class TreeSelectTest {
     }
 
     @Test
+    void validateSelectionHandlesNullLocalSelectionInMultipleAndCheckboxModes() {
+        final TreeNode<String> root = new DefaultTreeNode<>("Root", null);
+        new DefaultTreeNode<>("Item", root);
+
+        // Case 1: missing _selection parameter in multiple mode (TreeNode[] binding)
+        final TreeSelect multiple = new TreeSelect();
+        multiple.setId("tsReqMulti");
+        multiple.setSelectionMode("multiple");
+        multiple.setRequired(true);
+        multiple.setRequiredMessage("Selection required");
+        multiple.setValue(root);
+        multiple.buildRowKeys(root);
+        multiple.setValueExpression("selection", createTypedExpression(TreeNode[].class));
+
+        final StubFacesContext ctxMissing = new StubFacesContext(Collections.emptyMap());
+        ctxMissing.activate();
+        try {
+            new TreeSelectRenderer().decode(ctxMissing, multiple);
+            multiple.processValidators(ctxMissing);
+            assertTrue(ctxMissing.isValidationFailed(), "Missing parameter must fail required validation");
+            assertEquals(1, ctxMissing.getMessageList("tsReqMulti").size());
+            assertEquals("Selection required", ctxMissing.getMessageList("tsReqMulti").get(0).getSummary());
+        }
+        finally {
+            ctxMissing.release();
+        }
+
+        // Case 2: value (root) is null in checkbox mode (List binding)
+        final TreeSelect checkboxNullRoot = new TreeSelect();
+        checkboxNullRoot.setId("tsReqCheckbox");
+        checkboxNullRoot.setSelectionMode("checkbox");
+        checkboxNullRoot.setRequired(true);
+        checkboxNullRoot.setRequiredMessage("Checkbox required");
+        checkboxNullRoot.setValue(null);
+        checkboxNullRoot.setValueExpression("selection", createTypedExpression(List.class));
+
+        final StubFacesContext ctxNullRoot = new StubFacesContext(Map.of("tsReqCheckbox_selection", ""));
+        ctxNullRoot.activate();
+        try {
+            new TreeSelectRenderer().decode(ctxNullRoot, checkboxNullRoot);
+            checkboxNullRoot.processValidators(ctxNullRoot);
+            assertTrue(ctxNullRoot.isValidationFailed(), "Null root must fail required validation without NPE");
+            assertEquals(1, ctxNullRoot.getMessageList("tsReqCheckbox").size());
+            assertEquals("Checkbox required", ctxNullRoot.getMessageList("tsReqCheckbox").get(0).getSummary());
+        }
+        finally {
+            ctxNullRoot.release();
+        }
+    }
+
+    @Test
     void saveStateResetsCachedTreeNodes() {
         final TreeSelect treeSelect = new TreeSelect();
         final UITreeNode defaultNode = new UITreeNode();
@@ -871,7 +922,10 @@ class TreeSelectTest {
         };
         private final ExternalContext externalContext;
         private final ELContext elContext;
+        private final Map<String, List<FacesMessage>> messages = new HashMap<>();
         private ResponseWriter responseWriter;
+        private boolean validationFailed;
+        private boolean renderResponse;
 
         StubFacesContext(final Map<String, String> params) {
             this(params, null);
@@ -986,7 +1040,7 @@ class TreeSelectTest {
 
         @Override
         public List<FacesMessage> getMessageList(final String clientId) {
-            return Collections.emptyList();
+            return messages.getOrDefault(clientId, Collections.emptyList());
         }
 
         @Override
@@ -1006,7 +1060,17 @@ class TreeSelectTest {
 
         @Override
         public boolean getRenderResponse() {
-            return false;
+            return renderResponse;
+        }
+
+        @Override
+        public boolean isValidationFailed() {
+            return validationFailed;
+        }
+
+        @Override
+        public void validationFailed() {
+            validationFailed = true;
         }
 
         @Override
@@ -1046,7 +1110,7 @@ class TreeSelectTest {
 
         @Override
         public void addMessage(final String clientId, final FacesMessage message) {
-            // no-op
+            messages.computeIfAbsent(clientId, k -> new ArrayList<>()).add(message);
         }
 
         @Override
@@ -1056,7 +1120,7 @@ class TreeSelectTest {
 
         @Override
         public void renderResponse() {
-            // no-op
+            renderResponse = true;
         }
 
         @Override
