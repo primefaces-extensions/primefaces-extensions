@@ -514,6 +514,7 @@ public class TreeSelectRenderer extends CoreRenderer<TreeSelect> {
                 final TreeNode<?> node, final Set<TreeNode<?>> localSelectedSet) throws IOException {
         final ResponseWriter writer = context.getResponseWriter();
         final String rowKey = node.getRowKey();
+        component.setRowKey(root, rowKey);
         final String nodeType = node.getType();
         final boolean isLeaf = node.isLeaf();
         final boolean expanded = node.isExpanded();
@@ -580,9 +581,6 @@ public class TreeSelectRenderer extends CoreRenderer<TreeSelect> {
         writer.writeAttribute(Attrs.CLASS, "p-treenode-label", null);
         writer.writeAttribute("tabindex", "-1", null);
         if (uiTreeNode != null && uiTreeNode.getChildCount() > 0) {
-            if (component.getVar() != null) {
-                component.setRowKey(root, rowKey);
-            }
             uiTreeNode.encodeAll(context);
         }
         else {

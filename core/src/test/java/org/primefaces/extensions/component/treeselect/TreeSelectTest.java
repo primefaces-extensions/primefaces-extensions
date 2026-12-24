@@ -1153,6 +1153,101 @@ class TreeSelectTest {
     }
 
     @Test
+    void encodeTreeNodeSetsRowKeyBeforeEvaluatingTreeNodeAttributes() throws IOException {
+        final TreeNode<String> root = new DefaultTreeNode<>("Root", null);
+        new DefaultTreeNode<>("Alpha", root);
+        new DefaultTreeNode<>("Beta", root);
+
+        final TreeSelect treeSelect = new TreeSelect();
+        treeSelect.setId("tsRowKeyOrder");
+        treeSelect.setVar("item");
+        treeSelect.setValue(root);
+
+        final UITreeNode template = new UITreeNode();
+        template.setType("default");
+        template.setValueExpression("styleClass", createVarPrefixedExpression("cls-"));
+        template.setValueExpression("ariaLabel", createVarPrefixedExpression("aria-"));
+        template.setValueExpression("icon", createVarPrefixedExpression("icon-"));
+        template.getChildren().add(new UIOutput() {
+            @Override
+            public void encodeAll(final FacesContext context) throws IOException {
+                context.getResponseWriter().writeText(String.valueOf(context.getExternalContext().getRequestMap().get("item")), null);
+            }
+        });
+        treeSelect.getChildren().add(template);
+
+        final StringBuilder html = new StringBuilder();
+        final StubFacesContext context = new StubFacesContext(Collections.emptyMap(), new RecordingResponseWriter(html));
+        context.activate();
+        try {
+            new TreeSelectRenderer().encodeMarkup(context, treeSelect);
+        }
+        finally {
+            context.release();
+        }
+
+        final String output = html.toString();
+        assertTrue(output.contains("cls-Alpha\" data-rowkey=\"0\""), "First node styleClass must evaluate against Alpha, not null");
+        assertTrue(output.contains("aria-label=\"aria-Alpha\""), "First node ariaLabel must evaluate against Alpha");
+        assertTrue(output.contains("p-treenode-icon icon-Alpha"), "First node icon must evaluate against Alpha");
+        assertTrue(output.contains("cls-Beta\" data-rowkey=\"1\""), "Second node styleClass must evaluate against Beta, not Alpha");
+        assertTrue(output.contains("aria-label=\"aria-Beta\""), "Second node ariaLabel must evaluate against Beta");
+        assertTrue(output.contains("p-treenode-icon icon-Beta"), "Second node icon must evaluate against Beta");
+    }
+
+    private static ValueExpression createVarPrefixedExpression(final String prefix) {
+        return new ValueExpression() {
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            public Object getValue(final ELContext context) {
+                final Object item = FacesContext.getCurrentInstance().getExternalContext().getRequestMap().get("item");
+                return prefix + item;
+            }
+
+            @Override
+            public void setValue(final ELContext context, final Object newValue) {
+                // no-op
+            }
+
+            @Override
+            public boolean isReadOnly(final ELContext context) {
+                return true;
+            }
+
+            @Override
+            public Class<?> getType(final ELContext context) {
+                return String.class;
+            }
+
+            @Override
+            public Class<?> getExpectedType() {
+                return String.class;
+            }
+
+            @Override
+            public String getExpressionString() {
+                return prefix + "#{item}";
+            }
+
+            @Override
+            public boolean equals(final Object obj) {
+                return this == obj;
+            }
+
+            @Override
+            public int hashCode() {
+                return System.identityHashCode(this);
+            }
+
+            @Override
+            public boolean isLiteralText() {
+                return false;
+            }
+        };
+    }
+
+    @Test
     void saveStateResetsCachedTreeNodes() {
         final TreeSelect treeSelect = new TreeSelect();
         final UITreeNode defaultNode = new UITreeNode();
