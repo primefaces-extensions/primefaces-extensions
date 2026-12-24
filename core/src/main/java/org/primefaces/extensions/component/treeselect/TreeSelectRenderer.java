@@ -90,7 +90,9 @@ public class TreeSelectRenderer extends CoreRenderer<TreeSelect> {
                 }
             }
 
-            decodeSelection(context, component, root);
+            if (!component.isToggleRequest(context)) {
+                decodeSelection(context, component, root);
+            }
         }
 
         decodeBehaviors(context, component);

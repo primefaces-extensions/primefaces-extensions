@@ -766,6 +766,93 @@ class TreeSelectTest {
     }
 
     @Test
+    void toggleRequestDoesNotLeaveStaleLocalSelection() {
+        final TreeNode<String> root = new DefaultTreeNode<>("Root", null);
+        final TreeNode<String> parent = new DefaultTreeNode<>("Parent", root);
+        final TreeNode<String> nodeA = new DefaultTreeNode<>("A", parent);
+        final TreeNode<String> nodeB = new DefaultTreeNode<>("B", parent);
+
+        final TreeSelect treeSelect = new TreeSelect();
+        treeSelect.setId("tsToggleStale");
+        treeSelect.setValue(root);
+        treeSelect.buildRowKeys(root);
+
+        final TreeNode<?>[] holder = new TreeNode<?>[] {nodeA};
+        treeSelect.setValueExpression("selection", new ValueExpression() {
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            public Object getValue(final ELContext context) {
+                return holder[0];
+            }
+
+            @Override
+            public void setValue(final ELContext context, final Object newValue) {
+                holder[0] = (TreeNode<?>) newValue;
+            }
+
+            @Override
+            public boolean isReadOnly(final ELContext context) {
+                return false;
+            }
+
+            @Override
+            public Class<?> getType(final ELContext context) {
+                return TreeNode.class;
+            }
+
+            @Override
+            public Class<?> getExpectedType() {
+                return TreeNode.class;
+            }
+
+            @Override
+            public String getExpressionString() {
+                return "#{bean.selection}";
+            }
+
+            @Override
+            public boolean equals(final Object obj) {
+                return this == obj;
+            }
+
+            @Override
+            public int hashCode() {
+                return System.identityHashCode(this);
+            }
+
+            @Override
+            public boolean isLiteralText() {
+                return false;
+            }
+        });
+
+        final TreeSelectRenderer renderer = new TreeSelectRenderer();
+        final StubFacesContext toggleCtx = new StubFacesContext(Map.of(
+                    "tsToggleStale_expandNode", parent.getRowKey(),
+                    "tsToggleStale_selection", nodeA.getRowKey()));
+        toggleCtx.activate();
+        try {
+            renderer.decode(toggleCtx, treeSelect);
+            treeSelect.processValidators(toggleCtx);
+            treeSelect.processUpdates(toggleCtx);
+
+            assertTrue(parent.isExpanded(), "Expand toggle should still expand the node");
+            assertNull(treeSelect.getLocalSelectedNodes(), "Toggle request must not leave stale local selection in state");
+
+            // Bean later changes selection to B
+            holder[0] = nodeB;
+            final Set<TreeNode<?>> resolved = renderer.resolveLocalSelectedSet(treeSelect);
+            assertNotNull(resolved);
+            assertTrue(resolved.contains(nodeB), "Subsequent bean update to B must not be shadowed by stale local A");
+            assertFalse(resolved.contains(nodeA));
+        }
+        finally {
+            toggleCtx.release();
+        }
+    }
+
+    @Test
     void saveStateResetsCachedTreeNodes() {
         final TreeSelect treeSelect = new TreeSelect();
         final UITreeNode defaultNode = new UITreeNode();
