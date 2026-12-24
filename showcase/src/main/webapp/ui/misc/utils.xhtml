@@ -102,7 +102,7 @@
                 <li>If <code>primefaces.THEME_CONFIGURATOR</code> is enabled, add its script yourself at the top of <code>h:head</code>:</li>
             </ul>
             <pre class="language-xml line-numbers"><code>
-&lt;script src="#{'#'}{resource['primefaces:theme.js']}" data-p-no-move="true"&gt;&lt;/script&gt;
+&lt;script src="<h:outputText value="#"/>{resource['primefaces:theme.js']}" data-p-no-move="true"&gt;&lt;/script&gt;
             </code></pre>
         </div>
 

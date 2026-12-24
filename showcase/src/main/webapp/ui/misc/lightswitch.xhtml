@@ -24,9 +24,9 @@
         <div class="card">
             <p>Put LightSwitch in your template like:</p>
             <pre>
-&lt;html style="color-scheme: \#{empty userBean.colorScheme ? 'light dark' : userBean.colorScheme}"&gt;
+&lt;html style="color-scheme: <h:outputText value="#"/>{empty userBean.colorScheme ? 'light dark' : userBean.colorScheme}"&gt;
 ...
-&lt;pe:lightSwitch selected="\#{userBean.colorScheme}"/&gt;
+&lt;pe:lightSwitch selected="<h:outputText value="#"/>{userBean.colorScheme}"/&gt;
             </pre>
             <p><code>userBean</code> should be a session scoped bean with a <code>String</code> type <code>colorScheme</code> property
                 (with both getter and setter). Its value is <code>light</code> or <code>dark</code>. Rendering it on the <code>html</code>
@@ -37,12 +37,12 @@
 
             <h3>A different theme per mode</h3>
             <p>Optionally, the <code>light</code> and <code>dark</code> attributes name a theme to switch to as well, e.g.
-                <code>&lt;pe:lightSwitch selected="\#{userBean.colorScheme}" light="aura" dark="metal"/&gt;</code>.
+                <code>&lt;pe:lightSwitch selected="<h:outputText value="#"/>{userBean.colorScheme}" light="aura" dark="metal"/&gt;</code>.
                 Then also bind the theme in your <code>web.xml</code>:</p>
             <pre>
 &lt;context-param&gt;
     &lt;param-name&gt;primefaces.THEME&lt;/param-name&gt;
-    &lt;param-value&gt;\#{userBean.theme}&lt;/param-value&gt;
+    &lt;param-value&gt;<h:outputText value="#"/>{userBean.theme}&lt;/param-value&gt;
 &lt;/context-param&gt;
             </pre>
             <p><strong>Migration from PrimeFaces Extensions 16:</strong> <code>selected</code> holds the color scheme
