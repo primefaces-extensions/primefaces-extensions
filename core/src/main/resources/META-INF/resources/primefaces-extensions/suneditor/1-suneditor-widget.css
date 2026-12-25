@@ -1,3 +1,8 @@
+/* Hide raw HTML textarea before SunEditor initializes while keeping layout box for DeferredWidget :visible check */
+textarea.ui-suneditor {
+    visibility: hidden;
+}
+
 /* Use PF theme font */
 body .sun-editor,
 body .sun-editor-editable {
