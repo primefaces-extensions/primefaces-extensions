@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:p="primefaces"
+      xmlns:pe="primefaces.extensions">
+
+    <f:view contentType="text/html;charset=UTF-8" encoding="UTF-8">
+        <h:head>
+            <link rel="icon" href="data:," />
+            <script type="text/javascript">
+                //<![CDATA[
+                window.sunEditorPreInit = window.sunEditorPreInit || {};
+                function recordSunEditorPreInit() {
+                    var el = this.input[0];
+                    var cs = window.getComputedStyle(el);
+                    window.sunEditorPreInit[this.id] = {
+                        visibility: cs.visibility,
+                        display: cs.display,
+                        jqVisible: this.input.is(':visible'),
+                        hasEditor: !!this.editor
+                    };
+                }
+                //]]>
+            </script>
+        </h:head>
+
+        <h:body>
+            <h:form id="form">
+                <p>Basic</p>
+                <pe:sunEditor id="basic" ref="basicWidget" value="#{sunEditorController.value}"
+                              extender="recordSunEditorPreInit" />
+
+                <p:commandButton id="updateButton" value="Update" process="@this" update="basic" />
+
+                <p:commandButton id="openDialogButton" type="button" value="Open Dialog"
+                                 onclick="PF('dlgWidget').show();" />
+
+                <p:dialog id="dlg" ref="dlgWidget" header="SunEditor Dialog" width="700" modal="true">
+                    <pe:sunEditor id="dialogEditor" ref="dialogWidget" value="#{sunEditorController.ajaxValue}"
+                                  extender="recordSunEditorPreInit" />
+                </p:dialog>
+            </h:form>
+        </h:body>
+    </f:view>
+
+</html>
