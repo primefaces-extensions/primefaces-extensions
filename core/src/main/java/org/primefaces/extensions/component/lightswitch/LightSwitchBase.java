@@ -62,7 +62,7 @@ public abstract class LightSwitchBase extends UIComponentBase implements PrimeCl
         return COMPONENT_FAMILY;
     }
 
-    @Property(description = "The currently selected color scheme: 'light' or 'dark'.", required = true)
+    @Property(description = "The currently selected color scheme: 'light' or 'dark'.", allowedValues = {"light", "dark"})
     public abstract String getSelected();
 
     @Property(description = "Optional theme name (e.g. 'aura') to switch to in light mode. When not set, only the color scheme changes.")

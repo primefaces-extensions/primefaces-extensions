@@ -24,7 +24,7 @@
                     </pe:clockpicker>
 
                     <p>Open In Dialog</p>
-                    <p:commandButton value="Open Dialog" type="button" icon="p-icon p-maximize-icon"
+                    <p:commandButton value="Open Dialog" type="button" icon="p-icon p-icon-maximize"
                                      onclick="PF('dlg1').show()"/>
                     <p:dialog header="ClockPicker" ref="dlg1" height="350" width="350"
                               showEffect="fade" closeOnEscape="true">
@@ -41,7 +41,7 @@
                 <p:commandButton id="enableButton" type="button" value="Enable clock pickers" styleClass="mt-2 mr-2"
                                  onclick="PF('autocloseWidget').enable();PF('closeableWidget').enable();"/>
                 <p:commandButton id="submitButton" value="Submit" actionListener="#{clockPickerController.showTime1}"
-                                 update="clockpickerGroup" styleClass="mt-2 mr-2" icon="p-icon p-check-icon"/>
+                                 update="clockpickerGroup" styleClass="mt-2 mr-2" icon="p-icon p-icon-check"/>
             </h:form>
         </h:body>
     </f:view>

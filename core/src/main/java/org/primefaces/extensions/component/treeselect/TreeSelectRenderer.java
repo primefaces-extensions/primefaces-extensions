@@ -577,7 +577,7 @@ public class TreeSelectRenderer extends CoreRenderer<TreeSelect> {
         }
         else {
             writer.startElement("span", null);
-            writer.writeAttribute(Attrs.CLASS, "p-tree-toggler p-icon p-toggle-icon p-tree-toggle-icon", null);
+            writer.writeAttribute(Attrs.CLASS, "p-tree-toggler p-icon p-tree-toggle-icon", null);
             writer.endElement("span");
         }
 
@@ -624,17 +624,17 @@ public class TreeSelectRenderer extends CoreRenderer<TreeSelect> {
     private void encodeCheckbox(final FacesContext context, final boolean selected, final boolean partialSelected) throws IOException {
         final ResponseWriter writer = context.getResponseWriter();
         final String boxClass = getStyleClassBuilder(context)
-                    .add("p-chkbox-box p-component")
+                    .add("p-checkbox-box p-component")
                     .add(selected, "p-state-active")
                     .build();
         final String iconClass = getStyleClassBuilder(context)
-                    .add("p-chkbox-icon p-icon")
+                    .add("p-icon p-checkbox-icon")
                     .add(selected, "p-checkbox-checked-icon")
                     .add(!selected && partialSelected, "p-checkbox-indeterminate-icon")
                     .build();
 
         writer.startElement("div", null);
-        writer.writeAttribute(Attrs.CLASS, "p-chkbox p-selection", null);
+        writer.writeAttribute(Attrs.CLASS, "p-checkbox p-selection", null);
 
         writer.startElement("div", null);
         writer.writeAttribute(Attrs.CLASS, boxClass, null);

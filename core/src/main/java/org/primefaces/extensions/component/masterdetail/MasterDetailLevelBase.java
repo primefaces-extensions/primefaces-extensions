@@ -21,9 +21,11 @@
  */
 package org.primefaces.extensions.component.masterdetail;
 
+import jakarta.faces.component.UIComponent;
 import jakarta.faces.component.UIComponentBase;
 
 import org.primefaces.cdk.api.FacesComponentBase;
+import org.primefaces.cdk.api.Facet;
 import org.primefaces.cdk.api.Property;
 
 /**
@@ -46,6 +48,9 @@ public abstract class MasterDetailLevelBase extends UIComponentBase {
     public String getFamily() {
         return COMPONENT_FAMILY;
     }
+
+    @Facet(description = "Custom label of this level in the breadcrumb.")
+    public abstract UIComponent getLabelFacet();
 
     @Property(description = "Level number (1-based).")
     public abstract Integer getLevel();

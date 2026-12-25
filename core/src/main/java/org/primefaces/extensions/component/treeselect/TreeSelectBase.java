@@ -79,7 +79,7 @@ public abstract class TreeSelectBase extends UITree implements PrimeClientCompon
     @Property(description = "Placeholder text displayed when no node is selected.")
     public abstract String getPlaceholder();
 
-    @Property(description = "How selected nodes are displayed in the trigger: 'comma' or 'chip'.", defaultValue = "comma")
+    @Property(description = "How selected nodes are displayed in the trigger: 'comma' or 'chip'.", defaultValue = "comma", allowedValues = {"comma", "chip"})
     public abstract String getDisplay();
 
     @Property(description = "Separator used to join selected node labels in comma display mode.", defaultValue = ", ")
@@ -106,10 +106,11 @@ public abstract class TreeSelectBase extends UITree implements PrimeClientCompon
     @Property(description = "Placeholder text for the filter input.")
     public abstract String getFilterPlaceholder();
 
-    @Property(description = "Match mode for filtering: 'contains', 'startsWith', 'endsWith', or 'exact'.", defaultValue = "contains")
+    @Property(description = "Match mode for filtering: 'contains', 'startsWith', 'endsWith', or 'exact'.", defaultValue = "contains",
+                allowedValues = {"contains", "startsWith", "endsWith", "exact"})
     public abstract String getFilterMatchMode();
 
-    @Property(description = "Tree filtering mode: 'lenient' or 'strict'.", defaultValue = "lenient")
+    @Property(description = "Tree filtering mode: 'lenient' or 'strict'.", defaultValue = "lenient", allowedValues = {"lenient", "strict"})
     public abstract String getFilterMode();
 
     @Property(description = "Performs case-sensitive filtering when true.", defaultValue = "false")

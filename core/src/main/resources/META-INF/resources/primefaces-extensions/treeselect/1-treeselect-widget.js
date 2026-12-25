@@ -538,9 +538,9 @@ PrimeFaces.component.ExtTreeSelect = class extends PrimeFaces.component.DynamicO
 
     checkNode(node) {
         const rowKey = node.attr('data-rowkey');
-        const checkbox = node.children('.p-treenode-content').children('.p-chkbox');
-        const box = checkbox.children('.p-chkbox-box');
-        const icon = box.children('.p-chkbox-icon');
+        const checkbox = node.children('.p-treenode-content').children('.p-checkbox');
+        const box = checkbox.children('.p-checkbox-box');
+        const icon = box.children('.p-checkbox-icon');
 
         box.addClass('p-state-active');
         icon.removeClass('p-checkbox-indeterminate-icon').addClass('p-checkbox-checked-icon');
@@ -553,9 +553,9 @@ PrimeFaces.component.ExtTreeSelect = class extends PrimeFaces.component.DynamicO
 
     partialCheckNode(node) {
         const rowKey = node.attr('data-rowkey');
-        const checkbox = node.children('.p-treenode-content').children('.p-chkbox');
-        const box = checkbox.children('.p-chkbox-box');
-        const icon = box.children('.p-chkbox-icon');
+        const checkbox = node.children('.p-treenode-content').children('.p-checkbox');
+        const box = checkbox.children('.p-checkbox-box');
+        const icon = box.children('.p-checkbox-icon');
 
         box.removeClass('p-state-active');
         icon.removeClass('p-checkbox-checked-icon').addClass('p-checkbox-indeterminate-icon');
@@ -568,9 +568,9 @@ PrimeFaces.component.ExtTreeSelect = class extends PrimeFaces.component.DynamicO
 
     uncheckNode(node) {
         const rowKey = node.attr('data-rowkey');
-        const checkbox = node.children('.p-treenode-content').children('.p-chkbox');
-        const box = checkbox.children('.p-chkbox-box');
-        const icon = box.children('.p-chkbox-icon');
+        const checkbox = node.children('.p-treenode-content').children('.p-checkbox');
+        const box = checkbox.children('.p-checkbox-box');
+        const icon = box.children('.p-checkbox-icon');
 
         box.removeClass('p-state-active');
         icon.removeClass('p-checkbox-checked-icon p-checkbox-indeterminate-icon');
@@ -600,8 +600,8 @@ PrimeFaces.component.ExtTreeSelect = class extends PrimeFaces.component.DynamicO
 
         if (this.isCheckboxSelection()) {
             nodes.attr('aria-checked', 'false');
-            nodes.find('.p-chkbox-box').removeClass('p-state-active');
-            nodes.find('.p-chkbox-icon').removeClass('p-checkbox-checked-icon p-checkbox-indeterminate-icon');
+            nodes.find('.p-checkbox-box').removeClass('p-state-active');
+            nodes.find('.p-checkbox-icon').removeClass('p-checkbox-checked-icon p-checkbox-indeterminate-icon');
         }
     }
 
@@ -659,7 +659,7 @@ PrimeFaces.component.ExtTreeSelect = class extends PrimeFaces.component.DynamicO
                 const tokenLabel = $('<span class="p-treeselect-token-label p-chip-text"></span>').text(nodeLabel);
                 token.append(tokenLabel);
                 if (showRemove && isSelectable) {
-                    token.append('<span class="p-treeselect-token-icon p-chip-remove-icon p-icon p-close-icon" role="button" tabindex="-1" aria-label="Remove"></span>');
+                    token.append('<span class="p-treeselect-token-icon p-chip-remove-icon p-icon p-icon-close" role="button" tabindex="-1" aria-label="Remove"></span>');
                 }
                 this.label.append(token);
             }

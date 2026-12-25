@@ -57,7 +57,7 @@ public abstract class CodeScannerBase extends UIComponentBase implements PrimeCl
         return COMPONENT_FAMILY;
     }
 
-    @Property(description = "Reader type: 'multi', 'bar', or 'qr'.", defaultValue = "multi")
+    @Property(description = "Reader type: 'multi', 'bar', or 'qr'.", defaultValue = "multi", allowedValues = {"multi", "bar", "qr"})
     public abstract String getType();
 
     @Property(description = "Width of the video element in pixels.", required = true)

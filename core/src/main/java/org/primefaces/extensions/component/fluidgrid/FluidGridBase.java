@@ -55,6 +55,10 @@ public abstract class FluidGridBase extends AbstractDynamicData implements Prime
         return COMPONENT_FAMILY;
     }
 
+    @Override
+    @Property(description = "Collection of FluidGridItem for dynamic items, used together with var. Not needed for static items.", required = false)
+    public abstract Object getValue();
+
     @Property(description = "Inline style for the grid.")
     public abstract String getStyle();
 

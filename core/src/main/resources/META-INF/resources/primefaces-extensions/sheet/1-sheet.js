@@ -212,10 +212,10 @@ PrimeFaces.component.ExtSheet = class extends PrimeFaces.component.DeferredCompo
                 // handle sorting
                 let sortable = $this.cfg.sortable[physicalCol];
                 if (sortable) {
-                    header.find('.relative .p-sortable-column-icon').remove();
+                    header.find('.relative .p-sheet-sort-icon').remove();
                     let sortCol = $this.sortByInput.val();
                     let sortOrder = $this.sortOrderInput.val();
-                    let iconclass = 'p-sortable-column-icon p-icon p-sort-icon p-sheet-sort-icon ';
+                    let iconclass = 'p-icon p-icon-sort p-sheet-sort-icon ';
                     if (sortCol == physicalCol) {
                         iconclass = iconclass
                             + (sortOrder == 'ascending' ? 'p-sheet-sort-asc-icon' : 'p-sheet-sort-desc-icon');

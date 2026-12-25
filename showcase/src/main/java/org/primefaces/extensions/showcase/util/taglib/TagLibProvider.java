@@ -33,7 +33,7 @@ import jakarta.inject.Named;
 
 import org.primefaces.cdk.spi.taglib.TagType;
 import org.primefaces.cdk.spi.taglib.Taglib;
-import org.primefaces.cdk.spi.taglib.TaglibParser;
+import org.primefaces.cdk.spi.taglib.TaglibXmlParser;
 import org.primefaces.util.LangUtils;
 
 @Named
@@ -48,7 +48,7 @@ public class TagLibProvider {
 
     @PostConstruct
     public void init() {
-        TaglibParser taglibParser = new TaglibParser();
+        TaglibXmlParser taglibParser = new TaglibXmlParser();
         try {
             taglib = taglibParser.parse(this.getClass().getResourceAsStream("/META-INF/primefaces-extensions.taglib.xml"));
             tags = taglib.getTags().stream().collect(

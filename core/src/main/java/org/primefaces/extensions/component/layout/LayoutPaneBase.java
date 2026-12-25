@@ -21,9 +21,11 @@
  */
 package org.primefaces.extensions.component.layout;
 
+import jakarta.faces.component.UIComponent;
 import jakarta.faces.component.UIComponentBase;
 
 import org.primefaces.cdk.api.FacesComponentBase;
+import org.primefaces.cdk.api.Facet;
 import org.primefaces.cdk.api.Property;
 
 /**
@@ -48,7 +50,11 @@ public abstract class LayoutPaneBase extends UIComponentBase {
         return COMPONENT_FAMILY;
     }
 
-    @Property(description = "Pane position: north, south, west, east, or center.", defaultValue = "center")
+    @Facet(description = "Header of the pane.")
+    public abstract UIComponent getHeaderFacet();
+
+    @Property(description = "Pane position: north, south, west, east, or center.", defaultValue = "center",
+                allowedValues = {"north", "south", "west", "east", "center"})
     public abstract String getPosition();
 
     @Property(description = "Custom pane selector.")

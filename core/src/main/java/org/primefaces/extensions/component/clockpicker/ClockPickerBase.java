@@ -52,10 +52,12 @@ public abstract class ClockPickerBase extends AbstractPrimeHtmlInputText impleme
     @Property(description = "Locale for time formatting. Can be a string or java.util.Locale instance.")
     public abstract Object getLocale();
 
-    @Property(description = "Position of the popup: 'bottom', 'top', 'left', 'right'.", defaultValue = "bottom")
+    @Property(description = "Position of the popup: 'bottom', 'top', 'left', 'right'.", defaultValue = "bottom",
+                allowedValues = {"bottom", "top", "left", "right"})
     public abstract String getPlacement();
 
-    @Property(description = "Alignment of the popup: 'left', 'center', 'right', 'top', 'bottom'.", defaultValue = "left")
+    @Property(description = "Alignment of the popup: 'left', 'center', 'right', 'top', 'bottom'.", defaultValue = "left",
+                allowedValues = {"left", "center", "right", "top", "bottom"})
     public abstract String getAlign();
 
     @Property(description = "Whether to close the popup after selecting time.", defaultValue = "false")
@@ -67,7 +69,7 @@ public abstract class ClockPickerBase extends AbstractPrimeHtmlInputText impleme
     @Property(description = "Use 12-hour format with AM/PM.", defaultValue = "false")
     public abstract boolean isTwelveHour();
 
-    @Property(description = "When to show the picker: 'focus' or 'button'.", defaultValue = "focus")
+    @Property(description = "When to show the picker: 'focus' or 'button'.", defaultValue = "focus", allowedValues = {"focus", "button"})
     public abstract String getShowOn();
 
     @Property(description = "Client-side callback before the picker is shown.")
