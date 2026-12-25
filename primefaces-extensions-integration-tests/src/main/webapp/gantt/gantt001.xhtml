@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="primefaces"
+      xmlns:pe="primefaces.extensions">
+
+    <f:view contentType="text/html;charset=UTF-8" encoding="UTF-8">
+        <h:head>
+            <link rel="icon" href="data:," />
+        </h:head>
+
+        <h:body>
+            <h:form id="form">
+                <pe:gantt id="basic" ref="basicWidget"
+                          tasks="#{ganttController.basicTasks}"
+                          viewMode="Day"
+                          barHeight="30"
+                          styleClass="custom-gantt"
+                          style="height: 360px;">
+                    <p:ajax event="click" listener="#{ganttController.onTaskClick}" update="clickOutput clickCount" />
+                    <p:ajax event="dateChange" listener="#{ganttController.onDateChange}"
+                            update="dateChangeTask dateChangeStart dateChangeEnd dateChangeCount dateChangedTasks" />
+                    <p:ajax event="progressChange" listener="#{ganttController.onProgressChange}"
+                            update="progressTask progressValue progressCount" />
+                </pe:gantt>
+
+                <div>
+                    <h:outputText id="clickOutput" value="#{ganttController.lastClickedTaskId}" />
+                    <h:outputText id="clickCount" value="#{ganttController.clickCount}" />
+                    <h:outputText id="dateChangeTask" value="#{ganttController.lastDateChangeTaskId}" />
+                    <h:outputText id="dateChangeStart" value="#{ganttController.lastDateChangeStart}" />
+                    <h:outputText id="dateChangeEnd" value="#{ganttController.lastDateChangeEnd}" />
+                    <h:outputText id="dateChangeCount" value="#{ganttController.dateChangeCount}" />
+                    <h:outputText id="dateChangedTasks" value="#{ganttController.dateChangedTaskIds}" />
+                    <h:outputText id="progressTask" value="#{ganttController.lastProgressTaskId}" />
+                    <h:outputText id="progressValue" value="#{ganttController.lastProgressValue}" />
+                    <h:outputText id="progressCount" value="#{ganttController.progressChangeCount}" />
+                </div>
+            </h:form>
+        </h:body>
+    </f:view>
+
+</html>
