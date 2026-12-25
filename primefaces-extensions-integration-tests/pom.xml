@@ -173,6 +173,24 @@
             </testResource>
         </testResources>
         <plugins>
+            <!-- checks the tags and EL expressions of the XHTML pages -->
+            <plugin>
+                <groupId>org.primefaces</groupId>
+                <artifactId>primefaces-maven-plugin</artifactId>
+                <version>${primefaces.core.version}</version>
+                <configuration>
+                    <failOnError>true</failOnError>
+                </configuration>
+                <executions>
+                    <execution>
+                        <phase>process-classes</phase>
+                        <goals>
+                            <goal>check-tags</goal>
+                            <goal>check-el</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
             <plugin>
                 <groupId>com.diffplug.spotless</groupId>
                 <artifactId>spotless-maven-plugin</artifactId>

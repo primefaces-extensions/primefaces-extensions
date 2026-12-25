@@ -21,7 +21,10 @@
  */
 package org.primefaces.extensions.component.dynaform;
 
+import jakarta.faces.component.UIComponent;
+
 import org.primefaces.cdk.api.FacesComponentBase;
+import org.primefaces.cdk.api.Facet;
 import org.primefaces.cdk.api.Property;
 import org.primefaces.component.api.PrimeClientComponent;
 import org.primefaces.component.api.StyleAware;
@@ -49,13 +52,34 @@ public abstract class DynaFormBase extends AbstractDynamicData implements PrimeC
         return COMPONENT_FAMILY;
     }
 
+    @Facet(description = "Header of the regular grid.")
+    public abstract UIComponent getHeaderRegularFacet();
+
+    @Facet(description = "Footer of the regular grid.")
+    public abstract UIComponent getFooterRegularFacet();
+
+    @Facet(description = "Header of the extended grid.")
+    public abstract UIComponent getHeaderExtendedFacet();
+
+    @Facet(description = "Footer of the extended grid.")
+    public abstract UIComponent getFooterExtendedFacet();
+
+    @Facet(description = "Button bar, see buttonBarPosition.")
+    public abstract UIComponent getButtonBarFacet();
+
+    @Facet(description = "Static content above the regular grid.")
+    public abstract UIComponent getStaticTopFacet();
+
+    @Facet(description = "Static content below the extended grid.")
+    public abstract UIComponent getStaticBottomFacet();
+
     @Property(description = "When true, form is submitted automatically on change.", defaultValue = "false")
     public abstract boolean isAutoSubmit();
 
     @Property(description = "When true, extended rows are shown by default.", defaultValue = "false")
     public abstract boolean isOpenExtended();
 
-    @Property(description = "Position of the button bar: 'top', 'bottom', or 'both'.", defaultValue = "bottom")
+    @Property(description = "Position of the button bar: 'top', 'bottom', or 'both'.", defaultValue = "bottom", allowedValues = {"top", "bottom", "both"})
     public abstract String getButtonBarPosition();
 
     @Property(description = "Comma-separated CSS classes for label and control columns.")

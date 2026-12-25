@@ -58,13 +58,15 @@ public abstract class MeterGroupBase extends UIComponentBase implements PrimeCli
     @Property(defaultValue = "0.0", description = "Max value of the meter. If 0, defaults to 100 or sum of values.")
     public abstract double getMax();
 
-    @Property(defaultValue = "horizontal", description = "Orientation of the meter. Valid values: horizontal, vertical.")
+    @Property(defaultValue = "horizontal", description = "Orientation of the meter. Valid values: horizontal, vertical.",
+                allowedValues = {"horizontal", "vertical"})
     public abstract String getOrientation();
 
-    @Property(defaultValue = "end", description = "Position of the labels relative to the meters. Valid values: start, end.")
+    @Property(defaultValue = "end", description = "Position of the labels relative to the meters. Valid values: start, end.", allowedValues = {"start", "end"})
     public abstract String getLabelPosition();
 
-    @Property(defaultValue = "horizontal", description = "Orientation of the labels. Valid values: horizontal, vertical.")
+    @Property(defaultValue = "horizontal", description = "Orientation of the labels. Valid values: horizontal, vertical.",
+                allowedValues = {"horizontal", "vertical"})
     public abstract String getLabelOrientation();
 
     @Property(defaultValue = "true", description = "Whether to show the labels.")

@@ -41,10 +41,10 @@
                 <h:outputText id="lastErrorCode" value="#{faceAuthController.lastErrorCode}" />
                 <h:outputText id="captureCount" value="#{faceAuthController.captureCount}" />
 
-                <h:inputHidden id="sampleAlice" value="#{faceAuthController.sampleAlice}" />
-                <h:inputHidden id="sampleAliceBright" value="#{faceAuthController.sampleAliceBright}" />
-                <h:inputHidden id="sampleBob" value="#{faceAuthController.sampleBob}" />
-                <h:inputHidden id="sampleBlank" value="#{faceAuthController.sampleBlank}" />
+                <input type="hidden" id="form:sampleAlice" value="#{faceAuthController.sampleAlice}" />
+                <input type="hidden" id="form:sampleAliceBright" value="#{faceAuthController.sampleAliceBright}" />
+                <input type="hidden" id="form:sampleBob" value="#{faceAuthController.sampleBob}" />
+                <input type="hidden" id="form:sampleBlank" value="#{faceAuthController.sampleBlank}" />
 
                 <p:commandButton id="verifyModeButton" value="Verify Mode"
                                  actionListener="#{faceAuthController.switchToVerify}" process="@this" />

@@ -1243,7 +1243,7 @@ PROTOTYPE.enable = function() { return this.disable(FALSE); };
 		})
 		.prepend(
 			$('<span></span>', {
-				'class': 'p-icon p-close-icon p-tooltip-close-icon'
+				'class': 'p-icon p-icon-close p-tooltip-close-icon'
 			})
 		);
 	}

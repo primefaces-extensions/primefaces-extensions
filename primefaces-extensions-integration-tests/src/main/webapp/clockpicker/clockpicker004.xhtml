@@ -11,7 +11,9 @@
 
         <h:body>
             <h:form id="form">
-                <p:messages id="msgs" showDetail="true" showSummary="true" autoUpdate="true"/>
+                <p:messages id="msgs" showDetail="true" showSummary="true">
+                    <p:autoUpdate />
+                </p:messages>
 
                 <h:panelGroup id="clockpickerGroup" layout="block">
 
@@ -22,7 +24,7 @@
                 </h:panelGroup>
 
                 <p:commandButton id="submitButton" value="Submit" actionListener="#{clockPickerController.showTime5}"
-                                 update="clockpickerGroup msgs" styleClass="mt-2 mr-2" icon="p-icon p-check-icon"/>
+                                 update="clockpickerGroup msgs" styleClass="mt-2 mr-2" icon="p-icon p-icon-check"/>
             </h:form>
         </h:body>
     </f:view>

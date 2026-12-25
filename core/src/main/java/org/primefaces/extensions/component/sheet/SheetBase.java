@@ -23,6 +23,7 @@ package org.primefaces.extensions.component.sheet;
 
 import java.util.List;
 
+import jakarta.faces.component.UIComponent;
 import jakarta.faces.component.UIInput;
 import jakarta.faces.component.behavior.ClientBehaviorHolder;
 import jakarta.faces.event.ValueChangeListener;
@@ -31,6 +32,7 @@ import jakarta.faces.validator.Validator;
 import org.primefaces.cdk.api.FacesBehaviorEvent;
 import org.primefaces.cdk.api.FacesBehaviorEvents;
 import org.primefaces.cdk.api.FacesComponentBase;
+import org.primefaces.cdk.api.Facet;
 import org.primefaces.cdk.api.Property;
 import org.primefaces.component.api.PrimeClientComponent;
 import org.primefaces.component.api.StyleAware;
@@ -63,6 +65,12 @@ public abstract class SheetBase extends UIInput implements ClientBehaviorHolder,
     public String getFamily() {
         return COMPONENT_FAMILY;
     }
+
+    @Facet(description = "Header of the sheet.")
+    public abstract UIComponent getHeaderFacet();
+
+    @Facet(description = "Footer of the sheet.")
+    public abstract UIComponent getFooterFacet();
 
     @Property(description = "The value of the sheet (java.util.List).")
     public abstract Object getValue();

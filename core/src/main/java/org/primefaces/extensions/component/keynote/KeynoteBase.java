@@ -58,6 +58,10 @@ public abstract class KeynoteBase extends AbstractDynamicData implements PrimeCl
         return COMPONENT_FAMILY;
     }
 
+    @Override
+    @Property(description = "Collection of KeynoteItem for dynamic items, used together with var. Not needed for static items.", required = false)
+    public abstract Object getValue();
+
     @Property(description = "Presentation width in pixels.", defaultValue = "960")
     public abstract int getWidth();
 

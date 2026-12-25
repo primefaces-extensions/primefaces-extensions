@@ -30,6 +30,7 @@ mvn spotless:apply                     # fix formatting/imports/license headers 
 The showcase runs at http://localhost:8080/showcase/:
 ```sh
 cd showcase && mvn -Ddev               # jetty:run with MyFaces, Development stage
+mvn -pl showcase process-classes       # check tags and EL expressions of the pages (primefaces-maven-plugin), errors fail the build
 mvn -pl showcase test                  # page-convention/menu/example-coverage tests
 bash showcase/src/test/scripts/crawl.sh   # with server running, expects "OK N/N"
 ```
@@ -47,10 +48,10 @@ The build runs a Node toolchain through `frontend-maven-plugin`, installed into 
 Each component lives in `core/src/main/java/org/primefaces/extensions/component/<name>/`. It follows the PrimeFaces CDK pattern:
 
 - `XxxBase`: an abstract class annotated with `@FacesComponentBase`. It declares the attributes as abstract getters annotated with `@Property(description=..., defaultValue=...)`, plus the ajax events through `@FacesBehaviorEvents`. It defines `COMPONENT_TYPE`, `COMPONENT_FAMILY` and `DEFAULT_RENDERER`.
-- The `primefaces-cdk-impl` annotation processor generates `XxxBaseImpl`, with the state-helper getters/setters and a `ClientBehaviorEventKeys` enum. **Do not hand-write attribute accessors.** Add an abstract `@Property` getter instead.
+- The `primefaces-cdk-impl` annotation processor generates `XxxBaseImpl`, with the state-helper getters/setters and a `ClientBehaviorEventKeys` enum. **Do not hand-write attribute accessors.** Add an abstract `@Property` getter instead. Declare facets with `@Facet`, and closed value lists with `allowedValues`: the page check reports everything else.
 - `Xxx extends XxxBaseImpl`: annotated with `@FacesComponent`, `@FacesComponentInfo` and `@ResourceDependency`. Holds the event queueing logic (`queueEvent`) and other behavior.
 - `XxxRenderer extends CoreRenderer<Xxx>`: annotated with `@FacesRenderer` and `@FacesRendererInfo`. Renders the markup and the widget init script.
-- **The taglib is generated** from these annotations during `process-classes` (`primefaces-extensions.taglib.xml`). An antrun step copies it to `primefaces-extensions.urn.taglib.xml` for the `primefaces.extensions` namespace (Faces 4). Do not hand-edit the taglib.
+- **The taglib is generated** from these annotations during `process-classes` (`primefaces-extensions.taglib.xml`). The same CDK goal writes `primefaces-extensions.urn.taglib.xml` for the `primefaces.extensions` namespace (`shortUri`) and `primefaces-extensions.taglib.json`, which the page check reads. Do not hand-edit the taglib.
 
 Client resources live in `core/src/main/resources/META-INF/resources/primefaces-extensions/<name>/`. `resources-optimizer-maven-plugin` (configured in `core/pom.xml`) aggregates each subdirectory into one `<name>/<name>.js` / `.css`, in filename order. That is why files carry numeric prefixes such as `0-counter.js` (vendor library) and `1-counter-widget.js` (PrimeFaces widget). Components reference the aggregated file, for example `@ResourceDependency(library = Constants.LIBRARY, name = "counter/counter.js")`. **A new resource folder must be added to the optimizer `resourcesSet` includes in `core/pom.xml`.** The jar plugin also excludes some source folders (`core/**` and others) because only their aggregated output ships.
 

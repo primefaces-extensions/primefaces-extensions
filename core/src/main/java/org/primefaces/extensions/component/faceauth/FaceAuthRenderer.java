@@ -201,7 +201,7 @@ public class FaceAuthRenderer extends CoreRenderer<FaceAuth> {
         encodeButton(writer, "p-faceauth-btn p-faceauth-btn-primary p-faceauth-btn-capture p-faceauth-hidden",
                     "p-icon p-faceauth-camera-icon", component.resolveCaptureLabel(), disabled);
         encodeButton(writer, "p-faceauth-btn p-faceauth-btn-secondary p-faceauth-btn-retake p-faceauth-hidden",
-                    "p-icon p-reset-icon", component.getRetakeLabel(), disabled);
+                    "p-icon p-icon-reset", component.getRetakeLabel(), disabled);
         encodeButton(writer, "p-faceauth-btn p-faceauth-btn-secondary p-faceauth-btn-switch p-faceauth-hidden",
                     "p-icon p-faceauth-switch-icon", "Switch Camera", disabled);
         encodeButton(writer, "p-faceauth-btn p-faceauth-btn-secondary p-faceauth-btn-stop p-faceauth-hidden",
@@ -209,7 +209,7 @@ public class FaceAuthRenderer extends CoreRenderer<FaceAuth> {
 
         if (component.isAllowUpload()) {
             encodeButton(writer, "p-faceauth-btn p-faceauth-btn-secondary p-faceauth-btn-upload",
-                        "p-icon p-upload-icon", component.getUploadLabel(), disabled);
+                        "p-icon p-icon-upload", component.getUploadLabel(), disabled);
         }
 
         writer.endElement("div");
