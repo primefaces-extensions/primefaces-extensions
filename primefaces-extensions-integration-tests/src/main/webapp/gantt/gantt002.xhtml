@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="primefaces"
+      xmlns:pe="primefaces.extensions">
+
+    <f:view contentType="text/html;charset=UTF-8" encoding="UTF-8">
+        <h:head>
+            <link rel="icon" href="data:," />
+            <script type="text/javascript">
+                //<![CDATA[
+                function testGanttExtender() {
+                    window.ganttExtenderCalled = true;
+                    this.cfg.barHeight = 42;
+                    this.cfg.viewMode = 'Week';
+                }
+                //]]>
+            </script>
+        </h:head>
+
+        <h:body>
+            <h:form id="form">
+                <pe:gantt id="configGantt" widgetVar="configWidget"
+                          tasks="#{ganttController.configTasks}"
+                          viewMode="Month"
+                          barHeight="44"
+                          lang="es">
+                    <p:ajax event="viewChange" listener="#{ganttController.onViewChange}"
+                            update="viewModeOutput viewChangeCount" />
+                </pe:gantt>
+
+                <div>
+                    <h:outputText id="viewModeOutput" value="#{ganttController.lastViewMode}" />
+                    <h:outputText id="viewChangeCount" value="#{ganttController.viewChangeCount}" />
+                </div>
+
+                <pe:gantt id="extenderGantt" widgetVar="extenderWidget"
+                          tasks="#{ganttController.configTasks}"
+                          extender="testGanttExtender" />
+
+                <pe:gantt id="apiGantt" widgetVar="apiWidget"
+                          tasks="#{ganttController.configTasks}"
+                          viewMode="Day" />
+            </h:form>
+        </h:body>
+    </f:view>
+
+</html>
