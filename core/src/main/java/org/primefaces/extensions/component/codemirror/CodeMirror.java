@@ -54,6 +54,7 @@ import org.primefaces.extensions.util.Constants;
 public class CodeMirror extends CodeMirrorBaseImpl {
 
     public static final String EVENT_HIGHLIGHT_COMPLETE = "highlightComplete";
+    public static final String STYLE_CLASS = "p-codemirror";
     private List<String> suggestions = null;
 
     @Override
