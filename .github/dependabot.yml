@@ -4,6 +4,9 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    ignore:
+      # 7.0.0 is the last MIT licensed release of PrimeIcons
+      - dependency-name: "org.webjars.npm:primeicons"
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
