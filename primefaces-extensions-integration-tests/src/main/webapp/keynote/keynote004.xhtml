@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="primefaces"
+      xmlns:pe="primefaces.extensions">
+
+    <f:view contentType="text/html;charset=UTF-8" encoding="UTF-8">
+        <h:head>
+            <link rel="icon" href="data:," />
+        </h:head>
+
+        <h:body>
+            <h:form id="form">
+                <pe:keynote id="markdown" ref="markdownWidget"
+                            theme="simple"
+                            width="640"
+                            height="400"
+                            center="false"
+                            transition="fade"
+                            backgroundTransition="convex"
+                            navigationMode="linear"
+                            style="width: 640px; height: 400px;"
+                            embedded="true">
+                    <pe:keynoteItem markdown="true">
+## Markdown 1
+A paragraph with [PrimeFaces](https://primefaces.org).
+---
+## Markdown 2
+* alpha
+* beta
+                    </pe:keynoteItem>
+                    <pe:keynoteItem markdown="true" separator="^\n---\n$" separatorVertical="^\n--\n$">
+## Custom H1
+
+--
+
+## Custom V1
+
+---
+
+## Custom H2
+                    </pe:keynoteItem>
+                    <pe:keynoteItem>
+                        <h2>HTML Slide</h2>
+                    </pe:keynoteItem>
+                </pe:keynote>
+
+                <pe:keynote id="minimal" ref="minimalWidget"
+                            controls="false"
+                            progress="false"
+                            slideNumber="false"
+                            width="480"
+                            height="300"
+                            style="width: 480px; height: 300px;"
+                            embedded="true">
+                    <pe:keynoteItem>
+                        <h2>Minimal 1</h2>
+                    </pe:keynoteItem>
+                    <pe:keynoteItem>
+                        <h2>Minimal 2</h2>
+                    </pe:keynoteItem>
+                </pe:keynote>
+            </h:form>
+        </h:body>
+    </f:view>
+
+</html>

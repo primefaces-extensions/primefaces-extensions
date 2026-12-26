@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="primefaces"
+      xmlns:pe="primefaces.extensions">
+
+    <f:view contentType="text/html;charset=UTF-8" encoding="UTF-8">
+        <h:head>
+            <link rel="icon" href="data:," />
+        </h:head>
+
+        <h:body>
+            <h:form id="form">
+                <pe:keynote id="basic" ref="basicWidget"
+                            slideNumber="c/t"
+                            showNotes="true"
+                            width="480"
+                            height="350"
+                            styleClass="custom-keynote"
+                            style="width: 600px; height: 400px;"
+                            embedded="true"
+                            transitionSpeed="fast">
+                    <pe:keynoteItem styleClass="intro-slide"
+                                    backgroundColor="#112233"
+                                    backgroundOpacity="0.8"
+                                    note="Speaker note for slide 1">
+                        <h2>Slide 1</h2>
+                        <p>First slide content</p>
+                    </pe:keynoteItem>
+                    <pe:keynoteItem>
+                        <pe:keynoteItem note="Vertical note 1">
+                            <h2>Vertical 1</h2>
+                        </pe:keynoteItem>
+                        <pe:keynoteItem>
+                            <h2>Vertical 2</h2>
+                        </pe:keynoteItem>
+                    </pe:keynoteItem>
+                    <pe:keynoteItem visibility="uncounted">
+                        <h2>Slide 3 Uncounted</h2>
+                    </pe:keynoteItem>
+                    <pe:keynoteItem visibility="hidden">
+                        <h2>Slide 4 Hidden</h2>
+                    </pe:keynoteItem>
+                    <pe:keynoteItem note="Final slide note">
+                        <h2>Slide 5</h2>
+                    </pe:keynoteItem>
+                </pe:keynote>
+            </h:form>
+        </h:body>
+    </f:view>
+
+</html>

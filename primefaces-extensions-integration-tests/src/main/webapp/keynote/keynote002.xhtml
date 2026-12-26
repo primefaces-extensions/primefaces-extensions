@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="primefaces"
+      xmlns:pe="primefaces.extensions">
+
+    <f:view contentType="text/html;charset=UTF-8" encoding="UTF-8">
+        <h:head>
+            <link rel="icon" href="data:," />
+        </h:head>
+
+        <h:body>
+            <h:form id="form">
+                <pe:keynote id="events" ref="eventsWidget"
+                            width="480"
+                            height="350"
+                            style="width: 600px; height: 400px;"
+                            embedded="true"
+                            transition="slide"
+                            transitionSpeed="fast">
+                    <p:ajax event="slideChanged" listener="#{keynoteController.onSlideChanged}"
+                            update=":form:changedCount :form:changedCompleted :form:changedLastSlide :form:btnSubmit" />
+                    <p:ajax event="slideTransitionEnd" listener="#{keynoteController.onSlideTransitionEnd}"
+                            update=":form:transitionCount :form:transitionCompleted :form:transitionLastSlide :form:btnSubmit" />
+                    <pe:keynoteItem>
+                        <h2>Slide 1</h2>
+                    </pe:keynoteItem>
+                    <pe:keynoteItem>
+                        <pe:keynoteItem>
+                            <h2>Vertical 1</h2>
+                        </pe:keynoteItem>
+                        <pe:keynoteItem>
+                            <h2>Vertical 2</h2>
+                        </pe:keynoteItem>
+                    </pe:keynoteItem>
+                    <pe:keynoteItem>
+                        <h2>Slide 3</h2>
+                    </pe:keynoteItem>
+                </pe:keynote>
+
+                <div>
+                    <h:outputText id="changedCount" value="#{keynoteController.slideChangedCount}" />
+                    <h:outputText id="changedCompleted" value="#{keynoteController.slideChangedCompleted}" />
+                    <h:outputText id="changedLastSlide" value="#{keynoteController.slideChangedLastSlide}" />
+                    <h:outputText id="transitionCount" value="#{keynoteController.slideTransitionEndCount}" />
+                    <h:outputText id="transitionCompleted" value="#{keynoteController.slideTransitionEndCompleted}" />
+                    <h:outputText id="transitionLastSlide" value="#{keynoteController.slideTransitionEndLastSlide}" />
+                    <p:commandButton id="btnSubmit" value="Submit" disabled="#{keynoteController.submitDisabled}" />
+                </div>
+            </h:form>
+        </h:body>
+    </f:view>
+
+</html>
