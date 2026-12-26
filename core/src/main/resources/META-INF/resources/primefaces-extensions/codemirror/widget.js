@@ -24,6 +24,11 @@ PrimeFaces.widget.ExtCodeMirror = class extends PrimeFaces.widget.DeferredWidget
         this.renderDeferred();
     }
 
+    renderDeferred() {
+        this.instance = null;
+        super.renderDeferred();
+    }
+
     _render() {
         var $this = this;
         this.instance = CodeMirror.fromTextArea(this.jq[0], this.options);

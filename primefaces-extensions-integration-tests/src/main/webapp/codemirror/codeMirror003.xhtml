@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:p="primefaces"
+      xmlns:pe="primefaces.extensions">
+
+    <f:view contentType="text/html;charset=UTF-8" encoding="UTF-8">
+        <h:head>
+            <link rel="icon" href="data:," />
+            <script type="text/javascript">
+                //<![CDATA[
+                window.codeMirrorPreInit = window.codeMirrorPreInit || {};
+                (function () {
+                    var origRenderDeferred = PrimeFaces.widget.ExtCodeMirror.prototype.renderDeferred;
+                    PrimeFaces.widget.ExtCodeMirror.prototype.renderDeferred = function () {
+                        var el = this.jq[0];
+                        var cs = window.getComputedStyle(el);
+                        window.codeMirrorPreInit[this.id] = {
+                            visibility: cs.visibility,
+                            display: cs.display,
+                            jqVisible: this.jq.is(':visible'),
+                            hasEditor: this.jq.next().hasClass('CodeMirror')
+                        };
+                        return origRenderDeferred.apply(this, arguments);
+                    };
+                })();
+                //]]>
+            </script>
+        </h:head>
+
+        <h:body>
+            <h:form id="form">
+                <p>Basic</p>
+                <pe:codeMirror id="basic" widgetVar="basicWidget" mode="javascript" value="#{codeMirrorController.value}" />
+
+                <p:commandButton id="updateButton" value="Update" process="@this" update="basic" />
+
+                <p:commandButton id="openDialogButton" type="button" value="Open Dialog"
+                                 onclick="PF('dlgWidget').show();" />
+
+                <p:dialog id="dlg" widgetVar="dlgWidget" header="CodeMirror Dialog" width="700" modal="true">
+                    <pe:codeMirror id="dialogEditor" widgetVar="dialogWidget" mode="javascript"
+                                   value="#{codeMirrorController.ajaxValue}" />
+                </p:dialog>
+            </h:form>
+        </h:body>
+    </f:view>
+
+</html>
