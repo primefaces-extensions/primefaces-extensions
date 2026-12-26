@@ -99,10 +99,12 @@ public class CodeMirrorRenderer extends InputRenderer<CodeMirror> {
     protected void encodeMarkup(final FacesContext context, final CodeMirror codeMirror) throws IOException {
         final ResponseWriter writer = context.getResponseWriter();
         final String clientId = codeMirror.getClientId(context);
+        final String styleClass = createStyleClass(codeMirror, CodeMirror.STYLE_CLASS);
 
         writer.startElement("textarea", codeMirror);
         writer.writeAttribute("id", clientId, null);
         writer.writeAttribute("name", clientId, null);
+        writer.writeAttribute("class", styleClass, "styleClass");
 
         renderAccessibilityAttributes(context, codeMirror);
         renderPassThruAttributes(context, codeMirror, HTML.TEXTAREA_ATTRS_WITHOUT_EVENTS);

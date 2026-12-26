@@ -18,6 +18,7 @@ PrimeFaces.component.ExtCodeMirror = class extends PrimeFaces.component.Deferred
         if (this.jq.next().hasClass('CodeMirror')) {
             this.jq.next().remove();
         }
+        this.instance = null;
 
         this.options = this.cfg;
 

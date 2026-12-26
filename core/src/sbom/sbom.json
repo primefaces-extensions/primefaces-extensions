@@ -22,6 +22,7 @@
         "*/*-widget.css",
         "calculator/3-calculator.js",
         "clockpicker/1-pfe-component.css",
+        "codemirror/widget.css",
         "codemirror/widget.js",
         "commandpalette/commandpalette.css",
         "core/**",
