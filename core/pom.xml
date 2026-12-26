@@ -319,6 +319,7 @@
                             <includes>
                                 <include>codemirror/lib/**/*.css</include>
                                 <include>codemirror/theme/*.css</include>
+                                <include>codemirror/widget.css</include>
                             </includes>
                             <aggregations>
                                 <aggregation>

@@ -1,0 +1,4 @@
+/* Hide raw textarea before CodeMirror initializes while keeping layout box for DeferredComponent :visible check */
+textarea.p-codemirror {
+    visibility: hidden;
+}
