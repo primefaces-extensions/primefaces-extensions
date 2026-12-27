@@ -41,18 +41,52 @@
         log('ECharts is not Loaded');
         return;
     }
-    var contrastColor = '#B9B8CE';
-    var backgroundColor = '#1E1E1E';
+    // PrimeFaces Extensions: neutral greys and softer series colors than the stock theme, on a transparent background,
+    // so that the chart blends into the card, panel or dialog around it.
+    var surface = '#18181b';
+    var raised = '#27272a';
+    var border = '#3f3f46';
+    var gridLine = 'rgba(255,255,255,0.09)';
+    var axisLine = '#52525b';
+    var muted = '#71717a';
+    var textPrimary = '#f4f4f5';
+    var textSecondary = '#d4d4d8';
+    var textMuted = '#a1a1aa';
+    var accent = '#338ced';
+
+    // the order keeps neighbours apart for color blind users, validate it again on changes
+    var colorPalette = [
+        '#338ced',
+        '#e76624',
+        '#00a888',
+        '#d28e05',
+        '#e24d8b',
+        '#0aac23',
+        '#9887ef',
+        '#eb6263'
+    ];
+
     var axisCommon = function () {
         return {
             axisLine: {
                 lineStyle: {
-                    color: contrastColor
+                    color: axisLine
                 }
+            },
+            axisTick: {
+                lineStyle: {
+                    color: axisLine
+                }
+            },
+            axisLabel: {
+                color: textMuted
+            },
+            nameTextStyle: {
+                color: textMuted
             },
             splitLine: {
                 lineStyle: {
-                    color: '#484753'
+                    color: gridLine
                 }
             },
             splitArea: {
@@ -62,141 +96,203 @@
             },
             minorSplitLine: {
                 lineStyle: {
-                    color: '#20203B'
+                    color: 'rgba(255,255,255,0.04)'
                 }
             }
         };
     };
 
-    var colorPalette = [
-        '#4992ff',
-        '#7cffb2',
-        '#fddd60',
-        '#ff6e76',
-        '#58d9f9',
-        '#05c091',
-        '#ff8a45',
-        '#8d48e3',
-        '#dd79ff'
-    ];
+    var matrixAxis = function () {
+        return {
+            label: {
+                color: textSecondary
+            },
+            itemStyle: {
+                borderColor: border
+            },
+            dividerLineStyle: {
+                color: axisLine
+            }
+        };
+    };
+
+    var radar = axisCommon();
+    delete radar.nameTextStyle;
+    radar.axisName = {
+        color: textMuted
+    };
+
     var theme = {
         darkMode: true,
 
         color: colorPalette,
-        backgroundColor: backgroundColor,
-        axisPointer: {
-            lineStyle: {
-                color: '#817f91'
+        backgroundColor: 'transparent',
+        textStyle: {
+            color: textSecondary
+        },
+        title: {
+            textStyle: {
+                color: textPrimary
             },
-            crossStyle: {
-                color: '#817f91'
-            },
-            label: {
-                // TODO Contrast of label backgorundColor
-                color: '#fff'
+            subtextStyle: {
+                color: textMuted
             }
         },
         legend: {
             textStyle: {
-                color: contrastColor
+                color: textSecondary
+            },
+            inactiveColor: axisLine,
+            pageIconColor: textMuted,
+            pageIconInactiveColor: axisLine,
+            pageTextStyle: {
+                color: textMuted
             }
         },
-        textStyle: {
-            color: contrastColor
-        },
-        title: {
+        tooltip: {
+            backgroundColor: raised,
+            defaultBorderColor: border,
             textStyle: {
-                color: '#EEF1FA'
+                color: textPrimary
+            }
+        },
+        axisPointer: {
+            lineStyle: {
+                color: muted
             },
-            subtextStyle: {
-                color: '#B9B8CE'
+            crossStyle: {
+                color: muted
+            },
+            shadowStyle: {
+                color: 'rgba(255,255,255,0.06)'
+            },
+            label: {
+                color: textPrimary,
+                backgroundColor: border
             }
         },
         toolbox: {
             iconStyle: {
-                borderColor: contrastColor
+                borderColor: textMuted
+            },
+            emphasis: {
+                iconStyle: {
+                    borderColor: accent
+                }
+            },
+            feature: {
+                dataView: {
+                    backgroundColor: surface,
+                    textColor: textPrimary,
+                    textareaColor: raised,
+                    textareaBorderColor: border,
+                    buttonColor: accent,
+                    buttonTextColor: surface
+                }
             }
         },
         dataZoom: {
-            borderColor: '#71708A',
+            borderColor: border,
             textStyle: {
-                color: contrastColor
+                color: textMuted
             },
             brushStyle: {
-                color: 'rgba(135,163,206,0.3)'
+                color: 'rgba(51,140,237,0.25)'
             },
             handleStyle: {
-                color: '#353450',
-                borderColor: '#C5CBE3'
+                color: raised,
+                borderColor: textMuted
             },
             moveHandleStyle: {
-                color: '#B0B6C3',
-                opacity: 0.3
+                color: muted,
+                opacity: 0.4
             },
-            fillerColor: 'rgba(135,163,206,0.2)',
+            fillerColor: 'rgba(51,140,237,0.15)',
             emphasis: {
                 handleStyle: {
-                    borderColor: '#91B7F2',
-                    color: '#4D587D'
+                    color: border,
+                    borderColor: accent
                 },
                 moveHandleStyle: {
-                    color: '#636D9A',
+                    color: textMuted,
                     opacity: 0.7
                 }
             },
             dataBackground: {
                 lineStyle: {
-                    color: '#71708A',
+                    color: axisLine,
                     width: 1
                 },
                 areaStyle: {
-                    color: '#71708A'
+                    color: axisLine
                 }
             },
             selectedDataBackground: {
                 lineStyle: {
-                    color: '#87A3CE'
+                    color: accent
                 },
                 areaStyle: {
-                    color: '#87A3CE'
+                    color: accent
                 }
             }
         },
         visualMap: {
             textStyle: {
-                color: contrastColor
+                color: textSecondary
+            },
+            handleStyle: {
+                borderColor: muted
             }
         },
         timeline: {
             lineStyle: {
-                color: contrastColor
+                color: axisLine
             },
             label: {
-                color: contrastColor
+                color: textMuted
             },
             controlStyle: {
-                color: contrastColor,
-                borderColor: contrastColor
+                color: textMuted,
+                borderColor: textMuted
             }
         },
         calendar: {
             itemStyle: {
-                color: backgroundColor
+                color: 'transparent',
+                borderColor: border
+            },
+            splitLine: {
+                lineStyle: {
+                    color: muted
+                }
             },
             dayLabel: {
-                color: contrastColor
+                color: textMuted
             },
             monthLabel: {
-                color: contrastColor
+                color: textSecondary
             },
             yearLabel: {
-                color: contrastColor
+                color: textSecondary
+            }
+        },
+        matrix: {
+            x: matrixAxis(),
+            y: matrixAxis(),
+            backgroundStyle: {
+                borderColor: axisLine
+            },
+            body: {
+                itemStyle: {
+                    borderColor: border
+                }
             }
         },
         timeAxis: axisCommon(),
         logAxis: axisCommon(),
         valueAxis: axisCommon(),
         categoryAxis: axisCommon(),
+        radar: radar,
 
         line: {
             symbol: 'circle'
@@ -206,15 +302,93 @@
         },
         gauge: {
             title: {
-                color: contrastColor
+                color: textSecondary
+            },
+            axisLine: {
+                lineStyle: {
+                    color: [[1, border]]
+                }
+            },
+            axisLabel: {
+                color: textMuted
+            },
+            detail: {
+                color: textPrimary
             }
         },
         candlestick: {
             itemStyle: {
-                color: '#FD1050',
-                color0: '#0CF49B',
-                borderColor: '#FD1050',
-                borderColor0: '#0CF49B'
+                color: '#eb6263',
+                color0: '#00a888',
+                borderColor: '#eb6263',
+                borderColor0: '#00a888'
+            }
+        },
+        funnel: {
+            itemStyle: {
+                borderColor: surface
+            }
+        },
+        sunburst: {
+            itemStyle: {
+                borderColor: surface
+            }
+        },
+        treemap: {
+            breadcrumb: {
+                itemStyle: {
+                    color: border,
+                    textStyle: {
+                        color: textSecondary
+                    }
+                },
+                emphasis: {
+                    itemStyle: {
+                        color: axisLine
+                    }
+                }
+            }
+        },
+        map: {
+            itemStyle: {
+                borderColor: axisLine,
+                areaColor: raised
+            },
+            label: {
+                color: textMuted
+            },
+            emphasis: {
+                label: {
+                    color: textPrimary
+                },
+                itemStyle: {
+                    areaColor: border
+                }
+            },
+            select: {
+                label: {
+                    color: textPrimary
+                },
+                itemStyle: {
+                    areaColor: axisLine
+                }
+            }
+        },
+        geo: {
+            itemStyle: {
+                borderColor: axisLine,
+                areaColor: raised
+            },
+            label: {
+                color: textMuted
+            },
+            emphasis: {
+                label: {
+                    color: textPrimary
+                },
+                itemStyle: {
+                    areaColor: border
+                }
             }
         }
     };
