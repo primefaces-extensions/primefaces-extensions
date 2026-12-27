@@ -139,7 +139,7 @@
             "license": "Apache-2.0",
             "url": "https://github.com/apache/echarts",
             "files": ["echarts/0-echarts.js", "echarts/1-dark.js", "echarts/2-light.js"],
-            "notes": "Includes zrender (BSD-3-Clause)"
+            "notes": "Includes zrender (BSD-3-Clause). 1-dark.js is customized by PrimeFaces Extensions, do not replace it on upgrades"
         },
         {
             "name": "masonry-layout",
