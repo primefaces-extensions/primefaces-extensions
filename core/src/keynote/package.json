@@ -1,0 +1,13 @@
+{
+  "name": "primefaces-extensions-keynote-resources",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Generates the vendored Reveal.js assets consumed by the core module.",
+  "license": "MIT",
+  "scripts": {
+    "copy-dist": "node scripts/copy-dist.js"
+  },
+  "dependencies": {
+    "reveal.js": "5.1.0"
+  }
+}

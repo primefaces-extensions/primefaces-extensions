@@ -102,7 +102,6 @@
                 <excludes>
                     <!-- Only for having @types during development -->
                     <exclude>**/documentviewer/**</exclude>
-                    <exclude>**/keynote/theme/fonts/**</exclude>
                     <exclude>**/codescanner/**</exclude>
                     <exclude>**/node_modules/**</exclude>
                     <exclude>**/patches/**</exclude>
@@ -119,6 +118,11 @@
                     <include>**/documentviewer/**</include>
                     <include>**/codescanner/**</include>
                 </includes>
+            </resource>
+            <resource>
+                <directory>${project.build.directory}/generated-sources/keynote</directory>
+                <targetPath>META-INF/resources/primefaces-extensions/keynote</targetPath>
+                <filtering>false</filtering>
             </resource>
             <resource>
                 <directory>${project.build.directory}/generated-sources/markdowneditor</directory>
@@ -150,6 +154,9 @@
                     <filesets>
                         <fileset>
                             <directory>src/main/resources/META-INF/resources/primefaces-extensions/monacoeditor/node_modules</directory>
+                        </fileset>
+                        <fileset>
+                            <directory>src/keynote/node_modules</directory>
                         </fileset>
                         <fileset>
                             <directory>src/markdowneditor/node_modules</directory>
@@ -195,7 +202,6 @@
                         <exclude>**/META-INF/resources/**/codemirror/LICENSE</exclude>
                         <exclude>**/META-INF/resources/**/keynote/lib/**</exclude>
                         <exclude>**/META-INF/resources/**/keynote/plugin/**</exclude>
-                        <exclude>**/META-INF/resources/**/keynote/LICENSE</exclude>
                         <exclude>**/META-INF/resources/**/masterdetail/**</exclude>
                         <exclude>**/META-INF/resources/**/monacoeditor/01-*.js</exclude>
                         <!-- Only used for development, not required -->
@@ -578,6 +584,38 @@
                     <workingDirectory>${project.basedir}/src/main/resources/META-INF/resources/primefaces-extensions/monacoeditor</workingDirectory>
                 </configuration>
                 <executions>
+                    <execution>
+                        <id>keynote-install-node-and-npm</id>
+                        <phase>generate-resources</phase>
+                        <goals>
+                            <goal>install-node-and-npm</goal>
+                        </goals>
+                        <configuration>
+                            <workingDirectory>${project.basedir}/src/keynote</workingDirectory>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>keynote-npm-ci</id>
+                        <phase>generate-resources</phase>
+                        <goals>
+                            <goal>npm</goal>
+                        </goals>
+                        <configuration>
+                            <workingDirectory>${project.basedir}/src/keynote</workingDirectory>
+                            <arguments>ci</arguments>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>keynote-copy-dist</id>
+                        <phase>generate-resources</phase>
+                        <goals>
+                            <goal>npm</goal>
+                        </goals>
+                        <configuration>
+                            <workingDirectory>${project.basedir}/src/keynote</workingDirectory>
+                            <arguments>run copy-dist -- ${project.build.directory}/generated-sources/keynote</arguments>
+                        </configuration>
+                    </execution>
                     <execution>
                         <id>markdowneditor-install-node-and-npm</id>
                         <phase>generate-resources</phase>
