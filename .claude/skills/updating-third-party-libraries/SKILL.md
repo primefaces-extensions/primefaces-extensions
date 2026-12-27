@@ -23,7 +23,7 @@ be found, set `"version": null` and say so in `notes`.
 
 Libraries arrive in one of two ways:
 
-1. **npm projects** (`core/src/markdowneditor`, `orgchart`, `suneditor`, `monacoeditor/src/main/js`). Versions come
+1. **npm projects** (`core/src/keynote`, `markdowneditor`, `orgchart`, `suneditor`, `monacoeditor/src/main/js`). Versions come
    from `package-lock.json` automatically. The `bundles` list names the packages that are shipped. Their transitive dependencies are
    added, minus optional dependencies.
 2. **Hand-copied files** under `core/src/main/resources/META-INF/resources/primefaces-extensions/<folder>/`. Each one must be listed
