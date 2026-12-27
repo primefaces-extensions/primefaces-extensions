@@ -131,12 +131,23 @@ PrimeFaces.component.ExtEChart = class extends PrimeFaces.component.DeferredComp
     }
 
     /**
+     * Renders the chart as image. The dark theme is transparent, its light texts need a dark background in the image.
+     * @private
+     * @return {string} The data URL of the image.
+     */
+    _getImageURL() {
+        let background = this.chart.getOption().backgroundColor;
+        let transparent = !background || background === 'transparent';
+        return this.chart.getDataURL(transparent && this.chart.getZr().isDarkMode() ? {backgroundColor: '#18181b'} : {});
+    }
+
+    /**
      * Return this chart as an image with a data source URL (`<img src="data:url" />`)
      * @return {HTMLImageElement} The content of this chart as an HTML IMAGE.
      */
     exportAsImage() {
         let img = new Image();
-        img.src = this.chart.getDataURL();
+        img.src = this._getImageURL();
         return img;
     }
 
@@ -145,7 +156,7 @@ PrimeFaces.component.ExtEChart = class extends PrimeFaces.component.DeferredComp
      */
     print() {
         // Create a new image element
-        let img = `<html><head><script>function s1(){setTimeout('s2()',10);}function s2(){window.print();window.close()}</script></head><body onload='s1()'><img src='${this.chart.getDataURL()}'/></body></html>`;
+        let img = `<html><head><script>function s1(){setTimeout('s2()',10);}function s2(){window.print();window.close()}</script></head><body onload='s1()'><img src='${this._getImageURL()}'/></body></html>`;
         let pwa = window.open("about:blank", "_new");
         pwa.document.open();
         pwa.document.write(img);
