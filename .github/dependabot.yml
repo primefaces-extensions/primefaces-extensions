@@ -36,6 +36,10 @@ updates:
     schedule:
       interval: "weekly"
   - package-ecosystem: "npm"
+    directory: "/core/src/keynote"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "npm"
     directory: "/core/src/markdowneditor"
     schedule:
       interval: "weekly"

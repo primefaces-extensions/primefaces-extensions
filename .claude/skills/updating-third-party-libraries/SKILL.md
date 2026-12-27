@@ -23,7 +23,7 @@ be found, set `"version": null` and say so in `notes`.
 
 Libraries arrive in one of two ways:
 
-1. **npm projects** (`core/src/markdowneditor`, `orgchart`, `suneditor`, `whiteboard`, `monacoeditor/src/main/js`). Versions come
+1. **npm projects** (`core/src/keynote`, `markdowneditor`, `orgchart`, `suneditor`, `whiteboard`, `monacoeditor/src/main/js`). Versions come
    from `package-lock.json` automatically. The `bundles` list names the packages that are shipped. Their transitive dependencies are
    added, minus optional dependencies. Whiteboard uses its esbuild metafile (`core/target/sbom/whiteboard.metafile.json`), so
    only the packages that are really bundled get listed.

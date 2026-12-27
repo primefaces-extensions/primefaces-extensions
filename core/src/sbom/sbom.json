@@ -5,6 +5,7 @@
         "name": "primefaces-extensions"
     },
     "npmProjects": [
+        { "dir": "../keynote", "bundles": ["reveal.js"] },
         { "dir": "../markdowneditor", "bundles": ["easymde"] },
         { "dir": "../orgchart", "bundles": ["orgchart", "html2canvas", "jspdf"] },
         { "dir": "../suneditor", "bundles": ["suneditor"] },
@@ -209,15 +210,6 @@
             "url": "https://github.com/riktar/jkanban",
             "files": ["kanban/0-jkanban.css", "kanban/0-jkanban.js"],
             "notes": "Includes dragula (MIT), version unknown"
-        },
-        {
-            "name": "reveal.js",
-            "version": "5.1.0",
-            "purl": "pkg:npm/reveal.js@5.1.0",
-            "license": "MIT",
-            "url": "https://github.com/hakimel/reveal.js",
-            "files": ["keynote/LICENSE", "keynote/lib/**", "keynote/plugin/**", "keynote/theme/**"],
-            "notes": "Themes include the League Gothic and Source Sans Pro fonts (OFL-1.1)"
         },
         {
             "name": "layout",
