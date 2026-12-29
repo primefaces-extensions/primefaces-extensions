@@ -49,13 +49,13 @@ public class Keynote004Test extends AbstractPrimeExtensionsPageTest {
 
         assertEquals(6, keynote.getTotalSlides());
         final WebElement slide0 = keynote.getCurrentSlide();
-        assertEquals("Markdown 1", slide0.findElement(By.tagName("h2")).getText());
+        assertHeading(slide0, "Markdown 1");
         assertEquals("PrimeFaces", slide0.findElement(By.cssSelector("a[href='https://primefaces.org']")).getText());
 
         keynote.navigateRight();
         PrimeSelenium.waitGui().until(driver -> keynote.getIndexH() == 1 && keynote.getIndexV() == 0);
         final WebElement slide1 = keynote.getCurrentSlide();
-        assertEquals("Markdown 2", slide1.findElement(By.tagName("h2")).getText());
+        assertHeading(slide1, "Markdown 2");
         final List<WebElement> listItems = slide1.findElements(By.tagName("li"));
         assertEquals(2, listItems.size());
         assertEquals("alpha", listItems.get(0).getText());
@@ -63,19 +63,19 @@ public class Keynote004Test extends AbstractPrimeExtensionsPageTest {
 
         keynote.navigateRight();
         PrimeSelenium.waitGui().until(driver -> keynote.getIndexH() == 2 && keynote.getIndexV() == 0);
-        assertEquals("Custom H1", keynote.getCurrentSlide().findElement(By.tagName("h2")).getText());
+        assertHeading(keynote.getCurrentSlide(), "Custom H1");
 
         keynote.navigateRight();
         PrimeSelenium.waitGui().until(driver -> keynote.getIndexH() == 2 && keynote.getIndexV() == 1);
-        assertEquals("Custom V1", keynote.getCurrentSlide().findElement(By.tagName("h2")).getText());
+        assertHeading(keynote.getCurrentSlide(), "Custom V1");
 
         keynote.navigateRight();
         PrimeSelenium.waitGui().until(driver -> keynote.getIndexH() == 3 && keynote.getIndexV() == 0);
-        assertEquals("Custom H2", keynote.getCurrentSlide().findElement(By.tagName("h2")).getText());
+        assertHeading(keynote.getCurrentSlide(), "Custom H2");
 
         keynote.navigateRight();
         PrimeSelenium.waitGui().until(driver -> keynote.getIndexH() == 4 && keynote.getIndexV() == 0);
-        assertEquals("HTML Slide", keynote.getCurrentSlide().findElement(By.tagName("h2")).getText());
+        assertHeading(keynote.getCurrentSlide(), "HTML Slide");
         assertTrue(keynote.isLastSlide());
         assertNoJavascriptErrors();
     }
@@ -104,6 +104,12 @@ public class Keynote004Test extends AbstractPrimeExtensionsPageTest {
         assertFalse(minimal.getProgressElement().isDisplayed());
         assertFalse(minimal.getSlideNumberElement().isDisplayed());
         assertNoJavascriptErrors();
+    }
+
+    private static void assertHeading(final WebElement slide, final String expected) {
+        final WebElement heading = slide.findElement(By.tagName("h2"));
+        assertTrue(heading.isDisplayed());
+        assertEquals(expected, heading.getDomProperty("textContent").trim());
     }
 
     public static class Page extends AbstractPrimePage {

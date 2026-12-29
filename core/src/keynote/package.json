@@ -8,6 +8,6 @@
     "copy-dist": "node scripts/copy-dist.js"
   },
   "dependencies": {
-    "reveal.js": "5.2.1"
+    "reveal.js": "6.0.2"
   }
 }
