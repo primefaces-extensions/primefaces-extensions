@@ -11,7 +11,7 @@ const outputDir = process.argv[2]
 const distFiles = [
     ['dist/reveal.js', 'lib/reveal.js'],
     ['dist/reveal.css', 'lib/reveal.css'],
-    ['plugin/markdown/markdown.js', 'plugin/markdown/markdown.js']
+    ['dist/plugin/markdown.js', 'plugin/markdown/markdown.js']
 ];
 
 function stripSourceMapComment(content, isCss) {
@@ -41,37 +41,43 @@ function copyFile(from, to, transform) {
     }
 }
 
-function rewriteThemeUrls(content) {
-    return stripSourceMapComment(content, true).replace(
-        /url\(\s*(['"]?)\.\/fonts\/([^'")]+)\1\s*\)/g,
-        'url("#{resource[\'primefaces-extensions:keynote/theme/fonts/$2\']}")'
-    );
-}
+const fontDataUriMap = new Map();
+let replacedFontCount = 0;
 
-function rewriteFontCssUrls(content, fontDir) {
+function rewriteThemeUrls(content, themeFile) {
     return stripSourceMapComment(content, true).replace(
-        /url\(\s*(['"]?)\.\/([^'"?#)]+)([^'")]*)\1\s*\)/g,
-        (_, _quote, file, suffix) => {
-            const hash = suffix.startsWith('?') ? suffix.slice(1) : suffix;
-            return `url("#{resource['primefaces-extensions:keynote/theme/fonts/${fontDir}/${file}']}${hash}")`;
+        /url\(\s*(['"]?)(data:font\/woff;base64,[A-Za-z0-9+/=]+)\1\s*\)/g,
+        (_, _quote, dataUri) => {
+            const resourceUrl = fontDataUriMap.get(dataUri);
+            if (!resourceUrl) {
+                throw new Error(`Unrecognized inlined font data URI in Reveal.js theme: ${themeFile}.`);
+            }
+            replacedFontCount++;
+            return `url("${resourceUrl}")`;
         }
     );
 }
 
 function copyFontDir(fontDir, currentRelative = '') {
-    const sourceSubDir = path.join(sourceDir, 'dist', 'theme', 'fonts', fontDir, currentRelative);
+    const sourceSubDir = path.join(sourceDir, 'css', 'theme', 'fonts', fontDir, currentRelative);
     const entries = fs.readdirSync(sourceSubDir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name));
     for (const entry of entries) {
         const rel = currentRelative ? path.join(currentRelative, entry.name) : entry.name;
-        const from = path.join('dist', 'theme', 'fonts', fontDir, rel);
+        const from = path.join('css', 'theme', 'fonts', fontDir, rel);
         const to = path.join(outputDir, 'theme', 'fonts', fontDir, rel);
         if (entry.isDirectory()) {
             copyFontDir(fontDir, rel);
         } else if (entry.name.endsWith('.css')) {
-            const dirPrefix = currentRelative ? `${fontDir}/${currentRelative.replace(/\\/g, '/')}` : fontDir;
-            copyFile(from, to, content => rewriteFontCssUrls(content, dirPrefix));
+            // Skip font CSS files; @font-face rules are already inlined inside dist/theme/*.css.
+            continue;
         } else {
             copyFile(from, to);
+            if (entry.name.endsWith('.woff')) {
+                const source = path.join(sourceDir, from);
+                const dataUri = `data:font/woff;base64,${fs.readFileSync(source).toString('base64')}`;
+                const resourcePath = `keynote/theme/fonts/${[fontDir, rel.replace(/\\/g, '/')].join('/')}`;
+                fontDataUriMap.set(dataUri, `#{resource['primefaces-extensions:${resourcePath}']}`);
+            }
         }
     }
 }
@@ -83,19 +89,7 @@ for (const [from, to] of distFiles) {
     copyFile(from, path.join(outputDir, to));
 }
 
-const themesDir = path.join(sourceDir, 'dist', 'theme');
-if (!fs.existsSync(themesDir)) {
-    throw new Error(`Expected Reveal.js theme directory is missing: ${themesDir}. The upstream package layout may have changed.`);
-}
-const themeFiles = fs.readdirSync(themesDir).filter(file => file.endsWith('.css')).sort();
-if (themeFiles.length < 11) {
-    throw new Error(`Unexpected number of Reveal.js themes (${themeFiles.length}).`);
-}
-for (const file of themeFiles) {
-    copyFile(path.join('dist', 'theme', file), path.join(outputDir, 'theme', file), rewriteThemeUrls);
-}
-
-const fontsDir = path.join(themesDir, 'fonts');
+const fontsDir = path.join(sourceDir, 'css', 'theme', 'fonts');
 if (!fs.existsSync(fontsDir)) {
     throw new Error(`Expected Reveal.js fonts directory is missing: ${fontsDir}. The upstream package layout may have changed.`);
 }
@@ -109,5 +103,23 @@ if (fontDirs.length === 0) {
 for (const fontDir of fontDirs) {
     copyFontDir(fontDir);
 }
+if (fontDataUriMap.size === 0) {
+    throw new Error(`No Reveal.js .woff font files found in ${fontsDir}.`);
+}
 
-console.log(`Copied Reveal.js resources to ${outputDir} (${themeFiles.length} themes, ${fontDirs.length} font directories).`);
+const themesDir = path.join(sourceDir, 'dist', 'theme');
+if (!fs.existsSync(themesDir)) {
+    throw new Error(`Expected Reveal.js theme directory is missing: ${themesDir}. The upstream package layout may have changed.`);
+}
+const themeFiles = fs.readdirSync(themesDir).filter(file => file.endsWith('.css')).sort();
+if (themeFiles.length < 11) {
+    throw new Error(`Unexpected number of Reveal.js themes (${themeFiles.length}).`);
+}
+for (const file of themeFiles) {
+    copyFile(path.join('dist', 'theme', file), path.join(outputDir, 'theme', file), content => rewriteThemeUrls(content, file));
+}
+if (replacedFontCount === 0) {
+    throw new Error(`Expected inlined font references in ${themesDir}, but none were replaced.`);
+}
+
+console.log(`Copied Reveal.js resources to ${outputDir} (${themeFiles.length} themes, ${fontDirs.length} font directories, ${replacedFontCount} inlined font references deduplicated).`);
