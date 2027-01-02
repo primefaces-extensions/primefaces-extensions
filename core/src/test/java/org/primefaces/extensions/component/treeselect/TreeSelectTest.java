@@ -63,7 +63,6 @@ import org.junit.jupiter.api.Test;
 import org.primefaces.component.api.UITree;
 import org.primefaces.component.tree.UITreeNode;
 import org.primefaces.model.DefaultTreeNode;
-import org.primefaces.model.LazyDefaultTreeNode;
 import org.primefaces.model.TreeNode;
 
 class TreeSelectTest {
@@ -117,7 +116,7 @@ class TreeSelectTest {
         final TreeNode<String> empty = new DefaultTreeNode<>(null, root);
 
         final TreeSelect treeSelect = new TreeSelect();
-        treeSelect.buildRowKeys(root);
+        treeSelect.updateNodePositions(root);
         treeSelect.setVar("item");
         final TreeSelectRenderer renderer = new TreeSelectRenderer();
         final StubFacesContext context = new StubFacesContext(Collections.emptyMap());
@@ -129,7 +128,7 @@ class TreeSelectTest {
 
             treeSelect.setValueExpression("itemLabel", createStaticExpression("Computed Label"));
             assertEquals("Computed Label", renderer.resolveNodeLabel(context, treeSelect, root, plain));
-            assertNull(treeSelect.getRowKey(), "rowKey should be restored or updated via EL binding");
+            assertNull(treeSelect.getNodePath(), "rowKey should be restored or updated via EL binding");
         }
         finally {
             context.release();
@@ -152,7 +151,7 @@ class TreeSelectTest {
         sciFi.setSelected(true);
 
         final TreeSelect treeSelect = new TreeSelect();
-        treeSelect.buildRowKeys(root);
+        treeSelect.updateNodePositions(root);
 
         final TreeSelectRenderer renderer = new TreeSelectRenderer();
         final List<TreeNode<?>> selected = new ArrayList<>();
@@ -179,7 +178,7 @@ class TreeSelectTest {
         final TreeSelect treeSelect = new TreeSelect();
         treeSelect.setId("ts");
         treeSelect.setValue(root);
-        treeSelect.buildRowKeys(root);
+        treeSelect.updateNodePositions(root);
         final TreeSelectRenderer renderer = new TreeSelectRenderer();
 
         // Missing parameter preserves existing selection
@@ -188,7 +187,7 @@ class TreeSelectTest {
         assertSame(a, treeSelect.getSelection());
 
         // Single selection chooses first key
-        runDecode(renderer, treeSelect, root, Map.of("ts_selection", b.getRowKey() + "," + a.getRowKey()));
+        runDecode(renderer, treeSelect, root, Map.of("ts_selection", b.getPosition() + "," + a.getPosition()));
         assertSame(b, treeSelect.getSelection());
 
         // Blank parameter clears single selection
@@ -199,7 +198,7 @@ class TreeSelectTest {
         treeSelect.setSelectionMode("multiple");
         treeSelect.setSelection(null);
         treeSelect.setValueExpression("selection", createTypedExpression(TreeNode[].class));
-        runDecode(renderer, treeSelect, root, Map.of("ts_selection", a.getRowKey() + "," + b.getRowKey()));
+        runDecode(renderer, treeSelect, root, Map.of("ts_selection", a.getPosition() + "," + b.getPosition()));
         final TreeNode<?>[] arrayResult = (TreeNode<?>[]) treeSelect.getSelection();
         assertEquals(2, arrayResult.length);
         assertSame(a, arrayResult[0]);
@@ -208,7 +207,7 @@ class TreeSelectTest {
         // Multiple selection with List target
         treeSelect.setSelection(null);
         treeSelect.setValueExpression("selection", createTypedExpression(List.class));
-        runDecode(renderer, treeSelect, root, Map.of("ts_selection", b.getRowKey()));
+        runDecode(renderer, treeSelect, root, Map.of("ts_selection", b.getPosition()));
         @SuppressWarnings("unchecked")
         final List<TreeNode<?>> listResult = (List<TreeNode<?>>) treeSelect.getSelection();
         assertEquals(1, listResult.size());
@@ -217,12 +216,12 @@ class TreeSelectTest {
         // Invalid selection binding type throws FacesException
         treeSelect.setValueExpression("selection", createTypedExpression(String.class));
         assertThrows(FacesException.class,
-                    () -> runDecode(renderer, treeSelect, root, Map.of("ts_selection", a.getRowKey())));
+                    () -> runDecode(renderer, treeSelect, root, Map.of("ts_selection", a.getPosition())));
 
         // Missing selection binding in multiple mode throws FacesException
         treeSelect.setValueExpression("selection", null);
         assertThrows(FacesException.class,
-                    () -> runDecode(renderer, treeSelect, root, Map.of("ts_selection", a.getRowKey())));
+                    () -> runDecode(renderer, treeSelect, root, Map.of("ts_selection", a.getPosition())));
     }
 
     @Test
@@ -236,7 +235,7 @@ class TreeSelectTest {
 
         final TreeSelect treeSelect = new TreeSelect();
         treeSelect.setSelectionMode("checkbox");
-        treeSelect.buildRowKeys(root);
+        treeSelect.updateNodePositions(root);
 
         final StubFacesContext context = new StubFacesContext(Collections.emptyMap());
         context.activate();
@@ -244,7 +243,7 @@ class TreeSelectTest {
             assertNotNull(treeSelect.getVar());
             final List<TreeNode<?>> decoded = treeSelect.decodeSelectedNodes(
                         root,
-                        new String[] {open.getRowKey(), skipped.getRowKey()},
+                        new String[] {open.getPosition(), skipped.getPosition()},
                         new TreeNode<?>[] {locked});
             assertEquals(2, decoded.size());
             assertTrue(decoded.contains(open));
@@ -264,13 +263,13 @@ class TreeSelectTest {
         final TreeSelect treeSelect = new TreeSelect();
         treeSelect.setId("tsNoVar");
         treeSelect.setValue(root);
-        treeSelect.buildRowKeys(root);
+        treeSelect.updateNodePositions(root);
         treeSelect.getFacets().put("header", new UIOutput());
 
         final StubFacesContext context = new StubFacesContext(Collections.emptyMap());
         context.activate();
         try {
-            treeSelect.setRowKey(root, null);
+            treeSelect.setNodePath(root, null);
             treeSelect.processDecodes(context);
             treeSelect.processValidators(context);
             assertNotNull(treeSelect.getVar());
@@ -290,7 +289,7 @@ class TreeSelectTest {
 
         final TreeSelect treeSelect = new TreeSelect();
         treeSelect.setValue(root);
-        treeSelect.buildRowKeys(root);
+        treeSelect.updateNodePositions(root);
         final TreeSelectRenderer renderer = new TreeSelectRenderer();
 
         // When no local selection is set, fall back to TreeNode.isSelected()
@@ -383,16 +382,16 @@ class TreeSelectTest {
         final StubFacesContext context = new StubFacesContext(Collections.emptyMap());
         context.activate();
         try {
-            assertNull(root.getRowKey());
+            assertNull(root.getPosition());
             renderer.decode(context, treeSelect);
-            assertEquals(UITree.ROOT_ROW_KEY, root.getRowKey());
-            assertNotNull(child.getRowKey());
+            assertEquals(UITree.ROOT_NODE_PATH, root.getPosition());
+            assertNotNull(child.getPosition());
             assertSame(child, holder[0], "decode should not clear existing selection via initPreselection");
 
             // Calling initPreselection only when root.getRowKey() == null preserves existing selection
-            if (root.getRowKey() == null) {
-                root.setRowKey(UITree.ROOT_ROW_KEY);
-                treeSelect.buildRowKeys(root);
+            if (root.getPosition() == null) {
+                root.setPosition(UITree.ROOT_NODE_PATH);
+                treeSelect.updateNodePositions(root);
                 treeSelect.initPreselection();
             }
             assertSame(child, holder[0]);
@@ -411,7 +410,7 @@ class TreeSelectTest {
         treeSelect.setId("tsHeaderFilter");
         treeSelect.setValue(root);
         treeSelect.setFilter(true);
-        treeSelect.buildRowKeys(root);
+        treeSelect.updateNodePositions(root);
 
         final UIOutput headerFacet = new UIOutput() {
             @Override
@@ -445,7 +444,7 @@ class TreeSelectTest {
         final TreeSelect treeSelect = new TreeSelect();
         treeSelect.setId("tsToggle");
         treeSelect.setValue(root);
-        treeSelect.buildRowKeys(root);
+        treeSelect.updateNodePositions(root);
 
         final boolean[] written = new boolean[1];
         treeSelect.setValueExpression("selection", new ValueExpression() {
@@ -517,7 +516,7 @@ class TreeSelectTest {
         final TreeSelect treeSelect = new TreeSelect();
         treeSelect.setId("tsNullType");
         treeSelect.setValue(root);
-        treeSelect.buildRowKeys(root);
+        treeSelect.updateNodePositions(root);
 
         final UITreeNode defaultTemplate = new UITreeNode();
         defaultTemplate.setType("default");
@@ -533,7 +532,7 @@ class TreeSelectTest {
         final StubFacesContext context = new StubFacesContext(Collections.emptyMap());
         context.activate();
         try {
-            treeSelect.processColumnChildren(context, PhaseId.APPLY_REQUEST_VALUES, root, child.getRowKey());
+            treeSelect.processColumnChildren(context, PhaseId.APPLY_REQUEST_VALUES, child, child.getPosition());
             assertTrue(decoded[0], "Null node type should fall back to default template without NPE");
         }
         finally {
@@ -551,7 +550,7 @@ class TreeSelectTest {
         treeSelect.setId("ts");
         treeSelect.setVar("item");
         treeSelect.setValue(root);
-        treeSelect.buildRowKeys(root);
+        treeSelect.updateNodePositions(root);
 
         final UITreeNode template = new UITreeNode();
         template.setType("default");
@@ -567,7 +566,7 @@ class TreeSelectTest {
         final UIOutput emptyFacet = new UIOutput() {
             @Override
             public void encodeAll(final FacesContext context) {
-                capturedEmpty[0] = treeSelect.getRowKey();
+                capturedEmpty[0] = treeSelect.getNodePath();
                 capturedEmpty[1] = getClientId(context);
             }
         };
@@ -578,7 +577,7 @@ class TreeSelectTest {
         final UIOutput footerFacet = new UIOutput() {
             @Override
             public void encodeAll(final FacesContext context) {
-                capturedFooter[0] = treeSelect.getRowKey();
+                capturedFooter[0] = treeSelect.getNodePath();
                 capturedFooter[1] = getClientId(context);
             }
         };
@@ -615,7 +614,7 @@ class TreeSelectTest {
         treeSelect.setId("tsBound");
         treeSelect.setPlaceholder("Choose");
         treeSelect.setValue(root);
-        treeSelect.buildRowKeys(root);
+        treeSelect.updateNodePositions(root);
 
         final TreeNode<?>[] holder = new TreeNode<?>[1];
         treeSelect.setValueExpression("selection", new ValueExpression() {
@@ -724,7 +723,7 @@ class TreeSelectTest {
         multiple.setRequired(true);
         multiple.setRequiredMessage("Selection required");
         multiple.setValue(root);
-        multiple.buildRowKeys(root);
+        multiple.updateNodePositions(root);
         multiple.setValueExpression("selection", createTypedExpression(TreeNode[].class));
 
         final StubFacesContext ctxMissing = new StubFacesContext(Collections.emptyMap());
@@ -773,7 +772,7 @@ class TreeSelectTest {
         final TreeSelect treeSelect = new TreeSelect();
         treeSelect.setId("tsToggleStale");
         treeSelect.setValue(root);
-        treeSelect.buildRowKeys(root);
+        treeSelect.updateNodePositions(root);
 
         final TreeNode<?>[] holder = new TreeNode<?>[] {nodeA};
         treeSelect.setValueExpression("selection", new ValueExpression() {
@@ -827,8 +826,8 @@ class TreeSelectTest {
 
         final TreeSelectRenderer renderer = new TreeSelectRenderer();
         final StubFacesContext toggleCtx = new StubFacesContext(Map.of(
-                    "tsToggleStale_expandNode", parent.getRowKey(),
-                    "tsToggleStale_selection", nodeA.getRowKey()));
+                    "tsToggleStale_expandNode", parent.getPosition(),
+                    "tsToggleStale_selection", nodeA.getPosition()));
         toggleCtx.activate();
         try {
             renderer.decode(toggleCtx, treeSelect);
@@ -858,7 +857,7 @@ class TreeSelectTest {
         final TreeSelect treeSelect = new TreeSelect();
         treeSelect.setId("tsFallbackTemplate");
         treeSelect.setValue(root);
-        treeSelect.buildRowKeys(root);
+        treeSelect.updateNodePositions(root);
 
         final UITreeNode defaultTemplate = new UITreeNode();
         defaultTemplate.setType("default");
@@ -884,9 +883,9 @@ class TreeSelectTest {
         final StubFacesContext context = new StubFacesContext(Collections.emptyMap());
         context.activate();
         try {
-            treeSelect.processColumnChildren(context, PhaseId.APPLY_REQUEST_VALUES, root, folder.getRowKey());
-            treeSelect.processColumnChildren(context, PhaseId.PROCESS_VALIDATIONS, root, folder.getRowKey());
-            treeSelect.processColumnChildren(context, PhaseId.UPDATE_MODEL_VALUES, root, folder.getRowKey());
+            treeSelect.processColumnChildren(context, PhaseId.APPLY_REQUEST_VALUES, folder, folder.getPosition());
+            treeSelect.processColumnChildren(context, PhaseId.PROCESS_VALIDATIONS, folder, folder.getPosition());
+            treeSelect.processColumnChildren(context, PhaseId.UPDATE_MODEL_VALUES, folder, folder.getPosition());
 
             assertTrue(phases[0], "Nested child must be decoded via default fallback template");
             assertTrue(phases[1], "Nested child must be validated via default fallback template");
@@ -908,7 +907,7 @@ class TreeSelectTest {
         treeSelect.setValue(root);
         treeSelect.setShowClear(true);
         treeSelect.setDisabled(true);
-        treeSelect.buildRowKeys(root);
+        treeSelect.updateNodePositions(root);
 
         final StringBuilder html = new StringBuilder();
         final StubFacesContext context = new StubFacesContext(Collections.emptyMap(), new RecordingResponseWriter(html));
@@ -937,7 +936,7 @@ class TreeSelectTest {
         treeSelect.setId("tsClearedSingle");
         treeSelect.setPlaceholder("Pick one");
         treeSelect.setValue(root);
-        treeSelect.buildRowKeys(root);
+        treeSelect.updateNodePositions(root);
 
         final TreeNode<?>[] holder = new TreeNode<?>[] {nodeA};
         treeSelect.setValueExpression("selection", new ValueExpression() {
@@ -1033,24 +1032,26 @@ class TreeSelectTest {
     @Test
     void lazyTreeNodeDoesNotEagerlyLoadCollapsedChildren() throws IOException {
         final List<String> loaded = new ArrayList<>();
-        final TreeNode<String> root = new LazyDefaultTreeNode<>(
-                    "root",
-                    data -> {
-                        loaded.add(data);
-                        if (loaded.size() > 10) {
-                            throw new IllegalStateException("Unbounded eager loading detected: " + loaded);
-                        }
-                        return List.of(data + "/a", data + "/b");
-                    },
-                    data -> false);
+        final TreeNode<String> root = DefaultTreeNode.<String> builder()
+                    .data("root")
+                    .lazy(
+                                data -> {
+                                    loaded.add(data);
+                                    if (loaded.size() > 10) {
+                                        throw new IllegalStateException("Unbounded eager loading detected: " + loaded);
+                                    }
+                                    return List.of(data + "/a", data + "/b");
+                                },
+                                data -> false)
+                    .build();
 
         final TreeSelect treeSelect = new TreeSelect();
         treeSelect.setId("tsLazy");
         treeSelect.setValue(root);
 
         root.getChildren();
-        root.setRowKey(UITree.ROOT_ROW_KEY);
-        treeSelect.buildRowKeys(root);
+        root.setPosition(UITree.ROOT_NODE_PATH);
+        treeSelect.updateNodePositions(root);
         assertEquals(List.of("root"), loaded, "Only root should be loaded initially");
 
         final StringBuilder html = new StringBuilder();
@@ -1073,13 +1074,15 @@ class TreeSelectTest {
 
         // An unloaded LazyTreeNode root must also not trigger lazy loading in encodePanel
         final List<String> unloadedRootLoads = new ArrayList<>();
-        final TreeNode<String> unloadedRoot = new LazyDefaultTreeNode<>(
-                    "unloaded",
-                    data -> {
-                        unloadedRootLoads.add(data);
-                        return List.of("child");
-                    },
-                    data -> false);
+        final TreeNode<String> unloadedRoot = DefaultTreeNode.<String> builder()
+                    .data("unloaded")
+                    .lazy(
+                                data -> {
+                                    unloadedRootLoads.add(data);
+                                    return List.of("child");
+                                },
+                                data -> false)
+                    .build();
         final TreeSelect tsUnloaded = new TreeSelect();
         tsUnloaded.setId("tsUnloadedRoot");
         tsUnloaded.setValue(unloadedRoot);
@@ -1125,7 +1128,7 @@ class TreeSelectTest {
                     .contains("data-rowkey=\"0\" data-nodetype=\"default\" data-label=\"Documents\" role=\"treeitem\" aria-expanded=\"true\""));
 
         // 2. User collapses Documents via AJAX collapse event
-        final StubFacesContext collapseCtx = new StubFacesContext(Map.of("tsAutoExpand_collapseNode", docs.getRowKey()));
+        final StubFacesContext collapseCtx = new StubFacesContext(Map.of("tsAutoExpand_collapseNode", docs.getPosition()));
         collapseCtx.activate();
         try {
             renderer.decode(collapseCtx, treeSelect);

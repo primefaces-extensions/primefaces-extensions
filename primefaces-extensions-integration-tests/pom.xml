@@ -106,6 +106,10 @@
             <version>${project.version}</version>
         </dependency>
         <dependency>
+            <groupId>com.google.code.gson</groupId>
+            <artifactId>gson</artifactId>
+        </dependency>
+        <dependency>
             <groupId>com.googlecode.owasp-java-html-sanitizer</groupId>
             <artifactId>owasp-java-html-sanitizer</artifactId>
         </dependency>
@@ -117,7 +121,7 @@
         <!-- PF Selenium -->
         <dependency>
             <groupId>org.primefaces</groupId>
-            <artifactId>primefaces-selenium-core</artifactId>
+            <artifactId>primefaces-selenium-junit</artifactId>
             <version>${primefaces.core.version}</version>
             <scope>test</scope>
         </dependency>

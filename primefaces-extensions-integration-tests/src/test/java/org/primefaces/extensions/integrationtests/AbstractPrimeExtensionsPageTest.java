@@ -21,7 +21,7 @@
  */
 package org.primefaces.extensions.integrationtests;
 
-import org.primefaces.selenium.AbstractPrimePageTest;
+import org.primefaces.selenium.junit.AbstractPrimePageTest;
 
 public abstract class AbstractPrimeExtensionsPageTest extends AbstractPrimePageTest {
 }

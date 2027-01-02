@@ -41,7 +41,6 @@ import org.primefaces.component.api.UITree;
 import org.primefaces.component.tree.UITreeNode;
 import org.primefaces.expression.SearchExpressionUtils;
 import org.primefaces.extensions.util.Attrs;
-import org.primefaces.model.LazyTreeNode;
 import org.primefaces.model.TreeNode;
 import org.primefaces.renderkit.CoreRenderer;
 import org.primefaces.util.ComponentScriptBuilder;
@@ -70,9 +69,9 @@ public class TreeSelectRenderer extends CoreRenderer<TreeSelect> {
         final String clientId = component.getClientId(context);
 
         if (root != null) {
-            if (root.getRowKey() == null) {
-                root.setRowKey(UITree.ROOT_ROW_KEY);
-                component.buildRowKeys(root);
+            if (root.getPosition() == null && root.isLoaded()) {
+                root.setPosition(UITree.ROOT_NODE_PATH);
+                component.updateNodePositions(root);
             }
 
             final String expandKey = params.get(clientId + "_expandNode");
@@ -153,11 +152,9 @@ public class TreeSelectRenderer extends CoreRenderer<TreeSelect> {
         Set<TreeNode<?>> localSelectedSet = null;
 
         if (root != null) {
-            final boolean initialRender = root.getRowKey() == null;
-            if (initialRender) {
-                root.setRowKey(UITree.ROOT_ROW_KEY);
-                component.buildRowKeys(root);
-                component.initPreselection();
+            final boolean initialRender = root.getPosition() == null;
+            if (root.isLoaded()) {
+                component.prepareModel();
             }
             localSelectedSet = resolveLocalSelectedSet(component);
             collectSelectedNodes(root, selectedNodes, localSelectedSet);
@@ -273,7 +270,7 @@ public class TreeSelectRenderer extends CoreRenderer<TreeSelect> {
         final String selectionId = component.getValidatableInputClientId();
         final StringBuilder selectedKeys = new StringBuilder();
         for (int i = 0; i < selectedNodes.size(); i++) {
-            final String rowKey = selectedNodes.get(i).getRowKey();
+            final String rowKey = component.getNodePath(selectedNodes.get(i));
             if (rowKey != null) {
                 if (selectedKeys.length() > 0) {
                     selectedKeys.append(',');
@@ -321,7 +318,7 @@ public class TreeSelectRenderer extends CoreRenderer<TreeSelect> {
 
                 writer.startElement("div", null);
                 writer.writeAttribute(Attrs.CLASS, TreeSelect.TOKEN_CLASS, null);
-                writer.writeAttribute("data-rowkey", node.getRowKey(), null);
+                writer.writeAttribute("data-rowkey", component.getNodePath(node), null);
 
                 writer.startElement("span", null);
                 writer.writeAttribute(Attrs.CLASS, TreeSelect.TOKEN_LABEL_CLASS, null);
@@ -429,17 +426,18 @@ public class TreeSelectRenderer extends CoreRenderer<TreeSelect> {
         writer.writeAttribute("aria-multiselectable", String.valueOf(component.isMultipleSelectionMode()), null);
 
         final boolean hasChildren = root != null
-                    && (!(root instanceof LazyTreeNode lazyRoot) || lazyRoot.isLoaded())
+                    && root.isLoaded()
                     && root.getChildCount() > 0;
         if (hasChildren) {
             final List<? extends TreeNode<?>> children = root.getChildren();
             try {
                 for (int i = 0; i < children.size(); i++) {
-                    encodeTreeNode(context, component, root, children.get(i), localSelectedSet);
+                    final TreeNode<?> child = children.get(i);
+                    encodeTreeNode(context, component, root, child, component.childNodePath(root, child, i, null), localSelectedSet);
                 }
             }
             finally {
-                component.setRowKey(root, null);
+                component.setNodePath(root, null);
             }
         }
 
@@ -518,10 +516,9 @@ public class TreeSelectRenderer extends CoreRenderer<TreeSelect> {
     }
 
     private void encodeTreeNode(final FacesContext context, final TreeSelect component, final TreeNode<?> root,
-                final TreeNode<?> node, final Set<TreeNode<?>> localSelectedSet) throws IOException {
+                final TreeNode<?> node, final String nodePath, final Set<TreeNode<?>> localSelectedSet) throws IOException {
         final ResponseWriter writer = context.getResponseWriter();
-        final String rowKey = node.getRowKey();
-        component.setRowKey(root, rowKey);
+        component.setRowNode(node, nodePath);
         final String nodeType = node.getType();
         final UITreeNode uiTreeNode = component.getUITreeNodeByType(nodeType);
         if (uiTreeNode != null && !uiTreeNode.isRendered()) {
@@ -546,7 +543,7 @@ public class TreeSelectRenderer extends CoreRenderer<TreeSelect> {
 
         writer.startElement("li", null);
         writer.writeAttribute(Attrs.CLASS, liClass, null);
-        writer.writeAttribute("data-rowkey", rowKey, null);
+        writer.writeAttribute("data-rowkey", nodePath, null);
         writer.writeAttribute("data-nodetype", nodeType, null);
         writer.writeAttribute("data-label", label, null);
         writer.writeAttribute(HTML.ARIA_ROLE, "treeitem", null);
@@ -608,10 +605,11 @@ public class TreeSelectRenderer extends CoreRenderer<TreeSelect> {
                 writer.writeAttribute(Attrs.STYLE, "display:none", null);
             }
 
-            if (!(node instanceof LazyTreeNode lazyNode) || lazyNode.isLoaded()) {
+            if (node.isLoaded()) {
                 final List<? extends TreeNode<?>> children = node.getChildren();
                 for (int i = 0; i < children.size(); i++) {
-                    encodeTreeNode(context, component, root, children.get(i), localSelectedSet);
+                    final TreeNode<?> child = children.get(i);
+                    encodeTreeNode(context, component, root, child, component.childNodePath(root, child, i, nodePath), localSelectedSet);
                 }
             }
 
@@ -677,14 +675,16 @@ public class TreeSelectRenderer extends CoreRenderer<TreeSelect> {
         }
         if (component.getValueExpression("itemLabel") != null) {
             if (component.getVar() != null) {
-                final String previousRowKey = component.getRowKey();
+                final TreeNode<?> previousNode = component.getRowNode();
+                final String previousNodePath = component.getNodePath();
                 try {
-                    component.setRowKey(root, node.getRowKey());
+                    final String nodePath = component.getNodePath(node);
+                    component.setRowNode(node, nodePath != null ? nodePath : node.getPosition());
                     final String evaluated = component.getItemLabel();
                     return evaluated != null ? evaluated : "";
                 }
                 finally {
-                    component.setRowKey(root, previousRowKey);
+                    component.setRowNode(previousNode, previousNodePath);
                 }
             }
             final String evaluated = component.getItemLabel();
@@ -754,7 +754,7 @@ public class TreeSelectRenderer extends CoreRenderer<TreeSelect> {
      * @param localSelectedSet decoded local selection set, or {@code null} to read {@link TreeNode#isSelected()}
      */
     protected void collectSelectedNodes(final TreeNode<?> node, final List<TreeNode<?>> target, final Set<TreeNode<?>> localSelectedSet) {
-        if (node == null || (node instanceof LazyTreeNode lazyNode && !lazyNode.isLoaded())) {
+        if (node == null || !node.isLoaded()) {
             return;
         }
         final List<? extends TreeNode<?>> children = node.getChildren();
