@@ -49,7 +49,6 @@ import org.primefaces.event.NodeExpandEvent;
 import org.primefaces.event.NodeSelectEvent;
 import org.primefaces.event.NodeUnselectEvent;
 import org.primefaces.extensions.util.Constants;
-import org.primefaces.model.LazyTreeNode;
 import org.primefaces.model.TreeNode;
 import org.primefaces.util.ComponentUtils;
 import org.primefaces.util.MessageFactory;
@@ -102,7 +101,7 @@ public class TreeSelect extends TreeSelectBaseImpl {
     private transient boolean localSelectionSet;
 
     /**
-     * Returns the iteration variable name, falling back to an internal default so {@code UITree.setRowKey} never passes a {@code null} key to the request map
+     * Returns the iteration variable name, falling back to an internal default so {@code UITree.setRowNode} never passes a {@code null} key to the request map
      * on MyFaces or Mojarra.
      *
      * @return the effective variable name
@@ -233,7 +232,7 @@ public class TreeSelect extends TreeSelectBaseImpl {
     }
 
     private boolean hasSelectedNode(final TreeNode<?> node) {
-        if (node == null || (node instanceof LazyTreeNode lazyNode && !lazyNode.isLoaded())) {
+        if (node == null || !node.isLoaded()) {
             return false;
         }
         final List<? extends TreeNode<?>> children = node.getChildren();
@@ -308,7 +307,8 @@ public class TreeSelect extends TreeSelectBaseImpl {
                 if (prevNode.isSelectable()) {
                     continue;
                 }
-                final TreeNode<?> matched = findTreeNodeByRowKey(root, prevNode.getRowKey());
+                final String prevNodePath = getNodePath(prevNode);
+                final TreeNode<?> matched = findTreeNodeByRowKey(root, prevNodePath != null ? prevNodePath : prevNode.getPosition());
                 if (matched != null && matched.equals(prevNode) && !matched.isSelectable()) {
                     selected.add(matched);
                 }
@@ -458,20 +458,15 @@ public class TreeSelect extends TreeSelectBaseImpl {
     }
 
     @Override
-    protected void processColumnChildren(final FacesContext context, final PhaseId phaseId, final TreeNode<?> root, final String nodeKey) {
-        if (nodeKey == null || getTreeNodes().isEmpty()) {
+    protected void processColumnChildren(final FacesContext context, final PhaseId phaseId, final TreeNode<?> node, final String nodePath) {
+        if (nodePath == null || node == null || getTreeNodes().isEmpty()) {
             return;
         }
-        final TreeNode<?> treeNode = findTreeNodeByRowKey(root, nodeKey);
-        if (treeNode == null) {
-            return;
-        }
-        final boolean bindVar = getVar() != null;
-        if (bindVar) {
-            setRowKey(root, nodeKey);
+        if (getVar() != null) {
+            setRowNode(node, nodePath);
         }
 
-        final String rawType = treeNode.getType();
+        final String rawType = node.getType();
         final String treeNodeType = rawType != null ? rawType : "default";
         final UITreeNode uiTreeNode = getUITreeNodeByType(treeNodeType);
         if (uiTreeNode == null || !uiTreeNode.isRendered()) {

@@ -117,7 +117,7 @@
         <!-- PF Selenium -->
         <dependency>
             <groupId>org.primefaces</groupId>
-            <artifactId>primefaces-selenium-core</artifactId>
+            <artifactId>primefaces-selenium-junit</artifactId>
             <version>${primefaces.core.version}</version>
             <scope>test</scope>
         </dependency>
